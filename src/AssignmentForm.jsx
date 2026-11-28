@@ -1,4 +1,5 @@
 import {newId} from "./newId.js";
+import {classStarts, assessmentEnd, assessmentLabel, assessmentTitle, assessmentTypes, scheduledMinutes} from "./assessment";
 import React, {useId, useState} from "react";
 import {Button, Checkbox, Disclosure, Select, TextInput} from "@gravity-ui/uikit";
 import {DateField, DatePicker} from "@gravity-ui/date-components";
@@ -25,9 +26,9 @@ function openingDate(range) {
   return today >= range.start && today <= range.end ? today : range.start;
 }
 
-function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate}) {
+function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, pairs = false}) {
   const id = useId();
-  return <fieldset className="scheduleField">
+  return <fieldset className={pairs ? "scheduleField scheduleWithPairs" : "scheduleField"}>
     <legend>{label}</legend>
     <FormRow direction="column" label="Дата" fieldId={id} required>
       <DatePicker id={id} aria-label="Дата" format="DD.MM.YYYY" size="l"
@@ -36,11 +37,15 @@ function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate})
         value={value.date ? dateTime({input:value.date}) : null}
         onUpdate={date => onUpdate({...value, date:date?.format("YYYY-MM-DD") ?? ""})}/>
     </FormRow>
-    <FormRow direction="column" label="Время" fieldId={timeId} required>
-      <DateField id={timeId} aria-label="Время" size="l" format="HH:mm"
+    <FormRow direction="column" label="Время" fieldId={pairs ? timeId + "-pair" : timeId} required>
+      {pairs ? <Select id={timeId + "-pair"} aria-label="Время" size="l"
+        value={classStarts.includes(value.time) ? [value.time] : []} placeholder={value.time}
+        options={classStarts.map((time,i) => ({value:time,content:`${i+1} пара · ${time}`}))}
+        onUpdate={([time]) => onUpdate({...value,time})}/>
+        : <DateField id={timeId} aria-label="Время" size="l" format="HH:mm"
         value={value.time ? dateTime({input:`2000-01-01T${value.time}:00Z`, timeZone:"UTC"}) : null}
         timeZone="UTC"
-        onUpdate={time => onUpdate({...value, time:time?.format("HH:mm") ?? ""})}/>
+        onUpdate={time => onUpdate({...value, time:time?.format("HH:mm") ?? ""})}/>}
     </FormRow>
   </fieldset>;
 }
@@ -68,7 +73,11 @@ function localSchedule(instant) {
   return {date:local.format("YYYY-MM-DD"), time:local.format("HH:mm")};
 }
 
-export function AssignmentForm({renderActivityWorks, copying, initialWork, subject, subjects, initialSubjectId, bankTasks, bankQuizzes, onImport, onClose, onSave}) {
+export function AssignmentForm({assessments, renderActivityWorks, copying, initialWork, subject, subjects, initialSubjectId, bankTasks, bankQuizzes, onImport, onClose, onSave}) {
+  const started = !copying && Boolean(initialWork?.plannedStart);
+  const [assessmentType,setAssessmentType] = useState(initialWork?.assessmentType ?? "credit");
+  const [retake,setRetake] = useState(Boolean(initialWork?.retake));
+  const [duration,setDuration] = useState(() => initialWork ? scheduledMinutes(initialWork) : "90");
   const [importedId,setImportedId] = useState(null);
   const [subjectId,setSubjectId] = useState(subject?.id || initialSubjectId || subjects[0]?.id);
   const chosenSubject = subjects.find(s => s.id === subjectId);
@@ -76,7 +85,7 @@ export function AssignmentForm({renderActivityWorks, copying, initialWork, subje
   const [title,setTitle] = useState(copying ? initialWork.title + " (копия)" : initialWork?.title ?? "");
   const [description,setDescription] = useState(initialWork?.description ?? "");
   const [importRevision,setImportRevision] = useState(0);
-  const [opens,setOpens] = useState(() => initialWork ? localSchedule(initialWork.opensAt) : {date:openingDate(range), time:"00:01"});
+  const [opens,setOpens] = useState(() => initialWork ? localSchedule(initialWork.plannedStart ?? initialWork.opensAt) : {date:openingDate(range), time:assessments ? classStarts[0] : "00:01"});
   const [due,setDue] = useState(() => initialWork ? localSchedule(initialWork.dueAt) : {date:"", time:"23:59"});
   const [sequential,setSequential] = useState(initialWork ? Boolean(initialWork.sequential) : true);
   const [review,setReview] = useState(initialWork ? Boolean(initialWork.review) : true);
@@ -84,10 +93,13 @@ export function AssignmentForm({renderActivityWorks, copying, initialWork, subje
   const [saveError,setSaveError] = useState("");
   const [submitted,setSubmitted] = useState(false);
   const opensAt = new Date(`${opens.date}T${opens.time}`);
-  const dueAt = new Date(`${due.date}T${due.time}`);
+  const dueAt = assessments ? assessmentEnd(opensAt,duration) : new Date(`${due.date}T${due.time}`);
   function importDraft(data) {
     const draft = onImport(data, subjectId);
     setImportedId(draft.id);
+    if (draft.assessmentType) setAssessmentType(draft.assessmentType);
+    setRetake(Boolean(draft.retake));
+    setDuration(scheduledMinutes(draft));
     setSubjectId(draft.subject);
     setTitle(draft.title);
     setDescription(draft.description);
@@ -108,7 +120,10 @@ export function AssignmentForm({renderActivityWorks, copying, initialWork, subje
     setSubjectId(id);
   }
   const invalidDate = [opens.date, due.date].some(date => !date || date < range.start || date > range.end);
-  const error = !title.trim() ? "Введите название работы." : invalidDate
+  const invalidAssessment = !/^[1-9]\d*$/.test(duration) ? "Введите длительность в целых минутах."
+    : !chosenSubject || !Number.isFinite(dueAt.getTime()) || opens.date < range.start || localSchedule(dueAt).date > range.end
+      ? "Начало и окончание должны входить в учебный год предмета." : "";
+  const error = assessments ? invalidAssessment || contentError(items) : !title.trim() ? "Введите название работы." : invalidDate
     ? "Выберите обе даты в пределах учебного года предмета." : !(dueAt > opensAt)
     ? "Срок сдачи должен быть позже открытия доступа." : contentError(items);
   function move(index, offset) {
@@ -121,8 +136,9 @@ export function AssignmentForm({renderActivityWorks, copying, initialWork, subje
     setSubmitted(true);
     setSaveError("");
     // DateField retains its last complete value while one segment is empty.
-    for (const id of ["opens-time", "due-time"]) {
+    for (const id of (started ? [] : assessments ? ["opens-time"] : ["opens-time", "due-time"])) {
       const input = e.currentTarget.elements.namedItem(id);
+      if (!input) continue; // Preset times have no editable time segments.
       const text = input.value.replace(/\p{Cf}/gu, "");
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) {
         setSaveError("Заполните часы и минуты.");
@@ -132,38 +148,49 @@ export function AssignmentForm({renderActivityWorks, copying, initialWork, subje
     }
     if (error) return;
     try {
-      onSave({id:initialWork?.id ?? importedId ?? newId(), subject:subjectId, title:title.trim(), description, opensAt:opensAt.toISOString(),
-      dueAt:dueAt.toISOString(), sequential, review, activities:items.map(savedActivity)});
+      onSave({...(assessments && {assessmentType,retake,awaitingOpening:copying || !initialWork || Boolean(initialWork.awaitingOpening)}),id:initialWork?.id ?? importedId ?? newId(), subject:subjectId, title:assessments ? assessmentTitle(assessmentType,chosenSubject.title,retake) : title.trim(), description, opensAt:started ? initialWork.opensAt : opensAt.toISOString(),
+      dueAt:started ? initialWork.dueAt : dueAt.toISOString(), sequential, review, activities:items.map(savedActivity)});
     } catch (failure) {
       setSaveError(failure instanceof DOMException
         ? "Браузер не смог сохранить работу. Проверьте свободное место и разрешение на хранение данных." : failure.message);
     }
   }
-  return <WorkspacePage title={copying ? "Копирование практической работы" : initialWork ? "Редактирование практической работы" : "Новая практическая работа"} actions={<>
+  const name = assessments ? (assessmentType === "exam" ? "экзамена" : "зачёта") : "практической работы";
+  let formTitle = assessments ? "Новый " + assessmentLabel(assessmentType).toLowerCase() : "Новая практическая работа";
+  if (initialWork) formTitle = (copying ? "Копирование " : "Редактирование ") + name;
+  return <WorkspacePage title={formTitle} actions={<>
     {submitted && (saveError || error) && <span role="alert">{saveError || error}</span>}
     <Button size="xl" onClick={onClose}>Отмена</Button>
     <Button size="xl" view="action" type="submit" extraProps={{form:"assignment-form"}}>{copying ? "Создать копию" : initialWork ? "Сохранить" : "Создать"}</Button>
   </>}>
     <form id="assignment-form" className="subjectForm" onSubmit={submit}>
-      {!initialWork && <JsonImport template="works" help="Если практическая работа уже описана в методичке, перенесите её в форму целиком. Подготовьте файл с одной работой. После загрузки проверьте название, сроки и задания, затем нажмите «Создать»." onImport={importDraft} successMessage="Форма заполнена из файла. Проверьте работу и нажмите «Создать»."/>}
+      {!initialWork && <JsonImport template="works" help="Если работа уже описана в методичке, перенесите её в форму целиком. Подготовьте файл с одной работой. После загрузки проверьте название, сроки и задания, затем нажмите «Создать»." onImport={importDraft} successMessage="Форма заполнена из файла. Проверьте работу и нажмите «Создать»."/>}
+      {assessments && <fieldset><legend>Вид аттестации</legend>
+        <div className="assignmentControls">
+          <Select aria-label="Вид аттестации" options={assessmentTypes} value={[assessmentType]} onUpdate={([value]) => setAssessmentType(value)}/>
+          <Checkbox checked={retake} onUpdate={setRetake}>Пересдача</Checkbox>
+        </div>
+      </fieldset>}
       <fieldset><legend>Предмет</legend>
         {subject ? <span>{subjectSelectLabel(subject)}</span> : <>
           <Select aria-label="Предмет работы" filterable value={[subjectId]}
           options={subjects.map(s => ({value:s.id, content:subjectSelectLabel(s)}))} onUpdate={([id]) => changeSubject(id)}/>
         </>}
       </fieldset>
-      <FormRow className="subjectTitleRow" direction="column" label="Название работы" fieldId="assignment-title" required>
+      {!assessments && <FormRow className="subjectTitleRow" direction="column" label="Название работы" fieldId="assignment-title" required>
         <TextInput id="assignment-title" size="l" autoFocus controlProps={{required:true}} value={title} onUpdate={setTitle} placeholder="Например, поиск в отсортированном массиве"/>
-      </FormRow>
+      </FormRow>}
       <React.Suspense fallback={<p role="status">Загрузка редактора…</p>}>
         <MarkdownField key={importRevision} label="Темы для подготовки" placeholder="Какие темы стоит повторить перед работой?"
           value={description} onChange={setDescription}/>
       </React.Suspense>
       <div>Учебный год {range.start.slice(0, 4)}/{range.end.slice(0, 4)}</div>
-      <div className="assignmentPair">
-        <ScheduleField timeId="opens-time" key={range.start + "-open"} range={range} placeholderDate={openingDate(range)} label="Открытие доступа" value={opens} onUpdate={setOpens}/>
-        <ScheduleField timeId="due-time" key={range.start + "-due"} range={range} placeholderDate={opens.date || openingDate(range)} label="Сдать до" value={due} onUpdate={setDue}/>
-      </div>
+      {started ? <p>Доступ открыт {new Date(initialWork.opensAt).toLocaleString("ru-RU")}. Сдать до {new Date(initialWork.dueAt).toLocaleString("ru-RU")}.</p> : <div className="assignmentPair">
+        <ScheduleField timeId="opens-time" pairs={assessments} key={range.start + "-open" + importRevision} range={range} placeholderDate={openingDate(range)} label={assessments ? "Плановое начало" : "Открытие доступа"} value={opens} onUpdate={setOpens}/>
+        {assessments ? <FormRow direction="column" label="Длительность, мин" fieldId="assessment-duration" required>
+          <TextInput id="assessment-duration" size="l" type="number" controlProps={{min:1,step:1,required:true}} value={duration} onUpdate={setDuration}/>
+        </FormRow> : <ScheduleField timeId="due-time" key={range.start + "-due"} range={range} placeholderDate={opens.date || openingDate(range)} label="Сдать до" value={due} onUpdate={setDue}/>}
+      </div>}
       <fieldset className="assignmentBlock"><legend>Прохождение</legend>
         <Checkbox checked={sequential} onUpdate={setSequential}>Открывать следующее задание после успешной проверки предыдущего</Checkbox>
         <Checkbox checked={review} onUpdate={setReview}>Для зачёта требуется подтверждение преподавателя</Checkbox>

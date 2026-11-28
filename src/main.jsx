@@ -43,6 +43,7 @@ import {WorkSubject} from "./WorkSummary";
 import {WorkStart} from "./WorkStart";
 import { AssignmentDetails } from "./AssignmentDetails";
 import { AppearanceProvider, AppearanceSettings } from "./Appearance";
+import {assessmentPage, numberRetakes, openAssessment} from "./assessment";
 import { WorkspacePage } from "./WorkspacePage";
 import {demoGroup, demoStudent, demoTeacher, studentHasAccess} from "./subjectOptions";
 import {bankIdOf, copySubjectLibrary, copyWorkLibrary, referenceWorkTasks, resolveWorkTasks} from "./subjectCopy";
@@ -62,13 +63,14 @@ function withImportedData(local) {
     const ids = new Set(local[key].map(row => row.id));
     merged[key] = [...imported[key].filter(row => !ids.has(row.id)),...local[key]];
   }
+  merged.works = numberRetakes(merged.works);
   return withDemoQuizzes(merged);
 }
 
 const CodeEditor = React.lazy(() => import("./CodeEditor"));
 
 const deadlineOf = work => Date.parse(work.dueAt);
-const workDate = work => new Date(work.dueAt).toLocaleString("ru-RU", {dateStyle:"short", timeStyle:"short"});
+const workDate = work => work.awaitingOpening ? "После открытия доступа" : new Date(work.dueAt).toLocaleString("ru-RU", {dateStyle:"short", timeStyle:"short"});
 const ico = (data, size = 18) => <Icon data={data} size={size} />;
 const opts = (labels) => labels.map((value) => ({ value, content: value }));
 function useLocal(key, initial) {
@@ -206,7 +208,8 @@ function Workspace({onLogout}) {
   const [subjectYear, setSubjectYear] = useState("");
   const [subjectSemester, setSubjectSemester] = useState("");
   const [workQuery,setWorkQuery] = useState("");
-  const catalogue = page === "Практические работы";
+  const assessments = page === assessmentPage;
+  const catalogue = assessments || page === "Практические работы";
   const [now, setNow] = useState(Date.now);
   React.useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000 * 30);
@@ -224,7 +227,7 @@ function Workspace({onLogout}) {
         : studentHasAccess(s,demoStudent),
   );
   const subjectsById = new Map(all.map(s => [s.id,s]));
-  const availableForLinks = works.filter(w => subjectsById.has(w.subject) && (teacher || !w.opensAt || Date.parse(w.opensAt) <= now));
+  const availableForLinks = works.filter(w => subjectsById.has(w.subject) && (teacher || (!w.awaitingOpening && (!w.opensAt || Date.parse(w.opensAt) <= now))));
   function linkedWorks(item, ownerId) {
     return worksUsingActivity(availableForLinks,item,ownerId,bank.questions);
   }
@@ -251,8 +254,8 @@ function Workspace({onLogout}) {
   }
   const overview = page === "Обзор";
   const visibleWorks = works.filter(w => {
-    if (!subject(w.subject)) return false;
-    const opened = !w.opensAt || Date.parse(w.opensAt) <= now;
+    if (Boolean(w.assessmentType) !== assessments || !subject(w.subject)) return false;
+    const opened = !w.awaitingOpening && (!w.opensAt || Date.parse(w.opensAt) <= now);
     if (teacher && !overview) return true;
     return opened && ((!teacher && !overview) || deadlineOf(w) > now);
   });
@@ -276,7 +279,7 @@ function Workspace({onLogout}) {
     filterSet("Все статусы");
   }
   const returnAction = {
-    label: selected ? "К предмету" : overview ? "К обзору" : "К работам",
+    label: selected ? "К предмету" : overview ? "К обзору" : assessments ? "К зачетам и экзаменам" : "К работам",
     onClick: () => open(null),
   };
   function submit() {
@@ -319,8 +322,8 @@ function Workspace({onLogout}) {
     go("Предметы", saved.teachers.includes(demoTeacher) ? saved : null);
   }
   if (creatingWork && teacher) {
-    return <AssignmentForm renderActivityWorks={renderActivityWorks} copying={creatingWork === "copy"} initialWork={active} subject={active ? subject(active.subject) : selected} subjects={all} initialSubjectId={workSubject} bankTasks={bankTasks} bankQuizzes={bank.questions}
-      onImport={(data, fallback) => readWorkDraft(data,selected ? [selected] : all,fallback,bank,demoWorks)}
+    return <AssignmentForm assessments={assessments} renderActivityWorks={renderActivityWorks} copying={creatingWork === "copy"} initialWork={active} subject={active ? subject(active.subject) : selected} subjects={all} initialSubjectId={workSubject} bankTasks={bankTasks} bankQuizzes={bank.questions}
+      onImport={(data, fallback) => readWorkDraft(data,selected ? [selected] : all,fallback,bank,demoWorks,assessments)}
       onClose={closeForm} onSave={work => {
       const workBankId = bankIdOf(all.find(s => s.id === work.subject));
       if (creatingWork === "copy") {
@@ -338,6 +341,7 @@ function Workspace({onLogout}) {
         return;
       }
       const saved = {...active,...work};
+      if (!work.retake || work.assessmentType !== active?.assessmentType || work.subject !== active?.subject) delete saved.retakeNumber;
       let registeredWork;
       updateLibrary(current => {
         const existing = current.works.find(w => w.id === work.id);
@@ -350,7 +354,7 @@ function Workspace({onLogout}) {
           const storedStarts = JSON.parse(localStorage.getItem("practice.starts")) ?? {};
           saveStarts({...storedStarts,[work.id]:{startedAt:starts[work.id]?.startedAt ?? starts[work.id],work:previous}});
         }
-        const additions = registerWorkMaterials({...current,works:[saved]});
+        const additions = registerWorkMaterials({...current,works:numberRetakes([saved],current.works)});
         [registeredWork] = additions.works;
         const record = workBankId !== work.subject || saved.usesBankReferences ? referenceWorkTasks(registeredWork) : registeredWork;
         return {...additions, works:existing ? current.works.map(w => w.id === work.id ? record : w) : [...current.works,record]};
@@ -375,7 +379,7 @@ function Workspace({onLogout}) {
         const storedBank = storedLibrary && withImportedData(storedLibrary);
         const latest = storedBank?.works.find(w => w.id === active.id);
         if (latest && JSON.stringify(resolveWorkTasks(latest,storedBank.tasks,null,storedBank.questions)) !== JSON.stringify(active)) throw new Error("Условия работы изменились. Ознакомьтесь с ними перед началом.");
-        if (time < Date.parse(active.opensAt)) throw new Error("Время открытия работы ещё не наступило.");
+        if (active.awaitingOpening || latest?.awaitingOpening || time < Date.parse(active.opensAt)) throw new Error("Время открытия работы ещё не наступило.");
         if (time >= deadlineOf(active) || active.activities?.length === 0) return;
         const saved = JSON.parse(localStorage.getItem("practice.starts")) ?? starts;
         const startedAt = new Date(time).toISOString();
@@ -388,12 +392,22 @@ function Workspace({onLogout}) {
     const demo = editableDemos.includes(active) && datedDemoWorks.find(work => work.id === active.id);
     const studentWork = start?.work ?? (demo || resolveWorkTasks(active,bankTasks,start,bank.questions));
     const status = state(studentWork);
-    const statistics = teacher && (!active.opensAt || Date.parse(active.opensAt) <= now) ? <WorkStatistics subject={subject(active.subject)}
+    const statistics = teacher && !active.awaitingOpening && (!active.opensAt || Date.parse(active.opensAt) <= now) ? <WorkStatistics subject={subject(active.subject)}
       work={studentWork} currentTotal={active.activities.length} status={status === "Доступна" ? "Не приступал" : status}
       activityAttempts={activityAttempts[active.id] ?? {}} submissions={attempts[active.id] ?? []}/> : null;
     return <AssignmentDetails renderActivityWorks={renderActivityWorks} work={active} subject={subject(active.subject)} teacher={teacher} onEdit={editWork} onCopy={() => setCreatingWork("copy")}
       activityAttempts={activityAttempts[active.id] ?? {}} onActivityUpdate={(id,transform) => updateActivity(active.id,id,transform)}
-      statistics={statistics} editBlocked={teacher && busy ? editInProgress : ""}
+      statistics={statistics} onOpenAccess={async () => {
+        try {
+          setEditFailure(null);
+          await withWorkAccess(active.id, () => {
+            const opened = new Date();
+            updateLibrary(current => ({...current,works:current.works.map(w =>
+              w.id === active.id ? openAssessment(w,opened) : w)}));
+            setNow(opened.getTime());
+          });
+        } catch (error) { setEditFailure({id:active.id,message:error.message}); }
+      }} editBlocked={teacher && busy ? editInProgress : ""}
       editError={editFailure?.id === active.id ? editFailure.message : ""} returnAction={returnAction}/>;
   }
   if (settingsOpen && teacher) {
@@ -497,11 +511,12 @@ function Workspace({onLogout}) {
     </div>
   );
   const table = (
-      <CatalogueTable label="Практические работы" rows={displayWorks} onOpen={open}
+      <CatalogueTable label={assessments ? assessmentPage : "Практические работы"} rows={displayWorks} onOpen={open}
         icon={w => w.activities ? BookOpen : w.question ? ListUl : Code}
         subjectLabel={w => subject(w.subject).title}
         emptyMessage={catalogue && (workQuery.trim() || workSubject || filter !== "Все статусы") ? "По выбранным условиям работ нет." : overview && filter === "Все статусы" ? "Сейчас нет работ, доступных для сдачи." : "Работ пока нет."}
         columns={[
+          ...(assessments ? [{id:"start",name:"Начало",template:w => new Date(w.opensAt).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"})}] : []),
           {id: "deadline", name: "Сдать до", template: workDate},
           ...(teacher ? [] : [{
             id: "status",
@@ -558,20 +573,20 @@ function Workspace({onLogout}) {
   }
   if (catalogue) {
     return renderWorkspace(<article className="bankPage">
-      <h1>Практические работы</h1>
+      <h1>{page}</h1>
       <div className="assignmentControls">
         <SubjectFilter subjects={all} value={workSubject} onChange={setWorkSubject}/>
         {!teacher && filters}
         {teacher && <Button view="action" disabled={!all.length} onClick={() => setCreatingWork(true)}>
-          Создать практическую работу
+          {assessments ? "Создать зачёт или экзамен" : "Создать практическую работу"}
         </Button>}
       </div>
-      <TextInput controlProps={{"aria-label":"Поиск по практическим работам"}} placeholder="Найти по названию работы"
+      <TextInput controlProps={{"aria-label":assessments ? "Поиск по зачётам и экзаменам" : "Поиск по практическим работам"}} placeholder="Найти по названию работы"
         value={workQuery} onUpdate={setWorkQuery} hasClear/>
-      {teacher && <JsonImport key="works" template="works" onImport={data => {
+      {teacher && <JsonImport key={page} template="works" help={assessments ? "Загрузите зачёты и экзамены вместе с заданиями. Укажите assessmentType: credit для зачёта или exam для экзамена. По умолчанию создаётся зачёт." : undefined} onImport={data => {
         let count;
         updateLibrary(current => {
-          const added = readWorks(data,all,workSubject,current,demoWorks);
+          const added = readWorks(data,all,workSubject,current,demoWorks,assessments);
           count = added.works.length;
           const records = added.works.map(w => bankIdOf(subject(w.subject)) === w.subject ? w : referenceWorkTasks(w));
           return {...current, works:[...current.works,...records], tasks:[...current.tasks,...added.tasks],questions:[...current.questions,...added.questions]};

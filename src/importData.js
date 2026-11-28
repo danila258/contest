@@ -1,3 +1,4 @@
+import {assessmentEnd, assessmentTitle, numberRetakes} from "./assessment.js";
 import {z} from "zod";
 import {ru} from "zod/locales";
 import {academicYearOf, academicYearOptions, currentSemester, validAcademicYear} from "./semester.js";
@@ -139,20 +140,29 @@ export function readActivityDrafts(data, kind) {
   return activities.map((activity,i) => editableActivity(activity,`activities.${i}`));
 }
 
-const workSchema = object({id:key, subject:id.optional(), title, description:text.default(""), opensAt:localDate, dueAt:localDate,
+const workSchema = object({assessmentType:z.enum(["credit","exam"]).optional(), id:key, subject:id.optional(), title:title.optional(), description:text.default(""), opensAt:localDate, dueAt:localDate.optional(), durationMinutes:positive.optional(), retake:z.boolean().optional(),
   sequential:z.boolean().default(true), review:z.boolean().default(true), activities:z.array(z.union([inlineActivity,object({taskId:id}),object({quizId:id})])).default([])});
 
-export function readWorks(data, subjects, fallback, current, demoWorks) {
+export function readWorks(data, subjects, fallback, current, demoWorks, assessments) {
   const rows = parse(object({_comment:text.optional(),works:z.array(workSchema).min(1)}),data).works;
   const ids = new Set([...demoWorks,...current.works].map(w => w.id));
   const tasks = [];
   const questions = [];
   const works = rows.map((w,i) => {
     const path = `works.${i}`;
+    if (assessments === false && w.assessmentType) throw Error(path + " — импортируйте аттестацию в разделе «Зачеты и экзамены».");
+    if (assessments && !w.assessmentType) w.assessmentType = "credit";
     uniqueId(ids,w.id,path + ".id");
     const subject = resolveSubject(w,fallback,subjects,path);
     const [first,last] = (academicYearOf(subject) ?? currentSemester().academicYear).split("/");
-    if (w.opensAt < first+"-09-01T00:00" || w.dueAt > last+"-08-31T23:59" || w.dueAt <= w.opensAt) {
+    const start = new Date(w.opensAt);
+    const {durationMinutes,...record} = w;
+    if (!w.assessmentType && (!w.title || !w.dueAt || durationMinutes !== undefined || w.retake !== undefined)) {
+      throw Error(path + " — для практической работы укажите название и срок сдачи.");
+    }
+    const end = durationMinutes ? assessmentEnd(start,durationMinutes) : new Date(w.dueAt);
+    if (durationMinutes && w.dueAt && end.getTime() !== Date.parse(w.dueAt)) throw Error(path + " — длительность не соответствует сроку.");
+    if (!(end > start) || start < new Date(first+"-09-01T00:00") || end > new Date(last+"-08-31T23:59")) {
       throw Error(`${path} — даты должны входить в учебный год предмета, а сдача должна быть позже открытия.`);
     }
     const attached = new Set();
@@ -176,16 +186,16 @@ export function readWorks(data, subjects, fallback, current, demoWorks) {
       tasks.push(item);
       return {...item,taskId:item.id};
     });
-    return {...w, subject:subject.id, opensAt:new Date(w.opensAt).toISOString(), dueAt:new Date(w.dueAt).toISOString(), activities};
+    return {...record,...(w.assessmentType && {awaitingOpening:true}),title:w.assessmentType ? assessmentTitle(w.assessmentType,subject.title,w.retake) : w.title, subject:subject.id, opensAt:start.toISOString(), dueAt:end.toISOString(), activities};
   });
-  return {works,tasks,questions};
+  return {works:numberRetakes(works,numberRetakes(current.works)),tasks,questions};
 }
 
-export function readWorkDraft(data, subjects, fallback, current, demoWorks) {
+export function readWorkDraft(data, subjects, fallback, current, demoWorks, assessments) {
   if (Array.isArray(data?.works) && data.works.length > 1) {
-    throw Error("Для этой формы выберите файл с одной работой. Несколько работ можно импортировать в разделе «Практические работы».");
+    throw Error("Для этой формы выберите файл с одной работой. Несколько работ можно импортировать в списке работ.");
   }
-  const {works:[work], tasks, questions} = readWorks(data,subjects,fallback,current,demoWorks);
+  const {works:[work], tasks, questions} = readWorks(data,subjects,fallback,current,demoWorks,assessments);
   const inline = new Map([...tasks,...questions].map(item => [item.id,item]));
   return {...work, activities:work.activities.map(item => inline.get(item.taskId ?? item.quizId) ?? item)};
 }

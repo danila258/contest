@@ -1,3 +1,4 @@
+import {openAssessment} from "../src/assessment.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {copySubjectLibrary,copyWorkLibrary,resolveWorkTasks} from "../src/subjectCopy.js";
@@ -58,4 +59,50 @@ test("assignment copies reuse both bank materials across repeated and nested cop
   assert.equal(nested.works.at(-1).activities[1].quizId,quizId);
   assert.equal(nested.tasks,original.tasks);
   assert.equal(original.questions.length,0);
+});
+
+test("assessment type survives import and course copying without reclassifying practical assignments", () => {
+  const row = {subject:source.id,title:"Exam",opensAt:"2027-09-10T10:00",dueAt:"2027-09-10T12:00"};
+  const load = (fields,assessmentCatalogue) => readWorks({works:[{...row,...fields}]},[source],null,original,[],assessmentCatalogue).works[0];
+  assert.equal(load({},false).assessmentType,undefined);
+  assert.equal(load({},true).assessmentType,"credit");
+  assert.throws(() => load({assessmentType:"exam"},false),/аттестацию/);
+  const exam = load({assessmentType:"exam",description:"Preparation"},true);
+  const library = copySubjectLibrary({...original,works:[exam]},source,target,[]);
+  assert.equal(library.works[1].assessmentType,"exam");
+  assert.equal(library.works[1].description,"Preparation");
+});
+
+test("retake imports derive a subject title and deadline across midnight", () => {
+  const row = {assessmentType:"exam",retake:true,subject:source.id,opensAt:"2027-11-10T23:30",durationMinutes:90};
+  const load = changes => readWorks({works:[{...row,...changes}]},[{...source,title:"Алгоритмы"}],null,original,[],true).works[0];
+  const exam = load({});
+  assert.equal(exam.title,"Экзамен · Алгоритмы · Пересдача №1");
+  assert.equal(exam.dueAt,new Date("2027-11-11T01:00").toISOString());
+  assert.throws(() => load({durationMinutes:0}));
+  assert.throws(() => load({opensAt:"2028-08-31T23:30"}));
+});
+
+
+test("retake numbers follow creation order within a subject and assessment type", () => {
+  const row = {assessmentType:"exam",retake:true,subject:source.id,opensAt:"2027-11-10T10:00",durationMinutes:90};
+  const rows = [row,{...row,retake:false},row,{...row,assessmentType:"credit"},{...row,subject:target.id}];
+  const courses = [source,{...target,academicYear:source.academicYear}];
+  const imported = readWorks({works:rows},courses,null,original,[],true);
+  assert.deepEqual(imported.works.map(w => w.retakeNumber),[1,undefined,2,1,1]);
+  const first = imported.works[0];
+  const copied = copyWorkLibrary(imported,first,first);
+  assert.equal(copied.works.at(-1).retakeNumber,3);
+  assert.match(copied.works.at(-1).title,/Пересдача №3$/);
+});
+
+test("a delayed teacher release gives everyone the full interval once; a copy waits again", () => {
+  const exam = {...work,assessmentType:"exam",awaitingOpening:true,activities:[],opensAt:"2028-02-29T09:00:00Z",dueAt:"2028-02-29T10:30:00Z"};
+  const opened = openAssessment(exam,new Date("2028-02-29T09:17:35Z"));
+  assert.equal(opened.plannedStart,exam.opensAt);
+  assert.equal(opened.dueAt,"2028-02-29T10:47:35.000Z");
+  assert.equal(openAssessment(opened,new Date()),opened);
+  const copy = copyWorkLibrary({...original,works:[opened]},opened,opened).works.at(-1);
+  assert.equal(copy.awaitingOpening,true);
+  assert.equal(copy.plannedStart,undefined);
 });

@@ -123,7 +123,7 @@ export function TaskBank({linkedWorks,renderActivityWorks,subjects,tasks,bank,sa
       onOpen={row => row.kind === "theory" || !row.kind ? editExisting(row) : setPreview(row)}
       icon={() => isTasks ? Code : ListUl}
       details={row => (row.kind === "theory" || !row.kind) && <PromptPreview source={row.prompt}/>}
-      columns={[{id:"works",name:"Практические работы",width:"50%",template:row =>
+      columns={[{id:"works",name:"Связанные работы",width:"50%",template:row =>
         <WorkLabels works={byMaterial.get(row.id)}/>}]}
       emptyMessage={query.trim() || subject ? "По выбранным условиям материалов нет." : isTasks ? "Задач пока нет." : "Тестов пока нет."}/>
   </article>);

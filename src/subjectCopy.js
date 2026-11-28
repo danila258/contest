@@ -1,3 +1,4 @@
+import {assessmentTitle, numberRetakes} from "./assessment.js";
 import {newId} from "./newId.js";
 import {academicYearOf, currentSemester} from "./semester.js";
 import {newActivity} from "./activityData.js";
@@ -62,10 +63,10 @@ export function copySubjectLibrary(current, source, target, demos) {
     const opening = work.opensAt ? shiftYear(work.opensAt,years) : new Date(due.getTime());
     if (!work.opensAt) { opening.setDate(opening.getDate()-1); opening.setHours(0,1,0,0); }
     if (opening >= due) opening.setTime(due.getTime() - (Date.parse(work.dueAt) - Date.parse(work.opensAt)));
-    return {id:newId(), subject:target.id, title:work.title, opensAt:opening.toISOString(),
+    return {...(work.assessmentType && {assessmentType:work.assessmentType,awaitingOpening:true,retake:work.retake}),description:work.description,id:newId(), subject:target.id, title:work.assessmentType && target.title ? assessmentTitle(work.assessmentType,target.title,work.retake) : work.title, opensAt:opening.toISOString(),
       dueAt:due.toISOString(), sequential:Boolean(work.sequential), review:Boolean(work.review), activities};
   });
-  return {...current, copiedSubjects:[...(current.copiedSubjects ?? []),{...target,bankId}],works:[...current.works,...copies]};
+  return {...current, copiedSubjects:[...(current.copiedSubjects ?? []),{...target,bankId}],works:[...current.works,...numberRetakes(copies,current.works)]};
 }
 
 // Embedded quizzes from older works acquire one bank record on the first copy.
@@ -90,10 +91,16 @@ export function copyWorkLibrary(current, source, settings) {
     return {id:newId(),taskId};
   });
   const copy = {...settings, id:newId(), subject:source.subject, usesBankReferences:true, activities};
+  if (source.assessmentType) {
+    copy.awaitingOpening = true;
+    delete copy.plannedStart;
+  }
+  delete copy.retakeNumber;
+  const [numberedCopy] = numberRetakes([copy],current.works);
   const works = current.works.map(work => {
     if (work.id !== source.id) return work;
     return {...work,activities:work.activities.map((item,index) =>
       item.kind === "quiz" && !item.quizId ? {...item,quizId:activities[index].quizId} : item)};
   });
-  return {...current,questions,works:[...works,copy]};
+  return {...current,questions,works:[...works,numberedCopy]};
 }

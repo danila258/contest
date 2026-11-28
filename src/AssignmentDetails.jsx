@@ -7,7 +7,7 @@ import TeacherActivityPreview from "./TeacherActivityPreview";
 
 import {formatWorkDate, WorkDescription, WorkSubject, WorkSummary} from "./WorkSummary";
 
-export function AssignmentDetails({renderActivityWorks, work, subject, teacher, statistics, activityAttempts, onActivityUpdate, editBlocked, editError, onEdit, onCopy, returnAction}) {
+export function AssignmentDetails({renderActivityWorks, work, subject, teacher, statistics, activityAttempts, onActivityUpdate, onOpenAccess, editBlocked, editError, onEdit, onCopy, returnAction}) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [query, setQuery] = useState("");
   const selected = work.activities[selectedIndex];
@@ -26,12 +26,14 @@ export function AssignmentDetails({renderActivityWorks, work, subject, teacher, 
   ].filter(Boolean);
   return <WorkspacePage wide={!teacher} title={work.title} returnAction={returnAction} actions={teacher ? <>
     {(editBlocked || editError) && <Text role="status">{editBlocked || editError}</Text>}
+    {work.awaitingOpening && <Button view="action" size="l" disabled={Boolean(editBlocked)} onClick={onOpenAccess}>Открыть доступ</Button>}
     <Button view="outlined" size="l" onClick={onCopy}>Копировать работу</Button>
     <Button disabled={Boolean(editBlocked)} view="action" size="l" onClick={onEdit}>Редактировать работу</Button>
   </> : null}>
     <div className={teacher ? "subjectInfo" : "studentWorkBody"}>
       <WorkSubject subject={subject}/>
-      {teacher ? <WorkSummary opensAt={work.opensAt} dueAt={work.dueAt} conditions={conditions}/> : <>
+      {teacher && (work.awaitingOpening || work.plannedStart) && <p>Плановое начало — {formatWorkDate(work.plannedStart ?? work.opensAt)}. Длительность — {(Date.parse(work.dueAt)-Date.parse(work.opensAt))/60000} мин.</p>}
+      {work.awaitingOpening ? <p>Доступ закрыт. Отсчёт начнётся при открытии преподавателем.</p> : teacher ? <WorkSummary opensAt={work.opensAt} dueAt={work.dueAt} conditions={conditions}/> : <>
         <div className="studentDates"><span>Открытие доступа — {formatWorkDate(work.opensAt)}</span><span>Сдать до {formatWorkDate(work.dueAt)}</span></div>
         {conditions.map(condition => <div key={condition}>{condition}</div>)}
       </>}

@@ -1,13 +1,15 @@
+import {assessmentPage} from "./assessment";
 import React, { useEffect, useState } from "react";
 import { AsideHeader, MobileHeader } from "@gravity-ui/navigation";
 import { User } from "@gravity-ui/uikit";
-import { Code, Database, GraduationCap, House, ListCheck } from "@gravity-ui/icons";
+import { Code, Database, GraduationCap, House, ListCheck, Medal } from "@gravity-ui/icons";
 
 const narrowScreen = window.matchMedia("(max-width: 880px)");
 const pages = [
   { id: "Обзор", icon: House },
   { id: "Предметы", icon: GraduationCap },
   { id: "Практические работы", icon: ListCheck },
+  { id: assessmentPage, icon: Medal },
 ];
 
 export function WorkspaceNavigation({ page, go, teacher, children }) {

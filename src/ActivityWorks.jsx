@@ -4,7 +4,7 @@ import {subjectSelectLabel} from "./semester";
 
 export function ActivityWorks({works, subjects}) {
   return <fieldset className="activityWorks">
-    <legend>Практические работы</legend>
+    <legend>{works.some(work => work.assessmentType) ? "Связанные работы" : "Практические работы"}</legend>
     {works.length ? <ul>{works.map(work => <li key={work.id}>
       <Text variant="body-1">{work.title}</Text>
       <Text color="secondary" variant="body-1">{subjectSelectLabel(subjects.get(work.subject))}</Text>

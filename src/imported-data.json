@@ -1,1 +1,83 @@
-{"subjects":[],"tasks":[],"questions":[],"works":[]}
+{
+  "subjects": [],
+  "tasks": [],
+  "questions": [],
+  "works": [
+    {
+      "id": "demo-cpp-exam",
+      "subject": "cpp",
+      "assessmentType": "exam",
+      "retake": false,
+      "title": "Экзамен · Программирование на C++",
+      "description": "Повторите ввод и вывод строк и работу с массивами.",
+      "opensAt": "2026-11-26T00:00:00+03:00",
+      "dueAt": "2026-12-06T23:59:00+03:00",
+      "sequential": false,
+      "review": true,
+      "activities": [
+        {
+          "id": "demo-cpp-exam-program",
+          "taskId": "arrays"
+        }
+      ]
+    },
+    {
+      "id": "demo-cpp-exam-retake",
+      "subject": "cpp",
+      "assessmentType": "exam",
+      "retake": true,
+      "retakeNumber": 1,
+      "title": "Экзамен · Программирование на C++ · Пересдача №1",
+      "description": "Повторите циклы, условия и оператор остатка от деления.",
+      "opensAt": "2026-11-29T10:40:00+03:00",
+      "dueAt": "2026-11-29T12:10:00+03:00",
+      "sequential": false,
+      "review": true,
+      "activities": [
+        {
+          "id": "demo-cpp-exam-retake-program",
+          "taskId": "loops"
+        }
+      ],
+      "awaitingOpening": true
+    },
+    {
+      "id": "demo-cpp-credit",
+      "subject": "cpp",
+      "assessmentType": "credit",
+      "retake": false,
+      "title": "Зачёт · Программирование на C++",
+      "description": "Повторите циклы, условия и оператор остатка от деления.",
+      "opensAt": "2026-11-25T00:00:00+03:00",
+      "dueAt": "2026-12-06T23:59:00+03:00",
+      "sequential": false,
+      "review": true,
+      "activities": [
+        {
+          "id": "demo-cpp-credit-program",
+          "taskId": "loops"
+        }
+      ]
+    },
+    {
+      "id": "demo-cpp-credit-retake",
+      "subject": "cpp",
+      "assessmentType": "credit",
+      "retake": true,
+      "retakeNumber": 1,
+      "title": "Зачёт · Программирование на C++ · Пересдача №1",
+      "description": "Повторите ввод и вывод строк и работу с массивами.",
+      "opensAt": "2026-11-29T10:40:00+03:00",
+      "dueAt": "2026-11-29T12:10:00+03:00",
+      "sequential": false,
+      "review": true,
+      "activities": [
+        {
+          "id": "demo-cpp-credit-retake-program",
+          "taskId": "arrays"
+        }
+      ],
+      "awaitingOpening": true
+    }
+  ]
+}
