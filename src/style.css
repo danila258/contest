@@ -1,532 +1,1111 @@
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
+
 .workspace {
-  min-height: 100vh;
-  background: var(--g-color-base-generic-ultralight);
+    min-height: 100vh;
+    background: var(--g-color-base-generic-ultralight);
 }
+
 .workspaceHeader {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  /* Match the bottom divider of the default Gravity UI AsideHeader. */
-  height: 58px;
-  padding: 0 clamp(16px, 3vw, 48px);
-  background: var(--g-color-base-background);
-  border-bottom: 1px solid var(--g-color-line-generic);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /* Match the bottom divider of the default Gravity UI AsideHeader. */
+    height: 58px;
+    padding: 0 clamp(16px, 3vw, 48px);
+    background: var(--g-color-base-background);
+    border-bottom: 1px solid var(--g-color-line-generic);
 }
-.appearancePanel { display: grid; gap: 12px; padding: 16px; }
-.appearanceButton { margin-inline-start: auto; }
+
+.appearancePanel {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+}
+
+.appearanceButton {
+    margin-inline-start: auto;
+}
 /* Share the last row with AsideHeader's collapse control. */
+
 .profile ~ [data-gn-collapse-fallback] {
-  position: absolute;
-  inset: 0;
-  height: auto;
-  pointer-events: none;
+    position: absolute;
+    inset: 0;
+    height: auto;
+    pointer-events: none;
 }
+
 .profile {
-  min-width: 0;
-  overflow: hidden;
+    min-width: 0;
+    overflow: hidden;
 }
+
 .profile:not(.profileCompact) {
-  padding-inline-end: var(--g-spacing-6);
+    padding-inline-end: var(--g-spacing-6);
 }
+
 .profile .g-user__avatar {
-  flex: 0 0 var(--g-spacing-10);
-  justify-content: center;
+    flex: 0 0 var(--g-spacing-10);
+    justify-content: center;
 }
+
 .profileCompact .g-user__info {
-  visibility: hidden;
+    visibility: hidden;
 }
+
 article {
-  max-width: 1500px;
-  margin: auto;
-  padding: 32px clamp(16px, 3vw, 48px) 50px;
+    max-width: 1500px;
+    margin: auto;
+    padding: 32px clamp(16px, 3vw, 48px) 50px;
 }
+
 h1,
 h2,
 h3,
 p {
-  margin: 0;
+    margin: 0;
 }
+
 .title,
 .sectionTitle,
 .cardFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
+
 .title {
-  margin-bottom: 30px;
+    margin-bottom: 30px;
 }
+
 h1 {
-  font-size: clamp(29px, 3vw, 42px);
-  line-height: 1.2;
-  letter-spacing: -0.04em;
+    font-size: clamp(29px, 3vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
 }
+
 .title p,
 .cardText > span,
 .cardFoot {
-  color: var(--g-color-text-secondary);
+    color: var(--g-color-text-secondary);
 }
+
 .title p {
-  margin-top: 8px;
+    margin-top: 8px;
 }
+
 .sectionTitle {
-  flex-wrap: wrap;
-  margin-bottom: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
 }
+
 h2 {
-  font-size: 21px;
-  line-height: 1.25;
+    font-size: 21px;
+    line-height: 1.25;
 }
+
 .cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
 }
+
 .card,
 .workList,
 .subjectInfo > div {
-  background: var(--g-color-base-background);
+    background: var(--g-color-base-background);
 }
+
 .card {
-  overflow: hidden;
+    overflow: hidden;
 }
+
 .cover {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 112px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 112px;
 }
+
 .cover-blue {
-  --cover-fill: #c0d0ff; --cover-ink: #304bd1;
-  background-color: var(--cover-fill); color: var(--cover-ink);
+    --cover-fill: #c0d0ff;
+    --cover-ink: #304bd1;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
 }
+
 .cover-green {
-  --cover-fill: #b7efdc; --cover-ink: #1f8069;
-  background-color: var(--cover-fill); color: var(--cover-ink);
+    --cover-fill: #b7efdc;
+    --cover-ink: #1f8069;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
 }
+
 .cover-purple {
-  --cover-fill: #dfd1fb; --cover-ink: #795cb3;
-  background-color: var(--cover-fill); color: var(--cover-ink);
+    --cover-fill: #dfd1fb;
+    --cover-ink: #795cb3;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
 }
-.subjectGroups { display: grid; gap: 4px; margin-top: 10px; }
-.groupLabels, .groupMeasure { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.groupLabels { position: relative; min-width: 0; overflow: hidden; }
-.groupMeasure { position: absolute; left: 0; width: max-content; visibility: hidden; }
+
+.subjectGroups {
+    display: grid;
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.groupLabels,
+.groupMeasure {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.groupLabels {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.groupMeasure {
+    position: absolute;
+    left: 0;
+    width: max-content;
+    visibility: hidden;
+}
+
 .cardText {
-  padding: 16px;
+    padding: 16px;
 }
+
 .cardText h3 {
-  min-height: 2.5em;
-  font-size: 17px;
-  line-height: 1.25;
+    min-height: 2.5em;
+    font-size: 17px;
+    line-height: 1.25;
 }
+
 .cardText > span,
 .cardFoot {
-  font-size: 12px;
+    font-size: 12px;
 }
+
 .cardFoot {
-  border-top: 1px solid var(--g-color-line-generic);
-  margin-top: 14px;
-  padding-top: 12px;
+    border-top: 1px solid var(--g-color-line-generic);
+    margin-top: 14px;
+    padding-top: 12px;
 }
+
 .cardFoot span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
+
 .overviewWorks {
-  margin-top: 32px;
+    margin-top: 32px;
 }
+
 .workList {
-  overflow: auto;
+    overflow: auto;
 }
+
 .workName {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 }
+
 .catalogueTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: inherit;
 }
-.catalogueTitle svg { flex-shrink: 0; }
+
+.catalogueTitle svg {
+    flex-shrink: 0;
+}
+
 tr:has(.catalogueTitle:focus-visible) {
-  outline: 2px solid var(--g-color-line-focus);
-  outline-offset: -2px;
+    outline: 2px solid var(--g-color-line-focus);
+    outline-offset: -2px;
 }
-tr:has(.catalogueTitle:focus-visible) .catalogueTitle { outline: none; }
+
+tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
+    outline: none;
+}
+
 .subjectInfo > div {
-  padding: 16px;
+    padding: 16px;
 }
+
 .activity {
-  display: grid;
-  gap: 15px;
-  width: 100%;
+    display: grid;
+    gap: 15px;
+    width: 100%;
 }
+
 .code-editor {
-  width: 100%;
-  height: clamp(220px, 48vh, 620px);
-  margin-top: 6px;
-  overflow: hidden;
-  border-radius: 8px;
+    width: 100%;
+    height: clamp(220px, 48vh, 620px);
+    margin-top: 6px;
+    overflow: hidden;
+    border-radius: 8px;
 }
+
 .activity > div {
-  min-width: 0;
+    min-width: 0;
 }
+
 .activity pre:not(.markdownContent pre) {
-  display: block;
-  width: 100%;
-  min-height: 150px;
-  margin-top: 6px;
-  padding: 13px;
-  background: var(--g-color-base-generic);
-  color: var(--g-color-text-primary);
-  border: none;
-  border-radius: 8px;
-  font: 14px/1.6 monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+    display: block;
+    width: 100%;
+    min-height: 150px;
+    margin-top: 6px;
+    padding: 13px;
+    background: var(--g-color-base-generic);
+    color: var(--g-color-text-primary);
+    border: none;
+    border-radius: 8px;
+    font: 14px/1.6 monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
+
 .activity .note {
-  padding: 0;
-  font-size: 12px;
+    padding: 0;
+    font-size: 12px;
 }
+
 .activity label {
-  display: grid;
-  gap: 5px;
+    display: grid;
+    gap: 5px;
 }
+
 .subjectForm {
-  width: 100%;
-  display: grid;
-  gap: 17px;
+    width: 100%;
+    display: grid;
+    gap: 17px;
 }
-.subjectTitleInput { width: 100%; }
-.subjectTitleRow { margin: 0; }
-.subjectForm .subjectTitleRow > :first-child { margin-top: -1.55em; align-self: flex-start; background: var(--g-color-base-background); padding-inline: 5px; }
-.subjectForm fieldset, .subjectForm .subjectTitleRow, .workSubject, .activityWorks, .previewGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 12px;
-  border: 1px solid var(--g-color-line-generic);
-  border-radius: 8px;
-  margin: 0;
-  min-width: 0;
+
+.subjectTitleInput {
+    width: 100%;
 }
-.subjectForm .subjectTitleRow { flex-wrap: nowrap; gap: 0; margin-top: .65em; }
-.subjectForm legend, .workSubject legend, .activityWorks legend, .previewGroup legend {
-  font-weight: 500;
-  padding: 0 5px;
+
+.subjectTitleRow {
+    margin: 0;
+}
+
+.subjectForm .subjectTitleRow > :first-child {
+    margin-top: -1.55em;
+    align-self: flex-start;
+    background: var(--g-color-base-background);
+    padding-inline: 5px;
+}
+
+.subjectForm fieldset,
+.subjectForm .subjectTitleRow,
+.workSubject,
+.activityWorks,
+.previewGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px;
+    border: 1px solid var(--g-color-line-generic);
+    border-radius: 8px;
+    margin: 0;
+    min-width: 0;
+}
+
+.subjectForm .subjectTitleRow {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-top: 0.65em;
+}
+
+.subjectForm legend,
+.workSubject legend,
+.activityWorks legend,
+.previewGroup legend {
+    font-weight: 500;
+    padding: 0 5px;
 }
 
 .subjectInfo {
-  display: grid;
-  gap: 16px;
-  margin-top: 20px;
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
 }
+
 .assignmentLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-}
-.workspacePage.workspacePageWide { --page-gutter: clamp(16px, 2vw, 36px); }
-.studentWorkBody { display: grid; gap: 8px; }
-.workSubject {
-  overflow-wrap: anywhere;
-}
-.activityWorks ul { display: grid; width: 100%; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.activityWorks li { display: grid; gap: 2px; overflow-wrap: anywhere; }
-.activityWorks li + li { padding-top: 8px; border-top: 1px solid var(--g-color-line-generic); }
-.activityWorks + .teacherPreview { margin-top: 16px; }
-.studentDates { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.studentWorkBody > .studentAssignment { margin-top: 12px; }
-.studentAssignment {
-  --rail-width: clamp(160px, 18vw, 300px);
-  grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--rail-width);
-  grid-template-areas: "progress activity tasks";
-}
-@media (min-width: 761px) {
-  .studentAssignment:not(:has(> nav, > .singleAssignmentTask)) {
-    grid-template-columns: var(--rail-width) minmax(0, 1fr);
-    grid-template-areas: "progress activity";
-  }
-}
-.studentAssignment > nav, .singleAssignmentTask { grid-area: tasks; }
-.studentAssignment > .studentActivityPanel { grid-area: activity; }
-.quizProgress { grid-area: progress; min-width: 0; position: sticky; top: 0; }
-.quizProgressCard { display: grid; gap: 12px; padding: 12px; }
-.questionNumbers { display: flex; flex-wrap: wrap; gap: 4px; max-height: 45dvh; overflow: auto; }
-.assignmentLayout > .g-card { padding: 16px; overflow-wrap: anywhere; }
-.assignmentLayout > nav { min-width: 0; position: sticky; top: 0; }
-.assignmentSidebar {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  max-height: 65dvh;
-  overflow-y: auto;
-}
-.assignmentSidebar .g-menu__item-content { white-space: normal; overflow-wrap: anywhere; }
-.assignmentLayout .assignmentMobilePicker { display: none; }
-@media (max-width: 760px) {
-  .studentAssignment {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "tasks" "progress" "activity";
-  }
-  .studentAssignment:not(:has(> nav, > .singleAssignmentTask)) { grid-template-areas: "progress" "activity"; }
-  .quizProgress { position: static; }
-  .questionNumbers { max-height: 16dvh; }
-  .assignmentLayout > nav { position: static; }
-  .assignmentLayout .assignmentSidebar { display: none; }
-  .assignmentLayout .assignmentMobilePicker { display: inline-flex; }
+    align-items: start;
+    gap: 16px;
 }
+
+.workspacePage.workspacePageWide {
+    --page-gutter: clamp(16px, 2vw, 36px);
+}
+
+.studentWorkBody {
+    display: grid;
+    gap: 8px;
+}
+
+.workSubject {
+    overflow-wrap: anywhere;
+}
+
+.activityWorks ul {
+    display: grid;
+    width: 100%;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activityWorks li {
+    display: grid;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+
+.activityWorks li + li {
+    padding-top: 8px;
+    border-top: 1px solid var(--g-color-line-generic);
+}
+
+.activityWorks + .teacherPreview {
+    margin-top: 16px;
+}
+
+.studentDates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+}
+
+.studentWorkBody > .studentAssignment {
+    margin-top: 12px;
+}
+
+.studentAssignment {
+    --rail-width: clamp(160px, 18vw, 300px);
+    grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--rail-width);
+    grid-template-areas: 'progress activity tasks';
+}
+
+@media (min-width: 761px) {
+    .studentAssignment:not(:has(> nav, > .singleAssignmentTask)) {
+        grid-template-columns: var(--rail-width) minmax(0, 1fr);
+        grid-template-areas: 'progress activity';
+    }
+}
+
+.studentAssignment > nav,
+.singleAssignmentTask {
+    grid-area: tasks;
+}
+
+.studentAssignment > .studentActivityPanel {
+    grid-area: activity;
+}
+
+.quizProgress {
+    grid-area: progress;
+    min-width: 0;
+    position: sticky;
+    top: 0;
+}
+
+.quizProgressCard {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+}
+
+.questionNumbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-height: 45dvh;
+    overflow: auto;
+}
+
+.assignmentLayout > .g-card {
+    padding: 16px;
+    overflow-wrap: anywhere;
+}
+
+.assignmentLayout > nav {
+    min-width: 0;
+    position: sticky;
+    top: 0;
+}
+
+.assignmentSidebar {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    max-height: 65dvh;
+    overflow-y: auto;
+}
+
+.assignmentSidebar .g-menu__item-content {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.assignmentLayout .assignmentMobilePicker {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .studentAssignment {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'tasks' 'progress' 'activity';
+    }
+    .studentAssignment:not(:has(> nav, > .singleAssignmentTask)) {
+        grid-template-areas: 'progress' 'activity';
+    }
+    .quizProgress {
+        position: static;
+    }
+    .questionNumbers {
+        max-height: 16dvh;
+    }
+    .assignmentLayout > nav {
+        position: static;
+    }
+    .assignmentLayout .assignmentSidebar {
+        display: none;
+    }
+    .assignmentLayout .assignmentMobilePicker {
+        display: inline-flex;
+    }
+}
+
 .markdownContent {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
 }
-.markdownContent > * { margin-block: .6em; }
-.markdownContent pre, .markdownContent table, .markdownContent .katex-display {
-  max-width: 100%;
-  overflow-x: auto;
+
+.markdownContent > * {
+    margin-block: 0.6em;
 }
+
+.markdownContent pre,
+.markdownContent table,
+.markdownContent .katex-display {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 .markdownContent pre {
-  padding: 10px;
-  background: var(--g-color-base-generic);
+    padding: 10px;
+    background: var(--g-color-base-generic);
 }
-.markdownContent th, .markdownContent td {
-  padding: 4px 8px;
-  border: 1px solid var(--g-color-line-generic);
+
+.markdownContent th,
+.markdownContent td {
+    padding: 4px 8px;
+    border: 1px solid var(--g-color-line-generic);
 }
-.markdownContent img { max-width: 100%; }
-.subjectForm .markdownField { display: block; }
+
+.markdownContent img {
+    max-width: 100%;
+}
+
+.subjectForm .markdownField {
+    display: block;
+}
 
 @media (max-width: 620px) {
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .card {
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-  }
-  .cover {
-    height: 100%;
-  }
-  .cover svg {
-    width: 44px;
-  }
-  .cardText h3 {
-    min-height: 0;
-  }
-  .title {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .workspaceHeader {
-    padding-inline: 10px;
-  }
+    .cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .card {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+    }
+    .cover {
+        height: 100%;
+    }
+    .cover svg {
+        width: 44px;
+    }
+    .cardText h3 {
+        min-height: 0;
+    }
+    .title {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .workspaceHeader {
+        padding-inline: 10px;
+    }
 }
 
 .workspacePage {
-  height: 100dvh;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  --page-gutter: max(16px, calc((100% - 840px) / 2));
-  background: var(--g-color-base-background);
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    --page-gutter: max(16px, calc((100% - 840px) / 2));
+    background: var(--g-color-base-background);
 }
-.workspacePageHeader, .workspacePageActions {
-  padding: 12px var(--page-gutter);
-  display: flex;
-  align-items: center;
-  gap: 12px;
+
+.workspacePageHeader,
+.workspacePageActions {
+    padding: 12px var(--page-gutter);
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
-.workspacePageHeader { border-bottom: 1px solid var(--g-color-line-generic); }
-.workspacePageHeader h1 { margin: 0; letter-spacing: normal; overflow-wrap: anywhere; }
-.workspacePageBody { overflow: auto; padding: 24px var(--page-gutter); }
-.workspacePageActions { justify-content: flex-end; border-top: 1px solid var(--g-color-line-generic); }
-.activity > .g-button { justify-self: start; }
+
+.workspacePageHeader {
+    border-bottom: 1px solid var(--g-color-line-generic);
+}
+
+.workspacePageHeader h1 {
+    margin: 0;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+}
+
+.workspacePageBody {
+    overflow: auto;
+    padding: 24px var(--page-gutter);
+}
+
+.workspacePageActions {
+    justify-content: flex-end;
+    border-top: 1px solid var(--g-color-line-generic);
+}
+
+.activity > .g-button {
+    justify-self: start;
+}
 
 .subjectAccess {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.subjectAccess > .teacherAccess { grid-column: 1 / -1; }
-.subjectForm { gap: 24px; }
-.bankEditor { gap: 12px; }
-.bankEditor .gc-form-row { margin-block: 0; }
-.bankEditor .programSettings { gap: 12px; }
-@media (max-width: 620px) {
-  .subjectAccess { grid-template-columns: minmax(0, 1fr); }
-  .workspacePageActions > button { flex: 1; }
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
 
-.cover-orange { background-color: var(--g-color-base-warning-medium); color: var(--g-color-text-warning-heavy); }
-.cover-gray { background-color: var(--g-color-base-misc-medium); color: var(--g-color-text-misc-heavy); }
-.cover-red { --cover-fill: #ffc6c4; --cover-ink: #a82c33;
-  background-color: var(--cover-fill); color: var(--cover-ink); }
-.cover-yellow { --cover-fill: #fae897; --cover-ink: #745500;
-  background-color: var(--cover-fill); color: var(--cover-ink); }
-.cover-teal { --cover-fill: #a8e4e5; --cover-ink: #106771;
-  background-color: var(--cover-fill); color: var(--cover-ink); }
-.cover-pink { --cover-fill: #f9cee2; --cover-ink: #983265;
-  background-color: var(--cover-fill); color: var(--cover-ink); }
-.cover-indigo { --cover-fill: #c5c1ef; --cover-ink: #493b97;
-  background-color: var(--cover-fill); color: var(--cover-ink); }
-.coverSwatch { display:block; width:20px; height:20px; border-radius:50%; border:1px solid currentColor; }
-.subjectForm .coverPicker { display:grid; grid-template-columns:minmax(150px, 1fr) minmax(0, 2fr); align-items:center; }
-.coverControls { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
-.coverControls .g-button__text { flex:1; text-align:start; }
-.coverPalette { padding: 8px; }
-.coverPicker .cover { border-radius:8px; height:120px; }
-@media (max-width:620px) {
-  .subjectForm .coverPicker { grid-template-columns:minmax(0,1fr); }
-  .coverPicker .cover { height:76px; }
+.subjectAccess > .teacherAccess {
+    grid-column: 1 / -1;
+}
+
+.subjectForm {
+    gap: 24px;
+}
+
+.bankEditor {
+    gap: 12px;
+}
+
+.bankEditor .gc-form-row {
+    margin-block: 0;
+}
+
+.bankEditor .programSettings {
+    gap: 12px;
+}
+
+@media (max-width: 620px) {
+    .subjectAccess {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .workspacePageActions > button {
+        flex: 1;
+    }
+}
+
+.cover-orange {
+    background-color: var(--g-color-base-warning-medium);
+    color: var(--g-color-text-warning-heavy);
+}
+
+.cover-gray {
+    background-color: var(--g-color-base-misc-medium);
+    color: var(--g-color-text-misc-heavy);
+}
+
+.cover-red {
+    --cover-fill: #ffc6c4;
+    --cover-ink: #a82c33;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
+}
+
+.cover-yellow {
+    --cover-fill: #fae897;
+    --cover-ink: #745500;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
+}
+
+.cover-teal {
+    --cover-fill: #a8e4e5;
+    --cover-ink: #106771;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
+}
+
+.cover-pink {
+    --cover-fill: #f9cee2;
+    --cover-ink: #983265;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
+}
+
+.cover-indigo {
+    --cover-fill: #c5c1ef;
+    --cover-ink: #493b97;
+    background-color: var(--cover-fill);
+    color: var(--cover-ink);
+}
+
+.coverSwatch {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+}
+
+.subjectForm .coverPicker {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr);
+    align-items: center;
+}
+
+.coverControls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.coverControls .g-button__text {
+    flex: 1;
+    text-align: start;
+}
+
+.coverPalette {
+    padding: 8px;
+}
+
+.coverPicker .cover {
+    border-radius: 8px;
+    height: 120px;
+}
+
+@media (max-width: 620px) {
+    .subjectForm .coverPicker {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .coverPicker .cover {
+        height: 76px;
+    }
 }
 
 .subjectForm .semesterFields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
-.semesterFields .gc-form-row { margin: 0; }
 
-.subjectForm .assignmentBlock { display: grid; gap: 16px; }
-.programSettings, .programTests, .programTestField { display: grid; grid-template-columns: minmax(0, 1fr); }
-.programSettings { gap: var(--g-spacing-6); }
-.programTests { gap: var(--g-spacing-4); }
-.programTestField { gap: var(--g-spacing-2); }
-.subjectForm .programChecks { gap: var(--g-spacing-3); }
+.semesterFields .gc-form-row {
+    margin: 0;
+}
+
+.subjectForm .assignmentBlock {
+    display: grid;
+    gap: 16px;
+}
+
+.programSettings,
+.programTests,
+.programTestField {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.programSettings {
+    gap: var(--g-spacing-6);
+}
+
+.programTests {
+    gap: var(--g-spacing-4);
+}
+
+.programTestField {
+    gap: var(--g-spacing-2);
+}
+
+.subjectForm .programChecks {
+    gap: var(--g-spacing-3);
+}
+
 .programChecks .gc-form-row {
-  --gc-form-row-label-width: 46%;
-  align-items: center;
+    --gc-form-row-label-width: 46%;
+    align-items: center;
 }
+
 .programChecks .gc-form-row + .gc-form-row {
-  border-block-start: 1px solid var(--g-color-line-generic);
-  padding-block-start: var(--g-spacing-3);
+    border-block-start: 1px solid var(--g-color-line-generic);
+    padding-block-start: var(--g-spacing-3);
 }
-.programSettings input[type="file"] { max-width: 100%; }
-.assignmentBlock > .g-button { justify-self: start; }
-.assignmentPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.subjectForm .scheduleField { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; }
-.subjectForm .scheduleWithPairs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-.scheduleField .gc-form-row { margin: 0; }
-.assignmentControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.quizAnswer { display: grid; min-width: 0; gap: 4px; }
-.quizAnswerActions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.assignmentBlock .gc-form-row { margin: 0; }
-.workspacePageActions:has([role="alert"]) { flex-wrap: wrap; }
-.workspacePageActions [role="alert"] { color: var(--g-color-text-danger); margin-right: auto; }
+
+.programSettings input[type='file'] {
+    max-width: 100%;
+}
+
+.assignmentBlock > .g-button {
+    justify-self: start;
+}
+
+.assignmentPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.subjectForm .scheduleField {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+}
+
+.subjectForm .scheduleWithPairs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.scheduleField .gc-form-row {
+    margin: 0;
+}
+
+.assignmentControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.quizAnswer {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.quizAnswerActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.assignmentBlock .gc-form-row {
+    margin: 0;
+}
+
+.workspacePageActions:has([role='alert']) {
+    flex-wrap: wrap;
+}
+
+.workspacePageActions [role='alert'] {
+    color: var(--g-color-text-danger);
+    margin-right: auto;
+}
+
 @media (max-width: 600px) {
-  .assignmentPair, .subjectForm .assignmentPair { grid-template-columns: minmax(0, 1fr); }
-  .sectionTitle:has(.assignmentControls) { flex-wrap: wrap; gap: 8px; }
+    .assignmentPair,
+    .subjectForm .assignmentPair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .sectionTitle:has(.assignmentControls) {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
 }
 
-.bankPage { display: grid; gap: 16px; align-content: start; }
-.bankPage .g-table { overflow-x: auto; }
-.bankPage { grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.bankPage > * { min-width: 0; }
-.bankPage .g-table { max-width: 100%; }
-.bankPrompt { max-width: 44ch; white-space: normal; overflow-wrap: anywhere; }
-.bankPrompt summary { cursor: pointer; color: var(--g-color-text-secondary); }
-
-.g-root_theme_dark :is(.cover, .coverSwatch):is(.cover-blue, .cover-green, .cover-purple, .cover-red, .cover-yellow, .cover-teal, .cover-pink, .cover-indigo) {
-  background-color: color-mix(in srgb, var(--cover-ink) 36%, var(--g-color-base-background));
-  color: var(--cover-fill);
+.bankPage {
+    display: grid;
+    gap: 16px;
+    align-content: start;
 }
 
-.importErrorBody { overflow-wrap: anywhere; white-space: pre-wrap; }
-.importErrorBody p + p { margin-top: 8px; }
+.bankPage .g-table {
+    overflow-x: auto;
+}
 
-.questionTimes { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+.bankPage {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+}
+
+.bankPage > * {
+    min-width: 0;
+}
+
+.bankPage .g-table {
+    max-width: 100%;
+}
+
+.bankPrompt {
+    max-width: 44ch;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.bankPrompt summary {
+    cursor: pointer;
+    color: var(--g-color-text-secondary);
+}
+
+.g-root_theme_dark
+    :is(.cover, .coverSwatch):is(
+        .cover-blue,
+        .cover-green,
+        .cover-purple,
+        .cover-red,
+        .cover-yellow,
+        .cover-teal,
+        .cover-pink,
+        .cover-indigo
+    ) {
+    background-color: color-mix(in sRGB, var(--cover-ink) 36%, var(--g-color-base-background));
+    color: var(--cover-fill);
+}
+
+.importErrorBody {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.importErrorBody p + p {
+    margin-top: 8px;
+}
+
+.questionTimes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
 
 .activitySummaryHeading {
-  display: grid;
-  gap: var(--g-spacing-2);
-  margin-block-end: var(--g-spacing-4);
+    display: grid;
+    gap: var(--g-spacing-2);
+    margin-block-end: var(--g-spacing-4);
 }
-.workSummaryDates {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: var(--g-spacing-3) var(--g-spacing-6);
-  margin: 0;
-}
-.workSummaryDates dd { margin: var(--g-spacing-1) 0 0; }
-.workSummaryConditions {
-  display: grid;
-  gap: var(--g-spacing-1);
-  list-style: none;
-  margin: var(--g-spacing-3) 0 0;
-  padding: var(--g-spacing-3) 0 0;
-  border-block-start: 1px solid var(--g-color-line-generic);
-}
-.teacherPreview { display: grid; gap: 16px; min-width: 0; overflow-wrap: anywhere; }
-.teacherPreview .previewGroup { display: block; }
-.previewGroup .previewFacts { padding: 0; background: transparent; }
-.previewFacts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: 14px 20px;
-  margin: 0;
-  padding: 14px 16px;
-  background: var(--g-color-base-generic);
-  border-radius: 8px;
-}
-.previewFacts dt { color: var(--g-color-text-secondary); }
-.previewFacts dd { margin: 4px 0 0; font-weight: 500; }
-.previewQuestion { padding: 16px; }
-.previewQuestionTitle, .previewAnswers li { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
-.teacherPreview h3, .teacherPreview h4 { margin: 0; }
-.previewAnswers { list-style: none; margin: 12px 0 0; padding: 0; }
-.previewAnswers li { border-top: 1px solid var(--g-color-line-generic); padding: 8px 0; }
-.previewGroup.previewCase, .previewCode { margin-top: 12px; }
-.teacherPreview pre { max-width: 100%; overflow-x: auto; padding: 12px; background: var(--g-color-base-generic); border-radius: 6px; }
 
-.studentActivity, .quizChoices { display: grid; gap: var(--g-spacing-3); min-width: 0; }
-.studentActivityPanel { min-width: 0; overflow-wrap: anywhere; }
-.studentActivity { padding: var(--g-spacing-4); }
-.activityToolbar { justify-content: space-between; margin-bottom: var(--g-spacing-3); }
-.activityToolbar h2 { margin: 4px 0 0; }
-.studentActivity > .g-button, .studentActivity > .g-select { justify-self: start; }
-.activityToolbar, .quizTimer, .activitySteps {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--g-spacing-2);
+.workSummaryDates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--g-spacing-3) var(--g-spacing-6);
+    margin: 0;
 }
-.studentActivity h3 { margin: 0; }
-.quizTimer { justify-content: flex-start; font-variant-numeric: tabular-nums; }
+
+.workSummaryDates dd {
+    margin: var(--g-spacing-1) 0 0;
+}
+
+.workSummaryConditions {
+    display: grid;
+    gap: var(--g-spacing-1);
+    list-style: none;
+    margin: var(--g-spacing-3) 0 0;
+    padding: var(--g-spacing-3) 0 0;
+    border-block-start: 1px solid var(--g-color-line-generic);
+}
+
+.teacherPreview {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.teacherPreview .previewGroup {
+    display: block;
+}
+
+.previewGroup .previewFacts {
+    padding: 0;
+    background: transparent;
+}
+
+.previewFacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 14px 20px;
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--g-color-base-generic);
+    border-radius: 8px;
+}
+
+.previewFacts dt {
+    color: var(--g-color-text-secondary);
+}
+
+.previewFacts dd {
+    margin: 4px 0 0;
+    font-weight: 500;
+}
+
+.previewQuestion {
+    padding: 16px;
+}
+
+.previewQuestionTitle,
+.previewAnswers li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+.teacherPreview h3,
+.teacherPreview h4 {
+    margin: 0;
+}
+
+.previewAnswers {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+.previewAnswers li {
+    border-top: 1px solid var(--g-color-line-generic);
+    padding: 8px 0;
+}
+
+.previewGroup.previewCase,
+.previewCode {
+    margin-top: 12px;
+}
+
+.teacherPreview pre {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 12px;
+    background: var(--g-color-base-generic);
+    border-radius: 6px;
+}
+
+.studentActivity,
+.quizChoices {
+    display: grid;
+    gap: var(--g-spacing-3);
+    min-width: 0;
+}
+
+.studentActivityPanel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.studentActivity {
+    padding: var(--g-spacing-4);
+}
+
+.activityToolbar {
+    justify-content: space-between;
+    margin-bottom: var(--g-spacing-3);
+}
+
+.activityToolbar h2 {
+    margin: 4px 0 0;
+}
+
+.studentActivity > .g-button,
+.studentActivity > .g-select {
+    justify-self: start;
+}
+
+.activityToolbar,
+.quizTimer,
 .activitySteps {
-  margin-top: var(--g-spacing-3);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--g-spacing-2);
 }
-.activitySteps .g-button_view_action { margin-inline-start: auto; }
+
+.studentActivity h3 {
+    margin: 0;
+}
+
+.quizTimer {
+    justify-content: flex-start;
+    font-variant-numeric: tabular-nums;
+}
+
+.activitySteps {
+    margin-top: var(--g-spacing-3);
+}
+
+.activitySteps .g-button_view_action {
+    margin-inline-start: auto;
+}
 
 .loginPage {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: var(--g-color-base-generic-ultralight);
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: var(--g-color-base-generic-ultralight);
 }
-.loginCard {
-  width: min(100%, 420px);
-  padding: clamp(20px, 5vw, 32px);
-  background: var(--g-color-base-background);
-}
-.loginCard form { display: grid; gap: 16px; margin-top: 16px; }
 
-.workLabels { contain: inline-size; flex-wrap: wrap; }
-.workLabels ul { width: 100%; margin: 0; padding: 0; list-style: none; white-space: normal; overflow-wrap: anywhere; }
-.workLabelsToggle { padding: 0; border: 0; background: transparent; font: inherit; color: var(--g-color-text-primary); cursor: pointer; }
+.loginCard {
+    width: min(100%, 420px);
+    padding: clamp(20px, 5vw, 32px);
+    background: var(--g-color-base-background);
+}
+
+.loginCard form {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.workLabels {
+    contain: inline-size;
+    flex-wrap: wrap;
+}
+
+.workLabels ul {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.workLabelsToggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--g-color-text-primary);
+    cursor: pointer;
+}
