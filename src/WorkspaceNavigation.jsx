@@ -12,9 +12,8 @@ const pages = [
     {id: assessmentPage, icon: Medal},
 ];
 
-export function WorkspaceNavigation({page, go, teacher, children}) {
+export function WorkspaceNavigation({page, go, teacher, compact, onChangeCompact, children}) {
     const [mobile, setMobile] = useState(narrowScreen.matches);
-    const [compact, setCompact] = useState(false);
     useEffect(() => {
         const update = () => setMobile(narrowScreen.matches);
         narrowScreen.addEventListener('change', update);
@@ -53,7 +52,7 @@ export function WorkspaceNavigation({page, go, teacher, children}) {
             logo={logo}
             menuItems={items}
             compact={compact}
-            onChangeCompact={setCompact}
+            onChangeCompact={onChangeCompact}
             expandTitle="Развернуть меню"
             collapseTitle="Свернуть меню"
             renderFooter={() => (

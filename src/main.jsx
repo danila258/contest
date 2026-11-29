@@ -152,6 +152,7 @@ function App() {
 }
 
 function Workspace({onLogout}) {
+    const [compactNavigation, setCompactNavigation] = useState(false);
     const [page, pageSet] = useState('Обзор'),
         [selected, select] = useState(null),
         [filter, filterSet] = useState('Все статусы');
@@ -856,7 +857,13 @@ function Workspace({onLogout}) {
         />
     );
     const renderWorkspace = (content) => (
-        <WorkspaceNavigation page={page} go={go} teacher={teacher}>
+        <WorkspaceNavigation
+            page={page}
+            go={go}
+            teacher={teacher}
+            compact={compactNavigation}
+            onChangeCompact={setCompactNavigation}
+        >
             <main className="workspace">
                 <header className="workspaceHeader">
                     {selected && (
