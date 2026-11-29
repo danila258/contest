@@ -18,6 +18,7 @@ export default function StudentActivity({
     due,
     update,
     heading,
+    position,
     linkedWorks,
     children,
 }) {
@@ -81,7 +82,7 @@ export default function StudentActivity({
     }
     const canRetry = !isQuiz || history.length < Number(item.attempts);
     const timer = hasTimer && (
-        <div className={isQuiz ? 'quizTimer' : 'assignmentControls'}>
+        <div className="quizTimer">
             {showTimer && (
                 <Text color="secondary">
                     Осталось {Math.floor(Math.max(0, deadline - now) / 60000)} мин{' '}
@@ -98,7 +99,6 @@ export default function StudentActivity({
             {question && (
                 <aside className="quizProgress" aria-label="Прохождение теста">
                     <Card className="quizProgressCard">
-                        {timer}
                         <Text variant="subheader-2">
                             Вопрос {draft.index + 1} из {item.questions.length}
                         </Text>
@@ -124,10 +124,15 @@ export default function StudentActivity({
                 </aside>
             )}
             <div className="studentActivityPanel">
+                {draft && (
+                    <div className="attemptContext">
+                        <Text variant="subheader-1">{position}</Text>
+                        {timer}
+                    </div>
+                )}
                 <div className="activityToolbar">{heading}</div>
                 {linkedWorks}
                 <Card className="studentActivity">
-                    {!isQuiz && timer}
                     {!isQuiz && <MarkdownContent source={item.prompt} />}
                     {latest && (
                         <Text role="status">

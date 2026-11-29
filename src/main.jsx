@@ -689,7 +689,12 @@ function Workspace({onLogout}) {
         const showTasks =
             !active.question || (latestAttempt && latestAttempt.answer === drafts[active.id]);
         return (
-            <WorkspacePage wide title={active.title} returnAction={returnAction}>
+            <WorkspacePage
+                wide
+                scrollHeader={!teacher}
+                title={active.title}
+                returnAction={returnAction}
+            >
                 <div className="assignmentLayout studentAssignment">
                     {active.question && (
                         <aside className="quizProgress">
@@ -707,6 +712,7 @@ function Workspace({onLogout}) {
                         </aside>
                     )}
                     <div className="activity studentActivityPanel">
+                        {!teacher && <div className="attemptContext">Задание 1 из 1</div>}
                         <WorkSubject subject={subject(active.subject)} />
                         {renderActivityWorks(
                             {kind: active.question ? 'quiz' : 'program', id: active.id},

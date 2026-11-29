@@ -52,9 +52,9 @@ export function SubjectSettings({subject, copying = false, onSave, onClose}) {
         }
     }
     const caption = copying
-        ? 'Копирование предмета'
+        ? `Копирование: ${subject.title}`
         : subject
-          ? 'Настройки предмета'
+          ? `Настройки: ${subject.title}`
           : 'Новый предмет';
     return (
         <WorkspacePage

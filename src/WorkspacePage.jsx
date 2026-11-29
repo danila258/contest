@@ -3,10 +3,23 @@ import {Button, Icon, Text} from '@gravity-ui/uikit';
 import {AppearanceSettings} from './Appearance';
 import {ArrowLeft} from '@gravity-ui/icons';
 
-export function WorkspacePage({title, returnAction, actions, wide = false, children}) {
+export function WorkspacePage({
+    title,
+    returnAction,
+    actions,
+    wide = false,
+    scrollHeader = false,
+    children,
+}) {
     return (
         <main
-            className={wide ? 'workspacePage workspacePageWide' : 'workspacePage'}
+            className={[
+                'workspacePage',
+                wide && 'workspacePageWide',
+                scrollHeader && 'workspacePageScrollHeader',
+            ]
+                .filter(Boolean)
+                .join(' ')}
             aria-labelledby="workspace-page-title"
         >
             <header className="workspacePageHeader">

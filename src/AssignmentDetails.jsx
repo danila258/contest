@@ -49,6 +49,7 @@ export function AssignmentDetails({
     return (
         <WorkspacePage
             wide={!teacher}
+            scrollHeader={!teacher}
             title={work.title}
             returnAction={returnAction}
             actions={
@@ -203,6 +204,7 @@ export function AssignmentDetails({
                                         key={item.id}
                                         item={item}
                                         heading={heading}
+                                        position={`Задание ${index + 1} из ${work.activities.length}`}
                                         linkedWorks={linkedWorks}
                                         state={activityAttempts[item.id]}
                                         due={Date.parse(work.dueAt)}

@@ -59,15 +59,13 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
     return (
         <WorkspacePage
             title={
-                item.kind === 'quiz'
-                    ? initial.existing
-                        ? 'Редактирование теста'
-                        : 'Новый тест'
-                    : isTask
-                      ? initial.existing
-                          ? 'Редактирование задачи'
-                          : 'Новая задача'
-                      : 'Теоретический вопрос'
+                initial.existing
+                    ? `Редактирование: ${initial.title}`
+                    : item.kind === 'quiz'
+                      ? 'Новый тест'
+                      : isTask
+                        ? 'Новая задача'
+                        : 'Теоретический вопрос'
             }
             returnAction={{label: 'К банку', onClick: onClose}}
             actions={

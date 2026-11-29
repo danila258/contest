@@ -567,6 +567,28 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     background: var(--g-color-base-background);
 }
 
+.workspacePageScrollHeader {
+    display: block;
+    overflow: auto;
+}
+
+.workspacePageScrollHeader .workspacePageBody {
+    overflow: visible;
+}
+
+.attemptContext {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--g-spacing-1) var(--g-spacing-2);
+    padding-block: var(--g-spacing-1);
+    background: var(--g-color-base-background);
+}
+
 .workspacePageHeader,
 .workspacePageActions {
     padding: 12px var(--page-gutter);
@@ -576,6 +598,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 .workspacePageHeader {
+    padding-block: var(--g-spacing-2);
     border-bottom: 1px solid var(--g-color-line-generic);
 }
 

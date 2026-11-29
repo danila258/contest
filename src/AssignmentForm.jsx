@@ -266,15 +266,11 @@ export function AssignmentForm({
             );
         }
     }
-    const name = assessments
-        ? assessmentType === 'exam'
-            ? 'экзамена'
-            : 'зачёта'
-        : 'практической работы';
     let formTitle = assessments
         ? 'Новый ' + assessmentLabel(assessmentType).toLowerCase()
         : 'Новая практическая работа';
-    if (initialWork) formTitle = (copying ? 'Копирование ' : 'Редактирование ') + name;
+    if (initialWork)
+        formTitle = `${copying ? 'Копирование' : 'Редактирование'}: ${initialWork.title}`;
     return (
         <WorkspacePage
             title={formTitle}
