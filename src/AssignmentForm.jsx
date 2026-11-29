@@ -1,3 +1,4 @@
+import {OptionWidthSelect} from './OptionWidthSelect';
 import {newId} from './newId.js';
 import {
     classStarts,
@@ -60,7 +61,7 @@ function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, 
                 required
             >
                 {pairs ? (
-                    <Select
+                    <OptionWidthSelect
                         id={timeId + '-pair'}
                         aria-label="Время"
                         size="l"
@@ -308,7 +309,7 @@ export function AssignmentForm({
                     <fieldset>
                         <legend>Вид аттестации</legend>
                         <div className="assignmentControls">
-                            <Select
+                            <OptionWidthSelect
                                 aria-label="Вид аттестации"
                                 options={assessmentTypes}
                                 value={[assessmentType]}
@@ -327,6 +328,7 @@ export function AssignmentForm({
                     ) : (
                         <>
                             <Select
+                                width="max"
                                 aria-label="Предмет работы"
                                 filterable
                                 value={[subjectId]}
@@ -520,6 +522,7 @@ export function AssignmentForm({
                         ))}
                         <div className="assignmentPair">
                             <Select
+                                width="max"
                                 aria-label="Прикрепить задачу из банка"
                                 placeholder="Прикрепить задачу из банка"
                                 filterable
@@ -536,6 +539,7 @@ export function AssignmentForm({
                                 }}
                             />
                             <Select
+                                width="max"
                                 aria-label="Прикрепить тест из банка"
                                 placeholder="Прикрепить тест из банка"
                                 filterable

@@ -1,3 +1,4 @@
+import {OptionWidthSelect} from './OptionWidthSelect';
 import React, {lazy, Suspense, useId, useState} from 'react';
 import {Button, Checkbox, Select, TextArea, TextInput} from '@gravity-ui/uikit';
 import {FormRow} from '@gravity-ui/components';
@@ -39,9 +40,10 @@ export function Input({
 }
 function Choice({label, value, options, onUpdate, direction = 'column'}) {
     const fieldId = useId();
+    const Control = direction === 'row' ? Select : OptionWidthSelect;
     return (
         <FormRow direction={direction} label={label} fieldId={fieldId}>
-            <Select
+            <Control
                 id={fieldId}
                 aria-label={label}
                 size="l"
@@ -241,7 +243,7 @@ function Program({item, update}) {
             <div className="programSettings">
                 <fieldset className="assignmentBlock">
                     <legend>Способ проверки</legend>
-                    <Select
+                    <OptionWidthSelect
                         aria-label="Способ проверки"
                         size="l"
                         value={[item.mode]}

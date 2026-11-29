@@ -81,6 +81,14 @@ Use `TeacherActivityPreview` both in the bank and inside assignments. For a prog
 
 For visual changes, open the same programming task and quiz from the bank and from an assignment scheduled to open in the future. Compare content width, padding, borders, settings backgrounds and question layout on wide and narrow screens in light and dark themes.
 
+### Select width in filters and forms
+
+Keep the closed control the same width when the user changes the selection. Its width can adapt when the viewport changes.
+
+- For a compact set of short labels, reserve space for the widest option on first render, including choices such as “Все виды аттестации”. Use the shared component for semester, status, assessment type and similar selectors. [OptionWidthSelect](../src/OptionWidthSelect.jsx)
+- For subject names, bank materials and other user-authored labels, let the layout determine the control width. Use Gravity UI `Select` with `width="max"` in a form column or a responsive width in a toolbar. Cap the subject filter at 32rem on desktop to accommodate a long subject name, a two-digit semester and an academic year. On narrow screens use the available width and wrap the selected label. Keep the full label readable in the open list so users can distinguish subjects by semester and academic year. [Subject filter](../src/SubjectFilter.jsx)
+- At 390 px and 1280 px, switch between the shortest and longest labels and back to the “Все…” option where available. At each viewport, verify that adjacent controls stay in place and the selection fits within the page.
+
 ## Styling and verification
 
 - Use Gravity UI interaction states. Use `Button view="action"` for the primary action and `Button.Icon` for a leading icon. Use text-only create and add buttons. The application theme supplies the primary accent. Teachers choose each subject's cover color.

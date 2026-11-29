@@ -797,6 +797,40 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     margin: 0;
 }
 
+.optionWidthSelect {
+    display: inline-grid;
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.optionWidthSelect > * {
+    grid-area: 1 / 1;
+}
+
+.optionWidthLabel {
+    visibility: hidden;
+    white-space: nowrap;
+    font: var(--g-text-body-short-font-size) var(--g-text-body-font-family);
+    padding-inline-end: 48px;
+}
+
+.subjectFilter {
+    width: min(100%, 32rem);
+    min-width: 0;
+}
+
+.subjectFilter [role='group']:has(> .subjectFilterButton) {
+    height: auto;
+    min-height: 28px;
+}
+
+.subjectFilterLabel {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .assignmentControls {
     display: flex;
     flex-wrap: wrap;

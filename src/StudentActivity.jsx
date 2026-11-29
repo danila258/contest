@@ -1,5 +1,6 @@
+import {OptionWidthSelect} from './OptionWidthSelect';
 import React, {lazy, Suspense, useEffect, useState} from 'react';
-import {Button, Card, Checkbox, RadioGroup, Select, Text} from '@gravity-ui/uikit';
+import {Button, Card, Checkbox, RadioGroup, Text} from '@gravity-ui/uikit';
 import MarkdownContent from './MarkdownContent';
 import {
     attemptDeadline,
@@ -172,7 +173,7 @@ export default function StudentActivity({
                         ) : (
                             <>
                                 {item.mode === 'unit' ? (
-                                    <Select
+                                    <OptionWidthSelect
                                         aria-label="Файл решения"
                                         value={[file]}
                                         onUpdate={([name]) => setFile(name)}

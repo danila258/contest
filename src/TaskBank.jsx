@@ -1,3 +1,4 @@
+import {OptionWidthSelect} from './OptionWidthSelect';
 import {Code, ListUl} from '@gravity-ui/icons';
 import {CatalogueTable} from './CatalogueTable';
 import {SubjectFilter} from './SubjectFilter';
@@ -110,6 +111,7 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                     <fieldset>
                         <legend>Связанные задачи</legend>
                         <Select
+                            width="max"
                             aria-label="Связанные задачи"
                             multiple
                             filterable
@@ -216,7 +218,7 @@ export function TaskBank({
         <article className="bankPage">
             <h1>Банк задач и тестов</h1>
             <div className="assignmentControls">
-                <Select
+                <OptionWidthSelect
                     aria-label="Раздел банка"
                     value={[section]}
                     options={[

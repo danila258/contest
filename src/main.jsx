@@ -1,3 +1,4 @@
+import {OptionWidthSelect} from './OptionWidthSelect';
 import {newId} from './newId.js';
 import React, {useState} from 'react';
 import {settings as dateSettings} from '@gravity-ui/date-utils';
@@ -715,6 +716,7 @@ function Workspace({onLogout}) {
                         <MarkdownContent source={active.question || active.task} />
                         {active.question ? (
                             <Select
+                                width="max"
                                 aria-label="Ответ"
                                 placeholder="Выберите ответ"
                                 value={drafts[active.id] ? [drafts[active.id]] : []}
@@ -831,7 +833,7 @@ function Workspace({onLogout}) {
         />
     );
     const filters = (
-        <Select
+        <OptionWidthSelect
             aria-label="Статус работы"
             value={[filter]}
             options={opts([
@@ -857,7 +859,7 @@ function Workspace({onLogout}) {
                         </Button>
                     )}
                     <AppearanceSettings />
-                    <Select
+                    <OptionWidthSelect
                         aria-label="Демонстрационная роль"
                         value={[role]}
                         options={opts(['Студент', 'Преподаватель'])}
@@ -894,7 +896,7 @@ function Workspace({onLogout}) {
                 <div className="assignmentControls">
                     <SubjectFilter subjects={all} value={workSubject} onChange={setWorkSubject} />
                     {assessments && (
-                        <Select
+                        <OptionWidthSelect
                             aria-label="Вид аттестации"
                             value={[assessmentTypeFilter]}
                             options={[
@@ -987,14 +989,14 @@ function Workspace({onLogout}) {
             <article className="bankPage">
                 <h1>Предметы</h1>
                 <div className="assignmentControls">
-                    <Select
+                    <OptionWidthSelect
                         aria-label="Учебный год"
                         filterable
                         value={[subjectYear]}
                         options={[{value: '', content: 'Все учебные годы'}, ...opts(years)]}
                         onUpdate={([year]) => setSubjectYear(year)}
                     />
-                    <Select
+                    <OptionWidthSelect
                         aria-label="Семестр"
                         filterable
                         value={[subjectSemester]}
