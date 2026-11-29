@@ -2,6 +2,28 @@
 
 The React and Vite prototype lets users switch roles in the UI. Demo assignments ship with the application. Subjects, assignments, drafts and submissions created in the browser persist in `localStorage`. Submitting C++ saves a snapshot of the solution. Code execution and judging are planned for later milestones. See the [product requirements](requirements.md) and [implementation plan](plan.md).
 
+## Gravity UI resources for AI-assisted development
+
+Use the [shared Gravity UI skill](../.agents/skills/gravity-ui/SKILL.md) for each UI task. Its package guide helps identify which library owns a control. For example, when changing the time selector, look up UIKit's `Select` and the date-components package's `DateField`. From the repository root you can inspect the actual installed APIs:
+
+```sh
+bash .agents/skills/gravity-ui/scripts/inspect-package.sh uikit Select
+bash .agents/skills/gravity-ui/scripts/inspect-package.sh date-components DateField
+```
+
+For online examples, use the [Gravity UI documentation index](https://gravity-ui.com/llms.txt) and follow the entry for the relevant package. Prefer the exact version at `/llms/<package>/<version>/llms.txt`, then the installed major version if available. When offline or when docs differ, check the installed declarations and existing project components. Continue to verify UI changes in the browser as described below.
+
+The [official skills repository](https://github.com/gravity-ui/skills) is a Git submodule at `vendor/gravity-ui-skills`. A relative symlink exposes its general-purpose skill at `.agents/skills/gravity-ui`. Clone with `--recurse-submodules`, or run `git submodule update --init --recursive` in an existing checkout. Run the same update after pulling a change to the pin.
+
+To propose an upstream update, run the following from the project root on a topic branch:
+
+```sh
+git submodule update --remote vendor/gravity-ui-skills
+git diff --submodule=log -- vendor/gravity-ui-skills
+```
+
+Review the changed instructions and helper scripts, then run the package lookup examples above. Stage the reviewed revision with `git add vendor/gravity-ui-skills` and commit the pointer in the parent repository. Other contributors receive that exact revision when they update their submodules.
+
 ## Change a workflow
 
 1. Walk through the workflow in the affected role. For visual issues, inspect the screen in a browser and identify the component, prop or style responsible.

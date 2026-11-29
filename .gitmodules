@@ -1,0 +1,3 @@
+[submodule "vendor/gravity-ui-skills"]
+	path = vendor/gravity-ui-skills
+	url = https://github.com/gravity-ui/skills.git
