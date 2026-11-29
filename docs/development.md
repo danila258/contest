@@ -1,6 +1,6 @@
 # Frontend development guide
 
-The React and Vite prototype lets users switch roles in the UI. Demo assignments ship with the application. Subjects, assignments, drafts and submissions created in the browser persist in `localStorage`. Submitting C++ saves a snapshot of the solution. Code execution and judging are planned for later milestones. See the [product requirements](requirements.md) and [implementation plan](plan.md).
+The React and Vite prototype lets users switch roles in the UI. Demo assignments ship with the application. Subjects, assignments, drafts and submissions created in the browser persist in `localStorage`. Submitting C++ saves a snapshot of the solution. Code execution and judging are planned for later milestones. See the [product requirements](requirements.md).
 
 ## Gravity UI resources for AI-assisted development
 
