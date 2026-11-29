@@ -6,7 +6,11 @@ Run the project using the [README](README.md). Describe the user role, the scree
 
 Link the relevant section of the [requirements](docs/requirements.md). If the change depends on an open question under “Последующие доработки” (follow-up items), cite its number. Once the team agrees on a rule, update the requirement and its acceptance scenario together. For a visual change, find a comparable screen in the [frontend guide](docs/development.md).
 
-Start a separate branch from the team's current `master`. For example, with `master` checked out and up to date, run `git switch -c fix/bank-filter`. Give each contributor or AI session a separate working directory when tasks run in parallel. To start a second task from this repository, run `git worktree add -b fix/quiz-timer ../contest-quiz-timer master`, then run `git submodule update --init --recursive` and `npm ci` in the new directory.
+## Trunk-based development
+
+The team uses a single branch, `master`, for all work, including AI-assisted changes. Start from a clean checkout with `git switch master` and `git pull --ff-only origin master`. Run `git submodule update --init --recursive` after pulling a new skill revision. Use a separate clone on `master` for each parallel session.
+
+Keep each commit small enough to review and verify independently. Run the checks below, commit on `master`, and push with `git push origin master`. If another contributor has pushed first, run `git pull --rebase origin master`, resolve any conflicts, repeat the affected checks, and push normally. Preserve the published history.
 
 ## Find the relevant code
 
@@ -26,11 +30,15 @@ Point the assistant to the repository root and [AGENTS.md](AGENTS.md) if your to
 
 Link decisions recorded in the repository so another contributor can resume the task without access to the chat. Use fictional data to reproduce issues. Keep infrastructure passwords, SSH keys and real student submissions out of prompts, commits and screenshots.
 
+## Update dependencies
+
+Pin direct dependencies to exact versions. For a manual upgrade, run `npm install <package>@<version>` (add `-D` for a development dependency) and review the manifest and lockfile together. Check peer compatibility, then run `npm ci`, `npm test` and `npm run build`. Exercise the affected workflows in the browser before publishing the upgrade.
+
 ## Prepare a change for review
 
 Inspect `git diff` and `git status`. For application changes, run `npm test` and `npm run build`. To check one workflow during development, run its test file directly, for example `node --test tests/subject-copy.test.js`. Exercise UI changes in the affected role. For layout changes, check viewport widths of 390 and 1280 px. For storage changes, open records from the previous version, save an edit and reload in the same browser profile.
 
-Include the following in a merge request or a message to the reviewer:
+Include the following in the review handoff:
 
 - **Outcome.** Describe the affected workflow and how the reviewer can tell the change works.
 - **Verification.** List the commands and browser steps you ran, their results and anything still unverified. Include a screenshot for a visual change.

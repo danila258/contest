@@ -4,7 +4,7 @@ Read [requirements.md](docs/requirements.md) before changing product behavior. I
 
 For every UI task, including visual fixes and UI reviews, use the repository-local [Gravity UI skill](.agents/skills/gravity-ui/SKILL.md) and the [frontend development guide](docs/development.md). If the skill file is missing after cloning or switching branches, run `git submodule update --init --recursive` from the repository root. If your assistant does not discover repository skills automatically, open the linked skill directly. Use the [Gravity UI documentation index](https://gravity-ui.com/llms.txt) to find the relevant package documentation and match it to the installed version. Follow the project guide for component reuse, dependency choices and browser verification. It records the component choices, interaction patterns and verification workflow agreed for this project. The current deliverable is a React and Vite frontend with browser-local demo data. FastAPI, PostgreSQL, Docker and the judging service belong to later milestones.
 
-Read the [team workflow](CONTRIBUTING.md) for parallel work, review and handoff. Start by checking the current branch and working tree. Keep unrelated changes intact. Include the affected scenario, actual checks and any outstanding decisions in your handoff so the next contributor can resume from the repository.
+Read the [team workflow](CONTRIBUTING.md) for parallel work, review and handoff. Use trunk-based development on `master` for every task. Keep parallel sessions in separate clones on `master`. Start by checking the current branch and working tree. Keep unrelated changes intact. Include the affected scenario, actual checks and any outstanding decisions in your handoff so the next contributor can resume from the repository.
 
 ## Domain vocabulary
 
@@ -22,4 +22,4 @@ Follow the affected workflow from its entry point through rendering and persiste
 
 If a task depends on an unresolved rule, identify the matching item in “Последующие доработки” and ask for a decision on that behavior. Continue independent work. When a rule is agreed, update the requirements and its acceptance scenario together.
 
-Run checks for the affected workflow and report the commands and results. The frontend uses local demonstration data. With Node.js 22 and npm installed, run `npm ci` once, `npm run dev` for the Vite development server, `npm test` for the automated suite, and `npm run build` to verify the production bundle.
+Run checks for the affected workflow and report the commands and results. The frontend uses local demonstration data. With Node.js 22.12 or later in the 22.x line and npm installed, run `npm ci` once, `npm run dev` for the Vite development server, `npm test` for the automated suite, and `npm run build` to verify the production bundle.

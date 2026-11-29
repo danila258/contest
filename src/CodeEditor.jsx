@@ -1,8 +1,8 @@
 import React, {useEffect, useRef} from 'react';
 import {useThemeType} from '@gravity-ui/uikit';
-import {editor} from 'monaco-editor/esm/vs/editor/editor.api';
-import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution';
-import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
+import {editor} from 'monaco-editor/editor/editor.api.js';
+import 'monaco-editor/languages/definitions/cpp/register.js';
+import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 
 self.MonacoEnvironment = {getWorker: () => new EditorWorker()};
 

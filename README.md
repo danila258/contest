@@ -6,7 +6,7 @@ The current prototype runs in the browser. It uses React, Vite, Gravity UI and M
 
 ## Run locally
 
-Use Node.js 22 and npm. If you use nvm, run `nvm install` from the repository root to select the version in [.nvmrc](.nvmrc). Then start the development server from the same directory.
+Use Node.js 22.12 or later in the 22.x line and npm. If you use nvm, run `nvm install` from the repository root to select the version in [.nvmrc](.nvmrc). Then start the development server from the same directory.
 
 ```sh
 git submodule update --init --recursive
