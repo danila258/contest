@@ -365,9 +365,6 @@ export function AssignmentForm({
                         onChange={setDescription}
                     />
                 </React.Suspense>
-                <div>
-                    Учебный год {range.start.slice(0, 4)}/{range.end.slice(0, 4)}
-                </div>
                 {started ? (
                     <p>
                         Доступ открыт {new Date(initialWork.opensAt).toLocaleString('ru-RU')}. Сдать
