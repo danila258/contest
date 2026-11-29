@@ -1,0 +1,19 @@
+{
+  "_comment": "Example import data.",
+  "subjects": [
+    {
+      "id": "programming-lab-2026",
+      "title": "Практикум по C++",
+      "academicYear": "2026/2027",
+      "semesterNumber": 1,
+      "color": "teal",
+      "icon": "terminal",
+      "groups": ["ИВТ-24"],
+      "studentIds": ["student-ivan"],
+      "teachers": ["Ирина Волкова", "Андрей Соколов"],
+      "description": "## Критерии оценивания\nСдайте практические работы.",
+      "faq": "Как начать? Откройте первую работу.",
+      "review": "Проверьте граничные случаи."
+    }
+  ]
+}

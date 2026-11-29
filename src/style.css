@@ -890,6 +890,16 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     color: var(--cover-fill);
 }
 
+.jsonImportHelp {
+    max-width: min(44ch, calc(100vw - 4rem));
+}
+
+.jsonImportHelp ol {
+    margin: 0;
+    padding: 0;
+    list-style-position: inside;
+}
+
 .importErrorBody {
     overflow-wrap: anywhere;
     white-space: pre-wrap;

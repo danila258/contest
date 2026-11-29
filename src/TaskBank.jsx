@@ -250,7 +250,7 @@ export function TaskBank({
                 hasClear
             />
             <JsonImport
-                template="tasks"
+                schema="tasks"
                 onImport={(data) => {
                     let count;
                     save((current) => {

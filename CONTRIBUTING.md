@@ -20,7 +20,7 @@ Keep each commit small enough to review and verify independently. Run the checks
 | Create an assignment and select activities | [AssignmentForm.jsx](src/AssignmentForm.jsx) | [Activity fields](src/AssignmentActivities.jsx), [shared bank](src/TaskBank.jsx), [activity data](src/activityData.js) |
 | Manage subjects, semesters and copies | [SubjectSettings.jsx](src/SubjectSettings.jsx) | [Semester rules](src/semester.js), [copy logic](src/subjectCopy.js) |
 | Complete an assignment | [StudentActivity.jsx](src/StudentActivity.jsx) | [Student attempts](src/studentAttempt.js), [statistics](src/WorkStatistics.jsx) |
-| Import data | [JSON validation](src/importData.js) | [Templates](public/), [CLI](scripts/import-json.js), [tests](tests/import-data.test.js) |
+| Import data | [JSON validation](src/importData.js) | [Schema downloads](src/importSchemaDownload.js), [CLI](scripts/import-json.js), [tests](tests/import-data.test.js) |
 
 ## Working with AI
 

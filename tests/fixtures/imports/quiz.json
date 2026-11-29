@@ -1,5 +1,5 @@
 {
-  "_comment": "For AI agents: Supply one quiz in activities to fill a quiz editor. Include title, questions with Markdown prompts and answers with text and correct flags. Each question requires a correct answer. attempts and threshold are positive integers; threshold cannot exceed question count. shuffle defaults to true and back to false. timer=whole uses quiz minutes; timer=question uses question minutes and requires back=false.",
+  "_comment": "Example import data.",
   "activities": [
     {
       "kind": "quiz",

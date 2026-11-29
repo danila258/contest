@@ -37,9 +37,9 @@ Run `npm test` to check JSON imports, bank links, copying, semesters and student
 
 ## Import JSON
 
-Teachers can download a JSON template and import a file from the subjects, assignments and activity bank screens. Browser imports add records to the current browser profile. Each template starts with an English format description in `_comment`. File names are arbitrary. [Subjects](../public/subjects-template.json) · [Bank](../public/tasks-template.json) · [Assignments](../public/works-template.json)
+Each “Скачать JSON-схему” button downloads a standalone JSON Schema Draft 7 file for the current import. Create a separate JSON data file with these fields and upload it using the adjacent import button. The catalogue accepts batches. The creation form accepts one practical assignment or one assessment. Browser imports add records to the current profile. The downloads are generated from the [Zod import definitions](../src/importData.js). Give each import field an English JSON Schema `description` in its Zod definition. Explain its purpose in the current form, including units, reference targets or timing rules where relevant. The importer also checks workspace-specific rules such as subject access, dates and bank references.
 
-In the assignment form, “Добавить задания из JSON” appends the `activities` array to the draft in file order. An editable task or quiz also accepts a single activity of the matching type. Importing it replaces that activity in place. Saving the assignment persists the changes. [Activity set](../public/activities-template.json) · [Quiz](../public/quiz-template.json) · [Programming task](../public/program-template.json)
+In the assignment form, “Добавить задания из JSON” appends the activities in file order. An individual quiz or programming task accepts exactly one activity of the matching kind and replaces the current draft. Saving the assignment persists the changes. [Example data files](../tests/fixtures/imports/)
 
 To import data from the repository root, run:
 

@@ -932,12 +932,7 @@ function Workspace({onLogout}) {
                 {teacher && (
                     <JsonImport
                         key={page}
-                        template="works"
-                        help={
-                            assessments
-                                ? 'Загрузите зачёты и экзамены вместе с заданиями. Укажите assessmentType: credit для зачёта или exam для экзамена. По умолчанию создаётся зачёт.'
-                                : undefined
-                        }
+                        schema={assessments ? 'assessments' : 'works'}
                         onImport={(data) => {
                             let count;
                             updateLibrary((current) => {
@@ -1024,7 +1019,7 @@ function Workspace({onLogout}) {
                 {teacher && (
                     <JsonImport
                         key="subjects"
-                        template="subjects"
+                        schema="subjects"
                         onImport={(data) => {
                             const stored =
                                 JSON.parse(localStorage.getItem('practice.subjects')) ?? extra;

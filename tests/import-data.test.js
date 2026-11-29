@@ -13,9 +13,9 @@ import {demoTeacher, demoStudent, studentHasAccess} from '../src/subjectOptions.
 import {subjects, works as demos} from '../src/data.js';
 import {collectTasks, newActivity, registerWorkMaterials} from '../src/activityData.js';
 
-function template(name) {
+function fixture(name) {
     return JSON.parse(
-        readFileSync(new URL(`../public/${name}-template.json`, import.meta.url), 'utf8'),
+        readFileSync(new URL(`./fixtures/imports/${name}.json`, import.meta.url), 'utf8'),
     );
 }
 
@@ -27,18 +27,10 @@ function readWork(work, bank = library()) {
     return readWorks({works: [work]}, subjects, null, bank, demos);
 }
 
-test('downloadable templates start with an English format description for agents', () => {
-    for (const name of ['subjects', 'tasks', 'works', 'activities', 'quiz', 'program']) {
-        const data = template(name);
-        assert.equal(Object.keys(data)[0], '_comment');
-        assert.match(data._comment, /For AI agents:/);
-    }
-});
-
 test('subjects retain cover, access and Markdown fields, and always include the owner', () => {
-    const data = template('subjects');
+    const data = fixture('subjects');
     const row = data.subjects[0];
-    // Downloaded examples specify an illustrative year; the creation window moves annually.
+    // Test fixtures specify an illustrative year; the creation window moves annually.
     row.academicYear = currentSemester().academicYear;
     row.teachers = ['Андрей Соколов'];
     assert.deepEqual(readSubjects(data, subjects), [
@@ -53,8 +45,8 @@ test('subjects retain cover, access and Markdown fields, and always include the 
     assert.throws(() => readSubjects(data, []), /subjects\.0\.semesterNumber/);
 });
 
-test('bank template preserves both check modes, sources, reference and theory links', () => {
-    const data = template('tasks');
+test('bank fixture preserves both check modes, sources, reference and theory links', () => {
+    const data = fixture('tasks');
     const {tasks, questions} = readBank(data, library());
     for (const [index, task] of tasks.entries()) {
         const row = data.tasks[index];
@@ -103,7 +95,7 @@ test('existing works contribute reusable bank entries and keep their activity ID
     assert.equal(program.taskId, migrated.tasks[0].id);
     assert.equal(test.quizId, migrated.questions[0].id);
     assert.ok(!Object.hasOwn(migrated.tasks[0], 'subject'));
-    const [work] = template('works').works;
+    const [work] = fixture('works').works;
     const other = {...subjects.find((s) => s.id === work.subject), id: 'another'};
     const imported = readWorks(
         {
@@ -125,8 +117,8 @@ test('existing works contribute reusable bank entries and keep their activity ID
     assert.equal(imported.works[0].activities[1].quizId, test.quizId);
 });
 
-test('work template imports ordered quiz, bank snapshot and inline task with local deadlines', () => {
-    const [row] = template('works').works;
+test('work fixture imports ordered quiz, bank snapshot and inline task with local deadlines', () => {
+    const [row] = fixture('works').works;
     const {
         works: [work],
         tasks: [inlineTask],
@@ -217,7 +209,7 @@ for (const [name, change] of [
     ],
 ]) {
     test(`work import rejects ${name}`, () => {
-        const [work] = template('works').works;
+        const [work] = fixture('works').works;
         change(work);
         assert.throws(() => readWork(work), /works\.0/);
     });
@@ -286,7 +278,7 @@ test('new and imported quizzes shuffle answers and disable backtracking by defau
     assert.equal(created.shuffle, true);
     assert.equal(created.back, false);
 
-    const [work] = template('works').works;
+    const [work] = fixture('works').works;
     const quiz = work.activities[0];
     quiz.timer = 'whole';
     delete quiz.shuffle;
@@ -304,7 +296,7 @@ test('new and imported quizzes shuffle answers and disable backtracking by defau
 });
 
 test('a JSON draft preserves the work ID, editable inline tasks and attached bank tasks', () => {
-    const data = template('works');
+    const data = fixture('works');
     const [row] = data.works;
     const bank = library();
     const before = structuredClone(bank);
@@ -322,7 +314,7 @@ test('a JSON draft preserves the work ID, editable inline tasks and attached ban
 });
 
 test('activity import appends editable quizzes and tasks in file order using fresh IDs', () => {
-    const data = template('activities');
+    const data = fixture('activities');
     const items = readActivityDrafts(data);
     assert.deepEqual(
         items.map((item) => item.kind),
@@ -331,12 +323,12 @@ test('activity import appends editable quizzes and tasks in file order using fre
     assert.ok(!Object.hasOwn(items[1], 'subject'));
     assert.equal(items[1].reference, data.activities[1].reference);
     for (const kind of ['quiz', 'program']) {
-        const [item] = readActivityDrafts(template(kind), kind);
+        const [item] = readActivityDrafts(fixture(kind), kind);
         assert.equal(item.kind, kind);
         assert.notEqual(item.id, items.find((entry) => entry.kind === kind).id);
     }
     assert.throws(() => readActivityDrafts(data, 'quiz'), /одним тестом/);
-    assert.throws(() => readActivityDrafts(template('quiz'), 'program'), /одной задачей/);
+    assert.throws(() => readActivityDrafts(fixture('quiz'), 'program'), /одной задачей/);
     data.activities[1].cases = [{code: 'invalid for stdout'}];
     assert.throws(() => readActivityDrafts(data), /activities\.1\.cases/);
 });
@@ -363,9 +355,10 @@ test('programs without tests accept omitted or empty cases and reject supplied t
 test('new work and program defaults respect explicit overrides', () => {
     const checks = {format: 'block', static: 'warn', dynamic: 'warn'};
     const created = newActivity('program');
+    assert.match(created.sources['main.cpp'], /int main\(int argc, char\* argv\[\]\)/);
     assert.deepEqual(created.checks, checks);
     assert.equal(created.logs, false);
-    const [row] = template('works').works;
+    const [row] = fixture('works').works;
     const program = {kind: 'program', title: 'Задача', prompt: 'Условие'};
     delete row.sequential;
     delete row.review;
@@ -373,6 +366,7 @@ test('new work and program defaults respect explicit overrides', () => {
     const [work] = readWork(row).works;
     assert.equal(work.sequential, true);
     assert.equal(work.review, true);
+    assert.equal(work.activities[0].sources['main.cpp'], created.sources['main.cpp']);
     assert.deepEqual(work.activities[0].checks, checks);
     assert.equal(work.activities[0].logs, false);
     program.checks = {format: 'off'};
@@ -386,7 +380,7 @@ test('new work and program defaults respect explicit overrides', () => {
 
 test('subject access accepts group or individual grants and validates student IDs', () => {
     const row = {
-        ...template('subjects').subjects[0],
+        ...fixture('subjects').subjects[0],
         academicYear: currentSemester().academicYear,
         groups: [],
     };

@@ -299,8 +299,7 @@ export function AssignmentForm({
             <form id="assignment-form" className="subjectForm" onSubmit={submit}>
                 {!initialWork && (
                     <JsonImport
-                        template="works"
-                        help="Если работа уже описана в методичке, перенесите её в форму целиком. Подготовьте файл с одной работой. После загрузки проверьте название, сроки и задания, затем нажмите «Создать»."
+                        schema={assessments ? 'assessment' : 'work'}
                         onImport={importDraft}
                         successMessage="Форма заполнена из файла. Проверьте работу и нажмите «Создать»."
                     />
@@ -436,7 +435,7 @@ export function AssignmentForm({
                 ) : (
                     <>
                         <JsonImport
-                            template="activities"
+                            schema="activities"
                             importLabel="Добавить задания из JSON"
                             onImport={(data) => {
                                 const added = readActivityDrafts(data);
@@ -470,7 +469,7 @@ export function AssignmentForm({
                                 </div>
                                 {!item.taskId && !item.quizId && (
                                     <JsonImport
-                                        template={item.kind}
+                                        schema={item.kind}
                                         importLabel={
                                             item.kind === 'quiz'
                                                 ? 'Заполнить тест из JSON'
