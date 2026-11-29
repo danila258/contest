@@ -218,6 +218,7 @@ export function TaskBank({
         <article className="bankPage">
             <h1>Банк задач и тестов</h1>
             <div className="assignmentControls">
+                <SubjectFilter subjects={orderedSubjects} value={subject} onChange={setSubject} />
                 <OptionWidthSelect
                     aria-label="Раздел банка"
                     value={[section]}
@@ -230,7 +231,6 @@ export function TaskBank({
                         setQuery('');
                     }}
                 />
-                <SubjectFilter subjects={orderedSubjects} value={subject} onChange={setSubject} />
                 <Button
                     view="action"
                     onClick={() =>
