@@ -286,6 +286,7 @@ function Workspace({onLogout}) {
     const [subjectYear, setSubjectYear] = useState('');
     const [subjectSemester, setSubjectSemester] = useState('');
     const [workQuery, setWorkQuery] = useState('');
+    const [assessmentTypeFilter, setAssessmentTypeFilter] = useState('');
     const assessments = page === assessmentPage;
     const catalogue = assessments || page === 'Практические работы';
     const [now, setNow] = useState(Date.now);
@@ -345,6 +346,7 @@ function Workspace({onLogout}) {
     if (overview) visibleWorks.sort((a, b) => deadlineOf(a) - deadlineOf(b));
     const displayWorks = visibleWorks.filter(
         (w) =>
+            (!assessments || !assessmentTypeFilter || w.assessmentType === assessmentTypeFilter) &&
             (!selected || w.subject === selected.id) &&
             (!catalogue ||
                 ((!workSubject || w.subject === workSubject) &&
@@ -358,6 +360,7 @@ function Workspace({onLogout}) {
             setSubjectSemester('');
         }
         setWorkSubject('');
+        setAssessmentTypeFilter('');
         setWorkQuery('');
         pageSet(next);
         select(s);
@@ -547,6 +550,8 @@ function Workspace({onLogout}) {
                     if (active) open(registeredWork);
                     if (!active && catalogue) {
                         if (workSubject) setWorkSubject(work.subject);
+                        if (assessments && assessmentTypeFilter)
+                            setAssessmentTypeFilter(work.assessmentType);
                         setWorkQuery('');
                     }
                     setNow(Date.now());
@@ -784,7 +789,11 @@ function Workspace({onLogout}) {
             icon={(w) => (w.activities ? BookOpen : w.question ? ListUl : Code)}
             subjectLabel={(w) => subject(w.subject).title}
             emptyMessage={
-                catalogue && (workQuery.trim() || workSubject || filter !== 'Все статусы')
+                catalogue &&
+                (workQuery.trim() ||
+                    workSubject ||
+                    assessmentTypeFilter ||
+                    filter !== 'Все статусы')
                     ? 'По выбранным условиям работ нет.'
                     : overview && filter === 'Все статусы'
                       ? 'Сейчас нет работ, доступных для сдачи.'
@@ -884,6 +893,18 @@ function Workspace({onLogout}) {
                 <h1>{page}</h1>
                 <div className="assignmentControls">
                     <SubjectFilter subjects={all} value={workSubject} onChange={setWorkSubject} />
+                    {assessments && (
+                        <Select
+                            aria-label="Вид аттестации"
+                            value={[assessmentTypeFilter]}
+                            options={[
+                                {value: '', content: 'Все виды аттестации'},
+                                {value: 'credit', content: 'Зачёты'},
+                                {value: 'exam', content: 'Экзамены'},
+                            ]}
+                            onUpdate={([type]) => setAssessmentTypeFilter(type)}
+                        />
+                    )}
                     {!teacher && filters}
                     {teacher && (
                         <Button
