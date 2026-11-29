@@ -32,7 +32,7 @@ export function WorkSummary({opensAt, dueAt, conditions}) {
             <dl className="workSummaryDates">
                 {[
                     ['Открытие доступа', opensAt],
-                    ['Сдать до', dueAt],
+                    ['Срок сдачи', dueAt],
                 ]
                     .filter(([, value]) => value)
                     .map(([label, value]) => (

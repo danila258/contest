@@ -718,7 +718,7 @@ function Workspace({onLogout}) {
                             {kind: active.question ? 'quiz' : 'program', id: active.id},
                             active.id,
                         )}
-                        <small>Сдать до {workDate(active)}</small>
+                        <small>Срок сдачи — {workDate(active)}</small>
                         <MarkdownContent source={active.question || active.task} />
                         {active.question ? (
                             <Select
@@ -821,7 +821,7 @@ function Workspace({onLogout}) {
                           },
                       ]
                     : []),
-                {id: 'deadline', name: 'Сдать до', template: workDate},
+                {id: 'deadline', name: 'Срок сдачи', template: workDate},
                 ...(teacher
                     ? []
                     : [

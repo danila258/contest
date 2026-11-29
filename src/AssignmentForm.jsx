@@ -407,7 +407,7 @@ export function AssignmentForm({
                                 key={range.start + '-due'}
                                 range={range}
                                 placeholderDate={opens.date || openingDate(range)}
-                                label="Сдать до"
+                                label="Срок сдачи"
                                 value={due}
                                 onUpdate={setDue}
                             />

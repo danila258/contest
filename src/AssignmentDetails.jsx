@@ -104,7 +104,7 @@ export function AssignmentDetails({
                     <>
                         <div className="studentDates">
                             <span>Открытие доступа — {formatWorkDate(work.opensAt)}</span>
-                            <span>Сдать до {formatWorkDate(work.dueAt)}</span>
+                            <span>Срок сдачи — {formatWorkDate(work.dueAt)}</span>
                         </div>
                         {conditions.map((condition) => (
                             <div key={condition}>{condition}</div>
