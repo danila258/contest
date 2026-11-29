@@ -30,13 +30,17 @@ export function beginAttempt(item, time) {
     return {...base, answers: {}, order};
 }
 
+export function correctSelection(question, chosen = []) {
+    return question.answers.every((a) => chosen.includes(a.id) === Boolean(a.correct));
+}
+
 export function finishAttempt(item, state, time) {
     const {draft, history} = state;
     const result = {draft, time, status: 'Отправлено'};
     if (item.kind === 'quiz') {
         result.score = item.questions.filter((q) => {
             const chosen = draft.answers[q.id] ?? [];
-            return q.answers.every((a) => chosen.includes(a.id) === Boolean(a.correct));
+            return correctSelection(q, chosen);
         }).length;
         result.status = result.score >= Number(item.threshold) ? 'Зачтено' : 'На доработке';
     }

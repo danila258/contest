@@ -55,6 +55,8 @@ Both roles use the assessment catalogue. Students see assessments for accessible
 
 ## Components and interaction patterns
 
+To demonstrate submission review, open a student's name in any teacher roster in «Демопример». Inspect the timing header and select a task from the status list. For Иван, expand program case 5 below the submitted source to compare `hello, world` with `hello,`, then inspect the terminal transcript. Select «Тест: Строки в C++» to compare question scores. «Сохранённые посылки» shows local history separately.
+
 | Workflow | Implementation | Code |
 | --- | --- | --- |
 | Navigation | Use `AsideHeader` and `MobileHeader` from Gravity UI Navigation. Use the UIKit `User` and `Avatar` for the profile. | [WorkspaceNavigation](../src/WorkspaceNavigation.jsx) |

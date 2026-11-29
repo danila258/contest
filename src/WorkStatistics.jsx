@@ -1,38 +1,24 @@
 import React from 'react';
-import {Table} from '@gravity-ui/uikit';
-import {demoStudent, students, studentHasAccess} from './subjectOptions';
+import {Button, Table} from '@gravity-ui/uikit';
+import {StatusLabel} from './StatusLabel';
 
-export function WorkStatistics({
-    subject,
-    work,
-    currentTotal,
-    activityAttempts,
-    submissions,
-    status,
-}) {
-    const items = work.activities;
-    const histories = items?.map((item) => activityAttempts[item.id]?.history ?? []);
-    const total = items?.length ?? 1;
-    const passed = histories
-        ? histories.filter((history) => history.at(-1)?.status === 'Зачтено').length
-        : Number(status === 'Зачтено');
-    const attempts = histories
-        ? histories.reduce((sum, history) => sum + history.length, 0)
-        : submissions.length;
-    const rows = students
-        .filter((student) => studentHasAccess(subject, student))
-        .map((student) => {
-            const own = student.id === demoStudent.id;
-            return {
-                ...student,
-                status: own ? status : 'Не приступал',
-                progress: `${own ? passed : 0} из ${own ? total : currentTotal}`,
-                attempts: own ? attempts : 0,
-            };
-        });
+export function WorkStatistics({rows, onSelect, demo, onDemo}) {
     return (
         <section>
             <h2>Статистика выполнения</h2>
+            <div className="reviewControls" aria-label="Источник результатов" role="group">
+                <Button selected={demo} onClick={() => onDemo(true)}>
+                    Демопример
+                </Button>
+                <Button selected={!demo} onClick={() => onDemo(false)}>
+                    Сохранённые посылки
+                </Button>
+            </div>
+            <p>
+                {demo
+                    ? 'Пример проверки: программа на C++ и тест. Выберите студента, чтобы увидеть журнал команд и ответы.'
+                    : 'Результаты, сохранённые в этом браузере. Для просмотра выберите студента.'}
+            </p>
             <Table
                 width="max"
                 wordWrap
@@ -40,11 +26,25 @@ export function WorkStatistics({
                 getRowDescriptor={(row) => ({id: row.id})}
                 emptyMessage="В этом предмете нет студентов с доступом."
                 columns={[
-                    {id: 'name', name: 'Студент'},
+                    {
+                        id: 'name',
+                        name: 'Студент',
+                        template: (row) => (
+                            <div className="reviewHeading">
+                                <Button view="flat" onClick={() => onSelect(row.id)}>
+                                    {row.name}
+                                </Button>
+                            </div>
+                        ),
+                    },
                     {id: 'group', name: 'Группа'},
-                    {id: 'status', name: 'Статус'},
+                    {
+                        id: 'status',
+                        name: 'Статус',
+                        template: (row) => <StatusLabel status={row.status} />,
+                    },
                     {id: 'progress', name: 'Зачтено заданий'},
-                    {id: 'attempts', name: 'Завершено попыток'},
+                    {id: 'attempts', name: 'Отправок по всем заданиям'},
                 ]}
             />
         </section>

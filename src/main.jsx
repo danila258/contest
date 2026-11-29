@@ -67,6 +67,9 @@ import {WorkspaceNavigation} from './WorkspaceNavigation';
 
 import MarkdownContent from './MarkdownContent';
 import {WorkStatistics} from './WorkStatistics';
+import {StatusLabel} from './StatusLabel';
+import {reviewRows} from './submissionReview';
+import {SubmissionReview} from './SubmissionReview';
 
 const subjects = [...demoSubjects, ...imported.subjects];
 
@@ -122,13 +125,6 @@ function useLocal(key, initial) {
         },
     ];
 }
-const statusThemes = {
-    'В работе': 'info',
-    Зачтено: 'success',
-    Отправлено: 'info',
-    'Ожидает проверки': 'info',
-    'На доработке': 'warning',
-};
 function App() {
     const sessionKey = 'practice.demoSession';
     const [signedIn, setSignedIn] = useState(() => sessionStorage.getItem(sessionKey) === 'active');
@@ -226,6 +222,9 @@ function Workspace({onLogout}) {
         }),
     );
     const teacher = role === 'Преподаватель';
+    const [reviewStudent, setReviewStudent] = useState(null);
+    const [reviewDemo, setReviewDemo] = useState(true);
+    React.useEffect(() => setReviewStudent(null), [active?.id, role]);
     const publishedWorks = React.useMemo(
         () => [
             ...(teacher ? editableDemos : datedDemoWorks).filter(
@@ -628,19 +627,39 @@ function Workspace({onLogout}) {
         const studentWork =
             start?.work ?? (demo || resolveWorkTasks(active, bankTasks, start, bank.questions));
         const status = state(studentWork);
-        const statistics =
+        const showStatistics =
             teacher &&
             !active.awaitingOpening &&
-            (!active.opensAt || Date.parse(active.opensAt) <= now) ? (
-                <WorkStatistics
-                    subject={subject(active.subject)}
-                    work={studentWork}
-                    currentTotal={active.activities.length}
-                    status={status === 'Доступна' ? 'Не приступал' : status}
-                    activityAttempts={activityAttempts[active.id] ?? {}}
-                    submissions={attempts[active.id] ?? []}
+            (!active.opensAt || Date.parse(active.opensAt) <= now);
+        const rows = showStatistics
+            ? reviewRows({
+                  demo: reviewDemo,
+                  subject: subjectsById.get(active.subject),
+                  currentWork: active,
+                  studentWork,
+                  status: status === 'Доступна' ? 'Не приступал' : status,
+                  activityAttempts: activityAttempts[active.id] ?? {},
+                  submissions: attempts[active.id] ?? [],
+              })
+            : [];
+        const reviewing = rows.find((row) => row.id === reviewStudent);
+        if (reviewing)
+            return (
+                <SubmissionReview
+                    key={`${active.id}:${reviewing.id}`}
+                    work={active}
+                    row={reviewing}
+                    onBack={() => setReviewStudent(null)}
                 />
-            ) : null;
+            );
+        const statistics = showStatistics && (
+            <WorkStatistics
+                rows={rows}
+                onSelect={setReviewStudent}
+                demo={reviewDemo}
+                onDemo={setReviewDemo}
+            />
+        );
         return (
             <AssignmentDetails
                 renderActivityWorks={renderActivityWorks}
@@ -829,11 +848,7 @@ function Workspace({onLogout}) {
                           {
                               id: 'status',
                               name: 'Статус',
-                              template: (w) => (
-                                  <Label theme={statusThemes[state(w)] ?? 'normal'}>
-                                      {state(w)}
-                                  </Label>
-                              ),
+                              template: (w) => <StatusLabel status={state(w)} />,
                           },
                       ]),
             ]}

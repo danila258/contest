@@ -1176,3 +1176,141 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     color: var(--g-color-text-primary);
     cursor: pointer;
 }
+
+.submissionReview pre {
+    overflow-x: auto;
+    padding: 12px;
+    background: var(--g-color-base-generic);
+}
+
+.reviewControls,
+.reviewMetrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--g-spacing-2);
+    margin-block: var(--g-spacing-3);
+}
+
+.reviewMetric {
+    display: grid;
+    flex: 1 1 160px;
+    align-content: start;
+    gap: var(--g-spacing-2);
+    padding: var(--g-spacing-3);
+}
+
+.reviewMetric strong {
+    font-size: var(--g-text-subheader-3-font-size);
+}
+
+.reviewMetric > span,
+.reviewLog span {
+    color: var(--g-color-text-secondary);
+}
+
+.reviewLog,
+.reviewQuestion {
+    margin-block: var(--g-spacing-2);
+    padding: var(--g-spacing-3);
+}
+
+.reviewLog {
+    padding-inline-start: var(--g-spacing-8);
+    background: var(--g-color-base-generic);
+    border-radius: var(--g-border-radius-m);
+}
+
+.reviewLog li {
+    padding: var(--g-spacing-1);
+    overflow-wrap: anywhere;
+}
+
+.reviewLog span {
+    display: block;
+}
+
+.submissionReview summary {
+    padding-block: var(--g-spacing-3);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.reviewHeading,
+.reviewTaskList li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--g-spacing-3);
+}
+
+.reviewTaskList {
+    padding: 0;
+}
+
+.reviewTasks {
+    display: grid;
+    gap: var(--g-spacing-3);
+    padding-block: var(--g-spacing-4);
+}
+
+.reviewTasks > * {
+    margin-block: 0;
+}
+
+.reviewTaskList li {
+    padding-block: var(--g-spacing-2);
+}
+
+.statusText-success {
+    color: var(--g-color-text-positive-heavy);
+}
+
+.statusText-info {
+    color: var(--g-color-text-info-heavy);
+}
+
+.reviewCase {
+    padding: var(--g-spacing-2);
+    border-bottom: 1px solid var(--g-color-line-generic);
+}
+
+.reviewQuestion.reviewCorrect {
+    border: 2px solid var(--g-color-text-positive);
+}
+
+.reviewQuestion.reviewIncorrect {
+    border: 2px solid var(--g-color-text-danger);
+}
+
+.reviewSections {
+    display: grid;
+    gap: var(--g-spacing-4);
+    margin-block: var(--g-spacing-5);
+}
+
+.reviewPanel {
+    min-width: 0;
+    padding-inline: var(--g-spacing-4);
+    border: 1px solid var(--g-color-line-generic);
+    border-radius: var(--g-border-radius-m);
+}
+
+.reviewPanel[open] {
+    padding-bottom: var(--g-spacing-3);
+}
+
+.reviewFiles button,
+.reviewTaskList button {
+    border: 1px solid var(--g-color-line-generic);
+    border-radius: var(--g-border-radius-m);
+    max-width: 100%;
+}
+
+.reviewFiles button[aria-pressed='true'],
+.reviewTaskList button[aria-pressed='true'] {
+    border-color: var(--g-color-text-link);
+}
+
+.submissionReview > .reviewPanel {
+    margin-block: var(--g-spacing-5);
+}
