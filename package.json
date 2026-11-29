@@ -8,7 +8,10 @@
     "test": "node --test tests/*.test.js",
     "import:json": "node scripts/import-json.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format:check": "prettier --check \"**/*.{js,jsx,css,json}\"",
+    "format": "prettier --write \"**/*.{js,jsx,css,json}\"",
+    "lint:css": "stylelint \"src/**/*.css\""
   },
   "dependencies": {
     "@gravity-ui/components": "^4.24.1",
@@ -27,6 +30,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@gravity-ui/prettier-config": "1.1.1",
+    "@gravity-ui/stylelint-config": "5.0.0",
+    "postcss": "8.5.34",
+    "prettier": "3.10.1",
+    "stylelint": "16.26.1",
     "vite": "^6.3.5"
   }
 }

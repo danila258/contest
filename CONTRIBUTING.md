@@ -37,3 +37,7 @@ Include the following in a merge request or a message to the reviewer:
 - **Data and decisions.** Explain compatibility if a stored record or import format changed. Link the updated rule or guide.
 
 The author reviews the entire diff, including AI-generated code and documentation. The reviewer should be able to repeat the scenario in their own checkout. Agree on the exact commit separately when requesting a VPS deployment.
+
+## Check formatting and CSS
+
+Run `npm run format:check` for JavaScript, JSX, CSS and JSON, then `npm run lint:css` for the application styles. Use `npm run format` to apply the shared Gravity UI formatting rules. Review the diff before committing, especially when formatting existing files. Keep generated files and upstream skills outside the formatting scope.
