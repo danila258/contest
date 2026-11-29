@@ -31,7 +31,7 @@ Review the changed instructions and helper scripts, then run the package lookup 
 3. Follow the change through the full workflow. For a subject field, check its default, editing, cancellation, saving, reopening and student view. Support older records with missing fields or earlier formats.
 4. Exercise the change in the browser and build the application. For layout changes, include 390 px and 1280 px viewports. Report what you verified. Record agreed product rules in the requirements and reusable UI patterns in this guide.
 
-Use Node.js 22 and npm. Run `npm ci` to install dependencies and `npm run dev` to start Vite. Run `npm run build` to verify the production bundle and `npm run preview` to open it locally.
+Use Node.js 22.12 or later in the 22.x line and npm. Run `npm ci` to install dependencies and `npm run dev` to start Vite. Run `npm run build` to verify the production bundle and `npm run preview` to open it locally.
 
 Run `npm test` to check JSON imports, bank links, copying, semesters and student attempts. The CLI import test uses a temporary copy of the data store.
 

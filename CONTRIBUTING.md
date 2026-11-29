@@ -26,6 +26,10 @@ Point the assistant to the repository root and [AGENTS.md](AGENTS.md) if your to
 
 Link decisions recorded in the repository so another contributor can resume the task without access to the chat. Use fictional data to reproduce issues. Keep infrastructure passwords, SSH keys and real student submissions out of prompts, commits and screenshots.
 
+## Update dependencies
+
+Pin direct dependencies to exact versions. For a manual upgrade, run `npm install <package>@<version>` (add `-D` for a development dependency) and review the manifest and lockfile together. Check peer compatibility, then run `npm ci`, `npm test` and `npm run build`. Exercise the affected workflows in the browser before merging the upgrade.
+
 ## Prepare a change for review
 
 Inspect `git diff` and `git status`. For application changes, run `npm test` and `npm run build`. To check one workflow during development, run its test file directly, for example `node --test tests/subject-copy.test.js`. Exercise UI changes in the affected role. For layout changes, check viewport widths of 390 and 1280 px. For storage changes, open records from the previous version, save an edit and reload in the same browser profile.

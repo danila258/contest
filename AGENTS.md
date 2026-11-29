@@ -22,4 +22,4 @@ Follow the affected workflow from its entry point through rendering and persiste
 
 If a task depends on an unresolved rule, identify the matching item in “Последующие доработки” and ask for a decision on that behavior. Continue independent work. When a rule is agreed, update the requirements and its acceptance scenario together.
 
-Run checks for the affected workflow and report the commands and results. The frontend uses local demonstration data. With Node.js 22 and npm installed, run `npm ci` once, `npm run dev` for the Vite development server, `npm test` for the automated suite, and `npm run build` to verify the production bundle.
+Run checks for the affected workflow and report the commands and results. The frontend uses local demonstration data. With Node.js 22.12 or later in the 22.x line and npm installed, run `npm ci` once, `npm run dev` for the Vite development server, `npm test` for the automated suite, and `npm run build` to verify the production bundle.
