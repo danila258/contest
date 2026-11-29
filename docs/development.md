@@ -11,7 +11,7 @@ bash .agents/skills/gravity-ui/scripts/inspect-package.sh uikit Select
 bash .agents/skills/gravity-ui/scripts/inspect-package.sh date-components DateField
 ```
 
-For online examples, use the [Gravity UI documentation index](https://gravity-ui.com/llms.txt) and follow the entry for the relevant package. Prefer the exact version at `/llms/<package>/<version>/llms.txt`, then the installed major version if available. When offline or when docs differ, check the installed declarations and existing project components. Continue to verify UI changes in the browser as described below.
+For online examples, use the [Gravity UI documentation index](https://gravity-ui.com/llms.txt) and follow the entry for the relevant package. Prefer the exact version at `/llms/<package>/<version>/llms.txt`, then the installed major version if available. For offline package discovery, use the [catalog snapshot bundled with the pinned skill](../.agents/skills/gravity-ui/references/package-routing.md). Updating the submodule pin also updates the bundled snapshot to the one in that revision. Verify component props against the installed package declarations and existing project components. Continue to verify UI changes in the browser as described below.
 
 The [official skills repository](https://github.com/gravity-ui/skills) is a Git submodule at `vendor/gravity-ui-skills`. A relative symlink exposes its general-purpose skill at `.agents/skills/gravity-ui`. Clone with `--recurse-submodules`, or run `git submodule update --init --recursive` in an existing checkout. Run the same update after pulling a change to the pin.
 

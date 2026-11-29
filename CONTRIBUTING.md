@@ -12,6 +12,17 @@ The team uses a single branch, `master`, for all work, including AI-assisted cha
 
 Keep each commit small enough to review and verify independently. Run the checks below, commit on `master`, and push with `git push origin master`. If another contributor has pushed first, run `git pull --rebase origin master`, resolve any conflicts, repeat the affected checks, and push normally. Preserve the published history.
 
+## Commit messages
+
+Give every commit a short English subject line in the imperative mood. Leave a blank line, then add one or two sentences explaining why the change was needed and what it achieves. Include a detail that someone reading the history would otherwise have to infer from the diff.
+
+```text
+Stabilize subject filter width
+
+Long subject names hid the semester and academic year in the toolbar.
+Cap the field at 32rem and wrap the label on narrow screens so both remain visible.
+```
+
 ## Find the relevant code
 
 | Workflow | Entry point | Related code |
