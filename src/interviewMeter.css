@@ -1,0 +1,20 @@
+.interviewMeter {
+    position: fixed;
+    z-index: 10000;
+    right: max(var(--g-spacing-2), env(safe-area-inset-right));
+    bottom: max(var(--g-spacing-2), env(safe-area-inset-bottom));
+    font-variant-numeric: tabular-nums;
+}
+
+.interviewMeterPanel {
+    display: grid;
+    gap: var(--g-spacing-1);
+    padding: var(--g-spacing-2);
+    background: var(--g-color-base-background);
+}
+
+.interviewMeterRow {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--g-spacing-2);
+}

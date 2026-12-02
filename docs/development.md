@@ -35,6 +35,10 @@ Use Node.js 22.12 or later in the 22.x line and npm. Run `npm ci` to install dep
 
 Run `npm test` to check JSON imports, bank links, copying, semesters and student attempts. The CLI import test uses a temporary copy of the data store.
 
+## Interview builds
+
+Run `VITE_INTERVIEW_METER=true npm run dev` for a local interview or `VITE_INTERVIEW_METER=true npm run build` to generate interview assets. The switch is read by Vite at build time. Rebuild with `npm run build` and the flag unset to ship the ordinary interface.
+
 ## Import JSON
 
 Each “Скачать JSON-схему” button downloads a standalone JSON Schema Draft 7 file for the current import. Create a separate JSON data file with these fields and upload it using the adjacent import button. The catalogue accepts batches. The creation form accepts one practical assignment or one assessment. Browser imports add records to the current profile. The downloads are generated from the [Zod import definitions](../src/importData.js). Give each import field an English JSON Schema `description` in its Zod definition. Explain its purpose in the current form, including units, reference targets or timing rules where relevant. The importer also checks workspace-specific rules such as subject access, dates and bank references.

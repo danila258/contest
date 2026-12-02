@@ -1160,12 +1160,17 @@ function Workspace({onLogout}) {
     );
 }
 async function renderApp() {
+    const InterviewMeter =
+        import.meta.env.VITE_INTERVIEW_METER === 'true'
+            ? (await import('./InterviewMeter')).default
+            : null;
     await dateSettings.loadLocale('ru');
     dateSettings.setLocale('ru');
     createRoot(document.querySelector('#root')).render(
         <AppearanceProvider>
             <ToasterProvider toaster={new Toaster()}>
                 <App />
+                {InterviewMeter && <InterviewMeter />}
                 <ToasterComponent />
             </ToasterProvider>
         </AppearanceProvider>,
