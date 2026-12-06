@@ -947,6 +947,10 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     color: var(--cover-fill);
 }
 
+.assignmentControls .jsonImportHelpMark {
+    color: var(--g-color-text-primary);
+}
+
 .jsonImportHelp {
     max-width: min(44ch, calc(100vw - 4rem));
 }

@@ -48,7 +48,7 @@ export function JsonImport({schema, onImport, successMessage, importLabel = 'И�
                 <Button ref={trigger} loading={loading} onClick={() => input.current.click()}>
                     {importLabel}
                 </Button>
-                <HelpMark aria-label="Как работает импорт JSON">
+                <HelpMark className="jsonImportHelpMark" aria-label="Как работает импорт JSON">
                     <div className="jsonImportHelp">
                         <p>{importHelp[schema]}:</p>
                         <ol>
