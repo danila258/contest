@@ -59,7 +59,7 @@ Both roles use the assessment catalogue. Students see assessments for accessible
 
 ## Components and interaction patterns
 
-To demonstrate submission review, open a student's name in any teacher roster in «Демопример». Inspect the timing header and select a task from the status list. For Иван, expand program case 5 below the submitted source to compare `hello, world` with `hello,`, then inspect the terminal transcript. Select «Тест: Строки в C++» to compare question scores. «Сохранённые посылки» shows local history separately.
+The teacher roster and submission detail follow the two teacher screens in the [Stitch project](https://stitch.google.com/projects/11103199678251213798). Open an available assignment and select a student row to inspect saved submissions. The built-in «Массивы и строки» roster includes two passing submissions, a failed test case and a compile error. Two students have no submissions in a fresh browser profile. The matrix uses the latest submitted version for each activity. In the detail, select an activity and version, inspect its read-only Monaco files and verification stages, or compare quiz answers. A review decision applies to the whole set of current submissions. New submissions require a fresh decision.
 
 | Workflow | Implementation | Code |
 | --- | --- | --- |

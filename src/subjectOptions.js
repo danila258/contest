@@ -6,6 +6,9 @@ export const students = [
     demoStudent,
     {id: 'student-ivan', name: 'Петров Иван Алексеевич', group: 'ИВТ-25'},
     {id: 'student-elena', name: 'Соколова Елена Андреевна', group: 'ПИ-24'},
+    {id: 'student-maxim', name: 'Орлов Максим Игоревич', group: 'ИВТ-25'},
+    {id: 'student-olga', name: 'Белова Ольга Олеговна', group: 'ПИ-24'},
+    {id: 'student-nikita', name: 'Морозов Никита Антонович', group: 'ИВТ-25'},
 ];
 
 export function studentHasAccess(subject, student) {

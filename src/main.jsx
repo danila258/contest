@@ -66,7 +66,7 @@ import {WorkspaceNavigation} from './WorkspaceNavigation';
 import MarkdownContent from './MarkdownContent';
 import {WorkStatistics} from './WorkStatistics';
 import {StatusLabel} from './StatusLabel';
-import {reviewRows} from './submissionReview';
+import {reviewRows, reviewVersion} from './submissionReview';
 import {SubmissionReview} from './SubmissionReview.jsx';
 
 const subjects = [...demoSubjects, ...imported.subjects];
@@ -103,6 +103,7 @@ function useLocal(key, initial) {
             ![
                 'practice.activityAttempts',
                 'practice.starts',
+                'practice.reviewDecisions',
                 'practice.library',
                 'practice.attempts',
                 'practice.drafts',
@@ -221,7 +222,20 @@ function Workspace({onLogout}) {
     );
     const teacher = role === 'Преподаватель';
     const [reviewStudent, setReviewStudent] = useState(null);
-    const [reviewDemo, setReviewDemo] = useState(true);
+    const [decisions, saveDecisions] = useLocal('practice.reviewDecisions', {});
+    function decisionKey(workId, studentId) {
+        // Keep the storage key used for decisions on saved submissions.
+        return JSON.stringify([workId, studentId, false]);
+    }
+    function studentDecision(work) {
+        const decision = decisions[decisionKey(work.id, demoStudent.id)];
+        if (!decision) return null;
+        const activities = work.activities?.map((item) => ({
+            item,
+            history: activityAttempts[work.id]?.[item.id]?.history ?? [],
+        })) ?? [{item: work, history: attempts[work.id] ?? []}];
+        return decision.version === reviewVersion(activities) ? decision : null;
+    }
     React.useEffect(() => setReviewStudent(null), [active?.id, role]);
     const publishedWorks = React.useMemo(
         () => [
@@ -314,6 +328,8 @@ function Workspace({onLogout}) {
         page === 'Обзор' ? all.filter((s) => inCurrentSemester(s, current)) : all;
     const subject = (id) => listedSubjects.find((s) => s.id === id);
     function state(work) {
+        const decision = work.review && studentDecision(work);
+        if (decision) return decision.approved ? 'Зачтено' : 'На доработке';
         const availability = deadlineOf(work) <= now ? 'Срок истёк' : 'Доступна';
 
         if (
@@ -364,6 +380,8 @@ function Workspace({onLogout}) {
             (overview || filter === 'Все статусы' || filter === state(w)),
     );
     function go(next, s = null) {
+        open(null);
+        setReviewStudent(null);
         if (next !== 'Предметы') {
             setSubjectQuery('');
             setSubjectYear(null);
@@ -441,6 +459,33 @@ function Workspace({onLogout}) {
         saveExtra([...stored.filter((s) => s.id !== saved.id), saved]);
         showSettings(false);
         go('Предметы', saved.teachers.includes(demoTeacher) ? saved : null);
+    }
+    function renderWorkspace(content) {
+        return (
+            <WorkspaceNavigation
+                page={page}
+                go={go}
+                teacher={teacher}
+                onSwitchRole={() => {
+                    roleSet(teacher ? 'Студент' : 'Преподаватель');
+                    go('Обзор');
+                }}
+                onLogout={onLogout}
+                compact={compactNavigation}
+                onChangeCompact={setCompactNavigation}
+            >
+                <main className="workspace">
+                    {selected && !active && (
+                        <header className="workspaceHeader">
+                            <Button view="flat" onClick={() => go('Предметы')}>
+                                {ico(ArrowLeft)} Все предметы
+                            </Button>
+                        </header>
+                    )}
+                    {content}
+                </main>
+            </WorkspaceNavigation>
+        );
     }
     if (creatingWork && teacher) {
         return (
@@ -647,7 +692,6 @@ function Workspace({onLogout}) {
             (!active.opensAt || Date.parse(active.opensAt) <= now);
         const rows = showStatistics
             ? reviewRows({
-                  demo: reviewDemo,
                   subject: subjectsById.get(active.subject),
                   currentWork: active,
                   studentWork,
@@ -656,24 +700,59 @@ function Workspace({onLogout}) {
                   submissions: attempts[active.id] ?? [],
               })
             : [];
-        const reviewing = rows.find((row) => row.id === reviewStudent);
-        if (reviewing)
-            return (
-                <SubmissionReview
-                    key={`${active.id}:${reviewing.id}`}
-                    work={active}
-                    row={reviewing}
-                    onBack={() => setReviewStudent(null)}
-                />
+        if (showStatistics) {
+            const roster = rows.map((row) => {
+                const decision = decisions[decisionKey(active.id, row.id)];
+                return {
+                    ...row,
+                    decision: decision?.version === reviewVersion(row.activities) ? decision : null,
+                };
+            });
+            const reviewing = roster.find((row) => row.id === reviewStudent);
+            return renderWorkspace(
+                <>
+                    <div hidden={Boolean(reviewing)}>
+                        <WorkStatistics
+                            key={active.id}
+                            work={active}
+                            subject={subject(active.subject)}
+                            back={selected ? undefined : returnAction}
+                            onOpenSubject={
+                                selected
+                                    ? returnAction.onClick
+                                    : () => go('Предметы', subject(active.subject))
+                            }
+                            rows={roster}
+                            onSelect={setReviewStudent}
+                            onEdit={editWork}
+                            onCopy={() => setCreatingWork('copy')}
+                            editBlocked={busy}
+                            editError={editFailure?.id === active.id && editFailure.message}
+                        />
+                    </div>
+                    {reviewing && (
+                        <SubmissionReview
+                            key={reviewing.id}
+                            row={reviewing}
+                            work={active}
+                            onBack={() => setReviewStudent(null)}
+                            onDecision={(value) => {
+                                const latest =
+                                    JSON.parse(localStorage.getItem('practice.reviewDecisions')) ??
+                                    {};
+                                saveDecisions({
+                                    ...latest,
+                                    [decisionKey(active.id, reviewing.id)]: {
+                                        ...value,
+                                        version: reviewVersion(reviewing.activities),
+                                    },
+                                });
+                            }}
+                        />
+                    )}
+                </>,
             );
-        const statistics = showStatistics && (
-            <WorkStatistics
-                rows={rows}
-                onSelect={setReviewStudent}
-                demo={reviewDemo}
-                onDemo={setReviewDemo}
-            />
-        );
+        }
         return (
             <AssignmentDetails
                 renderActivityWorks={renderActivityWorks}
@@ -684,7 +763,7 @@ function Workspace({onLogout}) {
                 onCopy={() => setCreatingWork('copy')}
                 activityAttempts={activityAttempts[active.id] ?? {}}
                 onActivityUpdate={(id, transform) => updateActivity(active.id, id, transform)}
-                statistics={statistics}
+                reviewDecision={!teacher && studentDecision(active)}
                 onOpenAccess={async () => {
                     try {
                         setEditFailure(null);
@@ -754,6 +833,9 @@ function Workspace({onLogout}) {
                             active.id,
                         )}
                         <small>Срок сдачи — {workDate(active)}</small>
+                        {studentDecision(active)?.comment && (
+                            <p>Комментарий преподавателя: {studentDecision(active).comment}</p>
+                        )}
                         <MarkdownContent source={active.question || active.task} />
                         {active.question ? (
                             <Select
@@ -885,31 +967,6 @@ function Workspace({onLogout}) {
             ])}
             onUpdate={(v) => filterSet(v[0])}
         />
-    );
-    const renderWorkspace = (content) => (
-        <WorkspaceNavigation
-            page={page}
-            go={go}
-            teacher={teacher}
-            onSwitchRole={() => {
-                roleSet(teacher ? 'Студент' : 'Преподаватель');
-                go('Обзор');
-            }}
-            onLogout={onLogout}
-            compact={compactNavigation}
-            onChangeCompact={setCompactNavigation}
-        >
-            <main className="workspace">
-                {selected && (
-                    <header className="workspaceHeader">
-                        <Button view="flat" onClick={() => go('Предметы')}>
-                            {ico(ArrowLeft)} Все предметы
-                        </Button>
-                    </header>
-                )}
-                {content}
-            </main>
-        </WorkspaceNavigation>
     );
     if (teacher && page === 'Банк задач и тестов') {
         return (

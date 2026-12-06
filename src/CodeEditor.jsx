@@ -6,7 +6,12 @@ import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 
 self.MonacoEnvironment = {getWorker: () => new EditorWorker()};
 
-export default function CodeEditor({initialValue, onChange, filename = 'main.cpp'}) {
+export default function CodeEditor({
+    initialValue,
+    onChange,
+    filename = 'main.cpp',
+    readOnly = false,
+}) {
     const theme = useThemeType();
     const host = useRef(null);
     const initial = useRef(initialValue);
@@ -17,6 +22,8 @@ export default function CodeEditor({initialValue, onChange, filename = 'main.cpp
         const instance = editor.create(host.current, {
             value: initial.current,
             language: 'cpp',
+            readOnly,
+            domReadOnly: readOnly,
             ariaLabel: `Редактор C++, ${filename}`,
             automaticLayout: true,
             minimap: {enabled: false},
@@ -24,12 +31,14 @@ export default function CodeEditor({initialValue, onChange, filename = 'main.cpp
             scrollBeyondLastLine: false,
             lineNumbersMinChars: 3,
         });
-        const listener = instance.onDidChangeModelContent(() => save.current(instance.getValue()));
+        const listener = readOnly
+            ? null
+            : instance.onDidChangeModelContent(() => save.current(instance.getValue()));
         return () => {
-            listener.dispose();
+            listener?.dispose();
             instance.dispose();
         };
-    }, [filename]);
+    }, [filename, readOnly]);
 
     useEffect(() => {
         editor.setTheme(theme === 'dark' ? 'vs-dark' : 'vs');

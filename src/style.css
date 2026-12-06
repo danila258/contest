@@ -1192,62 +1192,22 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     font-size: var(--g-text-subheader-3-font-size);
 }
 
-.reviewMetric > span,
-.reviewLog span {
-    color: var(--g-color-text-secondary);
-}
-
-.reviewLog,
 .reviewQuestion {
     margin-block: var(--g-spacing-2);
     padding: var(--g-spacing-3);
 }
 
-.reviewLog {
-    padding-inline-start: var(--g-spacing-8);
-    background: var(--g-color-base-generic);
-    border-radius: var(--g-border-radius-m);
-}
-
-.reviewLog li {
-    padding: var(--g-spacing-1);
-    overflow-wrap: anywhere;
-}
-
-.reviewLog span {
-    display: block;
-}
-
-.submissionReview summary {
+.resultsBody summary {
     padding-block: var(--g-spacing-3);
     cursor: pointer;
     font-weight: 600;
 }
 
-.reviewHeading,
-.reviewTaskList li {
+.reviewHeading {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--g-spacing-3);
-}
-
-.reviewTaskList {
-    padding: 0;
-}
-
-.reviewTasks {
-    display: grid;
-    gap: var(--g-spacing-3);
-    padding-block: var(--g-spacing-4);
-}
-
-.reviewTasks > * {
-    margin-block: 0;
-}
-
-.reviewTaskList li {
-    padding-block: var(--g-spacing-2);
 }
 
 .statusText-success {
@@ -1288,18 +1248,193 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     padding-bottom: var(--g-spacing-3);
 }
 
-.reviewFiles button,
-.reviewTaskList button {
+.reviewFiles button {
     border: 1px solid var(--g-color-line-generic);
     border-radius: var(--g-border-radius-m);
     max-width: 100%;
 }
 
-.reviewFiles button[aria-pressed='true'],
-.reviewTaskList button[aria-pressed='true'] {
+.reviewFiles button[aria-pressed='true'] {
     border-color: var(--g-color-text-link);
 }
 
 .submissionReview > .reviewPanel {
     margin-block: var(--g-spacing-5);
+}
+
+.resultsHeader,
+.resultsToolbar,
+.resultsActions,
+.resultsSource,
+.reviewTaskTabs,
+.resultPerson,
+.resultColumn {
+    display: flex;
+    align-items: center;
+    gap: var(--g-spacing-2);
+}
+
+.resultsHeader {
+    flex-wrap: wrap;
+    min-height: 58px;
+    padding: var(--g-spacing-3) var(--g-spacing-6);
+    border-bottom: 1px solid var(--g-color-line-generic);
+    background: var(--g-color-base-background);
+}
+
+.resultsHeader h1 {
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+}
+
+.resultsActions,
+.resultsEdit,
+.reviewVersion {
+    margin-inline-start: auto;
+}
+
+.resultsBody {
+    display: grid;
+    gap: var(--g-spacing-4);
+    max-width: 1600px;
+    padding: var(--g-spacing-6);
+    min-width: 0;
+}
+
+.reviewVersion {
+    max-width: 100%;
+}
+
+.resultsBody > *,
+.reviewStages > *,
+.reviewExample > * {
+    min-width: 0;
+}
+
+.resultsSource {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.resultsToolbar,
+.reviewTaskTabs {
+    flex-wrap: wrap;
+}
+
+.resultsSearch {
+    max-width: 260px;
+}
+
+.resultTotals,
+.reviewStages,
+.reviewExample {
+    display: grid;
+    gap: var(--g-spacing-3);
+}
+
+.resultTotals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.resultTotals .reviewMetric {
+    padding: var(--g-spacing-4);
+}
+
+.resultsTable {
+    overflow-x: auto;
+    background: var(--g-color-base-background);
+}
+
+.resultPerson > div:last-child {
+    display: grid;
+    justify-items: start;
+}
+
+.resultsSearchIcon {
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    padding-inline-start: var(--g-spacing-2);
+    color: var(--g-color-text-secondary);
+}
+
+.resultColumn {
+    min-width: 100px;
+    white-space: normal;
+}
+
+.resultColumn svg {
+    flex-shrink: 0;
+}
+
+.resultsBody .reviewPanel,
+.reviewSource,
+.reviewNote {
+    background: var(--g-color-base-background);
+}
+
+.reviewStages {
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+
+.reviewStages .g-button {
+    height: auto;
+    white-space: normal;
+    text-align: start;
+}
+
+.reviewStageContent,
+.reviewNote {
+    display: grid;
+    gap: var(--g-spacing-1);
+    padding: var(--g-spacing-3);
+}
+
+.reviewExample {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.reviewSource {
+    overflow: hidden;
+}
+
+.reviewSource .reviewFiles {
+    margin: 0;
+    padding: var(--g-spacing-2);
+    border-bottom: 1px solid var(--g-color-line-generic);
+}
+
+.reviewSource .code-editor {
+    border: 0;
+    height: clamp(240px, 35vh, 480px);
+}
+
+.reviewExpandedCode {
+    width: min(80vw, 1280px);
+}
+
+.reviewExpandedCode .code-editor {
+    height: 70vh;
+}
+
+.submissionReview .reviewNote p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .resultsBody,
+    .resultsHeader {
+        padding: var(--g-spacing-3);
+    }
+    .resultTotals {
+        gap: var(--g-spacing-1);
+    }
+    .resultTotals .reviewMetric {
+        padding: var(--g-spacing-2);
+    }
+    .resultsActions,
+    .resultsEdit {
+        margin-inline-start: 0;
+    }
 }

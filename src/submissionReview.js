@@ -1,5 +1,5 @@
+import {exampleActivities} from './submissionReviewFixtures.js';
 import {demoStudent, studentHasAccess, students} from './subjectOptions.js';
-import {fixtureActivities} from './submissionReviewFixtures.js';
 
 function legacyItem(work) {
     return work.question
@@ -28,6 +28,13 @@ function legacyAttempt(work, attempt) {
     return work.question
         ? {...attempt, score: Number(answer === work.correct), draft: {answers: {answer: [answer]}}}
         : {...attempt, draft: {sources: {'main.cpp': answer}}};
+}
+
+// A decision belongs to the submitted versions the teacher actually reviewed.
+export function reviewVersion(activities) {
+    return JSON.stringify(
+        activities.map(({item, history}) => [item.id, history.length, history.at(-1)?.time]),
+    );
 }
 
 export function summarize(activities) {
@@ -61,17 +68,15 @@ export function reviewRows({
     activityAttempts,
     submissions,
     status,
-    demo = false,
 }) {
     if (!subject) return [];
     return students
         .filter((s) => studentHasAccess(subject, s))
         .map((student) => {
             const own = student.id === demoStudent.id;
-            const fixture = demo && fixtureActivities(student.id);
             const version = own ? studentWork : currentWork;
             const activities =
-                fixture ||
+                exampleActivities(currentWork, student.id) ??
                 (version.activities ?? [legacyItem(version)]).map((item) => ({
                     item,
                     history: !own
@@ -85,16 +90,10 @@ export function reviewRows({
                 ...student,
                 activities,
                 ...totals,
-                fixture: Boolean(fixture),
-                progress: `${totals.passed} из ${activities.length}`,
-                status:
-                    own && !demo
-                        ? status
-                        : activities.some((a) => a.history.length)
-                          ? activities.every((a) => a.history.at(-1)?.status === 'Зачтено')
-                              ? 'Зачтено'
-                              : 'На доработке'
-                          : 'Не приступал',
+                status: own
+                    ? status
+                    : (activities.find((a) => a.history.length)?.history.at(-1)?.status ??
+                      'Не приступал'),
             };
         });
 }

@@ -1,27 +1,35 @@
-import React, {useId, useState} from 'react';
-import {Button, Card, Label, Select} from '@gravity-ui/uikit';
-import {WorkspacePage} from './WorkspacePage';
+import React, {lazy, Suspense, useId, useState} from 'react';
+import {Button, Card, Icon, Label, Select, Text, TextArea, Dialog} from '@gravity-ui/uikit';
+import {ReviewHeader, ReviewMetric as Fact} from './ReviewLayout';
+import {ArrowsExpand, Code, ListUl} from '@gravity-ui/icons';
 import MarkdownContent from './MarkdownContent';
 import {correctSelection} from './studentAttempt';
 import {StatusLabel} from './StatusLabel';
 
+const CodeEditor = lazy(() => import('./CodeEditor'));
 const unknown = 'Нет данных';
 const timestamp = (value) => (value == null ? NaN : new Date(value).getTime());
 const dateLabel = (time) =>
     Number.isFinite(time) ? new Date(time).toLocaleString('ru-RU') : unknown;
-function Fact({name, value}) {
-    return (
-        <Card className="reviewMetric">
-            <span>{name}</span>
-            <strong>{value}</strong>
-        </Card>
-    );
-}
 function ProgramEvidence({item, attempt}) {
     const codeId = useId();
-    const [openFile, setOpenFile] = useState(null);
+    const [expanded, setExpanded] = useState(false);
     const sources = attempt.draft?.sources ?? {};
     const files = Object.keys(sources);
+    const [openFile, setOpenFile] = useState(
+        files.includes('main.cpp') ? 'main.cpp' : (files[0] ?? null),
+    );
+    const viewer = openFile && (
+        <Suspense fallback={<p role="status">Загрузка кода…</p>}>
+            <CodeEditor
+                key={openFile}
+                initialValue={sources[openFile]}
+                filename={openFile}
+                readOnly
+            />
+        </Suspense>
+    );
+    const [stage, setStage] = useState(0);
     const cases = item.cases ?? [];
     const {results, compiled, builds, commands} = attempt;
     const passed = cases.filter(
@@ -29,8 +37,7 @@ function ProgramEvidence({item, attempt}) {
     ).length;
     return (
         <section className="reviewSections">
-            <details className="reviewPanel" open>
-                <summary>Код студента · файлов: {files.length}</summary>
+            <Card view="outlined" className="reviewSource">
                 {files.length ? (
                     <>
                         <div
@@ -51,99 +58,175 @@ function ProgramEvidence({item, attempt}) {
                                     {name}
                                 </Button>
                             ))}
+                            <Button
+                                className="resultsEdit"
+                                view="flat"
+                                disabled={!openFile}
+                                aria-label="Развернуть код"
+                                title="Развернуть код"
+                                onClick={() => setExpanded(true)}
+                            >
+                                <Button.Icon>
+                                    <Icon data={ArrowsExpand} />
+                                </Button.Icon>
+                            </Button>
                         </div>
-                        <pre id={codeId} hidden={openFile === null}>
-                            {sources[openFile]}
-                        </pre>
+                        <div id={codeId}>{!expanded && viewer}</div>
+                        <Dialog
+                            open={expanded}
+                            onClose={() => setExpanded(false)}
+                            hasCloseButton
+                            aria-label="Исходный код"
+                        >
+                            <Dialog.Header caption={openFile} />
+                            <Dialog.Body>
+                                <div className="reviewExpandedCode">{expanded && viewer}</div>
+                            </Dialog.Body>
+                        </Dialog>
                     </>
                 ) : (
                     <p>{unknown}</p>
                 )}
-            </details>
-            <details className="reviewPanel">
-                <summary>Проверка программы · тест-кейсов: {cases.length}</summary>
-                <div className="reviewMetrics">
-                    <Fact
-                        name="Сданный код"
-                        value={
-                            compiled == null
-                                ? unknown
-                                : compiled
-                                  ? 'Компилируется'
-                                  : 'Ошибка компиляции'
-                        }
-                    />
-                    <Fact
-                        name="Успешные сборки за попытку"
-                        value={
-                            builds
-                                ? `${builds.filter(Boolean).length} из ${builds.length}`
-                                : unknown
-                        }
-                    />
-                    <Fact
-                        name="Пройдено тест-кейсов"
-                        value={
-                            item.mode === 'none'
-                                ? 'Не настроены'
-                                : compiled === false
-                                  ? 'Не запускались'
-                                  : results
-                                    ? `${passed} из ${cases.length}`
-                                    : unknown
-                        }
-                    />
-                </div>
-                {cases.map((c, i) => {
-                    const actual = results?.[c.id];
-                    const state =
-                        actual == null
-                            ? compiled === false
-                                ? 'Не запускался'
-                                : unknown
-                            : actual === c.output
-                              ? 'Пройден'
-                              : 'Не пройден';
-                    return (
-                        <details key={c.id} className="reviewCase">
-                            <summary>
-                                Тест-кейс {i + 1} ·{' '}
-                                <Label
-                                    theme={
-                                        actual == null
-                                            ? 'normal'
-                                            : actual === c.output
-                                              ? 'success'
-                                              : 'danger'
+            </Card>
+            <details className="reviewPanel" open>
+                <summary>Цепочка проверки</summary>
+                <div className="reviewStages">
+                    {[
+                        [
+                            'Компиляция',
+                            compiled == null ? unknown : compiled ? 'Успешно' : 'Ошибка',
+                        ],
+                        ['Статический анализ', compiled === false ? 'Пропущен' : unknown],
+                        ['Динамический анализ', compiled === false ? 'Пропущен' : unknown],
+                        [
+                            'Тесты',
+                            compiled === false
+                                ? 'Пропущены'
+                                : results && cases.length
+                                  ? passed + ' из ' + cases.length
+                                  : unknown,
+                        ],
+                    ].map(([label, status], i) => (
+                        <Button
+                            key={label}
+                            size="xl"
+                            view="outlined"
+                            selected={stage === i}
+                            onClick={() => setStage(i)}
+                        >
+                            <span className="reviewStageContent">
+                                <Text variant="subheader-1">
+                                    {i + 1}. {label}
+                                </Text>
+                                <Text
+                                    color={
+                                        status === 'Ошибка'
+                                            ? 'danger'
+                                            : status === 'Успешно'
+                                              ? 'positive'
+                                              : 'secondary'
                                     }
                                 >
-                                    {state}
-                                </Label>
-                            </summary>
-                            {item.mode === 'unit' ? (
-                                <>
-                                    <b>Код проверки</b>
-                                    <pre>{c.code}</pre>
-                                </>
-                            ) : (
-                                <>
-                                    <b>Входные данные</b>
-                                    <pre>{c.input}</pre>
-                                    <b>Ожидаемый вывод</b>
-                                    <pre>{c.output}</pre>
-                                </>
-                            )}
-                            <b>Фактический результат</b>
-                            <pre>{actual ?? (compiled === false ? 'Не запускался' : unknown)}</pre>
-                        </details>
-                    );
-                })}
-                {!cases.length && (
-                    <p>
-                        {item.mode === 'none'
-                            ? 'Проверочные тесты не настроены.'
-                            : 'Список тест-кейсов не сохранён.'}
+                                    {status}
+                                </Text>
+                            </span>
+                        </Button>
+                    ))}
+                </div>
+                {stage === 0 && (
+                    <div className="reviewCompile">
+                        <Fact
+                            name="Успешные сборки за попытку"
+                            value={
+                                builds
+                                    ? `${builds.filter(Boolean).length} из ${builds.length}`
+                                    : unknown
+                            }
+                        />
+                        {commands
+                            ?.filter((c) => /^(g\+\+|clang\+\+|cmake|make)(\s|$)/.test(c.command))
+                            .map((c, i) => (
+                                <pre key={i}>{'$ ' + c.command + '\n' + c.result}</pre>
+                            ))}
+                    </div>
+                )}
+                {(stage === 1 || stage === 2) && (
+                    <p className="reviewNote">
+                        {compiled === false
+                            ? 'Проверка пропущена из-за ошибки компиляции.'
+                            : 'Отчёт анализа для этой посылки не сохранён.'}
                     </p>
+                )}
+                {stage === 3 && (
+                    <>
+                        <div className="reviewMetrics">
+                            <Fact
+                                name="Пройдено тест-кейсов"
+                                value={
+                                    item.mode === 'none'
+                                        ? 'Не настроены'
+                                        : compiled === false
+                                          ? 'Не запускались'
+                                          : results
+                                            ? `${passed} из ${cases.length}`
+                                            : unknown
+                                }
+                            />
+                        </div>
+                        {cases.map((c, i) => {
+                            const actual = results?.[c.id];
+                            const state =
+                                actual == null
+                                    ? compiled === false
+                                        ? 'Не запускался'
+                                        : unknown
+                                    : actual === c.output
+                                      ? 'Пройден'
+                                      : 'Не пройден';
+                            return (
+                                <details key={c.id} className="reviewCase">
+                                    <summary>
+                                        Тест-кейс {i + 1} ·{' '}
+                                        <Label
+                                            theme={
+                                                actual == null
+                                                    ? 'normal'
+                                                    : actual === c.output
+                                                      ? 'success'
+                                                      : 'danger'
+                                            }
+                                        >
+                                            {state}
+                                        </Label>
+                                    </summary>
+                                    {item.mode === 'unit' ? (
+                                        <>
+                                            <b>Код проверки</b>
+                                            <pre>{c.code}</pre>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <b>Входные данные</b>
+                                            <pre>{c.input}</pre>
+                                            <b>Ожидаемый вывод</b>
+                                            <pre>{c.output}</pre>
+                                        </>
+                                    )}
+                                    <b>Фактический результат</b>
+                                    <pre>
+                                        {actual ?? (compiled === false ? 'Не запускался' : unknown)}
+                                    </pre>
+                                </details>
+                            );
+                        })}
+                        {!cases.length && (
+                            <p>
+                                {item.mode === 'none'
+                                    ? 'Проверочные тесты не настроены.'
+                                    : 'Список тест-кейсов не сохранён.'}
+                            </p>
+                        )}
+                    </>
                 )}
             </details>
             <details className="reviewPanel">
@@ -184,7 +267,7 @@ function QuizEvidence({item, attempt}) {
                         key={q.id}
                         className={`reviewQuestion ${correct === null ? '' : correct ? 'reviewCorrect' : 'reviewIncorrect'}`}
                     >
-                        <details>
+                        <details open>
                             <summary>
                                 Вопрос {i + 1}{' '}
                                 <Label
@@ -224,38 +307,28 @@ function QuizEvidence({item, attempt}) {
     );
 }
 
-function ActivityEvidence({activity}) {
-    const [selected, select] = useState(null);
+function ActivityEvidence({activity, n}) {
     const {item, history} = activity;
-    const n = selected ?? history.length;
     const attempt = history[n - 1];
     if (!attempt) return <p>Посылок пока нет</p>;
-    const end = timestamp(attempt.time);
     return (
         <section>
-            <h2>{item.title}</h2>
-            {history.length > 1 && (
-                <div className="reviewControls">
-                    <Select
-                        label="Версия решения"
-                        value={[String(n)]}
-                        options={history
-                            .map((_, i) => ({
-                                value: String(i + 1),
-                                content: `№${i + 1}${i === history.length - 1 ? ' · последняя' : ''}`,
-                            }))
-                            .reverse()}
-                        onUpdate={([v]) => select(Number(v))}
-                    />
-                </div>
+            {item.kind === 'program' && (
+                <details open className="reviewPanel">
+                    <summary>{item.title}</summary>
+                    <MarkdownContent source={item.prompt || 'Условие не сохранено.'} />
+                    {item.mode !== 'unit' && item.cases?.[0] && (
+                        <div className="reviewExample">
+                            <div>
+                                Пример ввода<pre>{item.cases[0].input}</pre>
+                            </div>
+                            <div>
+                                Ожидаемый вывод<pre>{item.cases[0].output}</pre>
+                            </div>
+                        </div>
+                    )}
+                </details>
             )}
-            <div className="reviewMetrics">
-                <Fact
-                    name="Результат этой версии"
-                    value={<StatusLabel status={attempt.status ?? unknown} />}
-                />
-                <Fact name="Отправлено" value={dateLabel(end)} />
-            </div>
             {item.kind === 'quiz' ? (
                 <QuizEvidence key={n} item={item} attempt={attempt} />
             ) : (
@@ -265,68 +338,148 @@ function ActivityEvidence({activity}) {
     );
 }
 
-export function SubmissionReview({work, row, onBack}) {
+export function SubmissionReview({work, row, onBack, onDecision}) {
     const [index, setIndex] = useState(
         Math.max(
             0,
             row.activities.findIndex((a) => a.history.length),
         ),
     );
-    const histories = row.activities.flatMap((a) => a.history);
-    const end = Math.max(...histories.map((a) => timestamp(a.time)));
-    const allSubmitted =
-        row.activities.length > 0 && row.activities.every((a) => a.history.length > 0);
+    const commentId = useId();
+    const [version, setVersion] = useState(null);
+    const [comment, setComment] = useState(null);
+    const [error, setError] = useState('');
     const activity = row.activities[index];
+    const n = version ?? activity?.history.length ?? 0;
+    const complete = row.activities.length > 0 && row.activities.every((a) => a.history.length);
+    const end = Math.max(...row.activities.flatMap((a) => a.history.map((h) => timestamp(h.time))));
+    function decide(approved) {
+        try {
+            onDecision({approved, comment: approved ? '' : comment.trim()});
+            setComment(null);
+            setError('');
+        } catch {
+            setError('Не удалось сохранить результат проверки.');
+        }
+    }
     return (
-        <WorkspacePage title={work.title} returnAction={{label: 'К статистике', onClick: onBack}}>
-            <article className="submissionReview">
-                <header className="reviewHeading">
-                    <h2>
-                        {row.name} · {row.group}
-                    </h2>
-                </header>
-                <div className="reviewMetrics">
-                    {work.assessmentType ? (
-                        <Fact
-                            name="Время сдачи работы"
-                            value={allSubmitted ? dateLabel(end) : 'Работа ещё не сдана'}
+        <>
+            <ReviewHeader
+                back={{label: 'К результатам', onClick: onBack}}
+                context={row.name + ' · ' + row.group}
+                title={work.title}
+            >
+                <Button view="action" disabled={!row.attempts} onClick={() => decide(true)}>
+                    Зачесть
+                </Button>
+                <Button
+                    view="outlined"
+                    disabled={!row.attempts}
+                    onClick={() => setComment(row.decision?.comment ?? '')}
+                >
+                    На доработку
+                </Button>
+            </ReviewHeader>
+            <article className="resultsBody submissionReview">
+                <div className="resultsSource">
+                    <div className="reviewHeading">
+                        <StatusLabel
+                            status={
+                                row.decision
+                                    ? row.decision.approved
+                                        ? 'Зачтено'
+                                        : 'На доработке'
+                                    : row.status
+                            }
                         />
-                    ) : (
-                        <Fact name="Последняя отправка по работе" value={dateLabel(end)} />
-                    )}
-                    <Fact
-                        name="Статус работы"
-                        value={<StatusLabel status={row.status} textOnly />}
-                    />
+                        <Text color="secondary">
+                            {work.assessmentType ? 'Сдача работы' : 'Последняя отправка'} ·{' '}
+                            {work.assessmentType && !complete
+                                ? 'Работа ещё не сдана'
+                                : dateLabel(end)}
+                        </Text>
+                    </div>
                 </div>
-                <section className="reviewPanel reviewTasks">
-                    <h3>Список заданий</h3>
-                    <p>
-                        Каждая отправка — сохранённая версия решения одного задания. Для зачёта
-                        учитывается последняя версия. Запуск программы не считается отправкой.
-                    </p>
-                    <ol className="reviewTaskList">
+                {error && (
+                    <Text role="alert" color="danger">
+                        {error}
+                    </Text>
+                )}
+                {comment !== null ? (
+                    <Card view="outlined" className="reviewNote">
+                        <label htmlFor={commentId}>Причина доработки</label>
+                        <TextArea
+                            id={commentId}
+                            value={comment}
+                            onUpdate={setComment}
+                            minRows={2}
+                            placeholder="Что студенту нужно исправить?"
+                        />
+                        <div className="reviewControls">
+                            <Button onClick={() => setComment(null)}>Отмена</Button>
+                            <Button
+                                view="action"
+                                disabled={!comment.trim()}
+                                onClick={() => decide(false)}
+                            >
+                                Отправить на доработку
+                            </Button>
+                        </div>
+                    </Card>
+                ) : (
+                    row.decision?.comment && (
+                        <Card view="outlined" className="reviewNote">
+                            <Text variant="subheader-1">Комментарий преподавателя</Text>
+                            <p>{row.decision.comment}</p>
+                        </Card>
+                    )
+                )}
+                <div className="resultsToolbar">
+                    <nav className="reviewTaskTabs" aria-label="Задания работы">
                         {row.activities.map(({item, history}, i) => (
-                            <li key={item.id}>
-                                <Button
-                                    view="flat"
-                                    selected={index === i}
-                                    onClick={() => setIndex(i)}
-                                >
-                                    {item.kind === 'quiz' ? 'Тест' : 'Программа'}: {item.title}
-                                </Button>
-                                <StatusLabel status={history.at(-1)?.status ?? 'Не сдавалось'} />
-                                <span>Отправок: {history.length}</span>
-                            </li>
+                            <Button
+                                key={item.id}
+                                view={index === i ? 'action' : 'outlined'}
+                                selected={index === i}
+                                title={
+                                    (history.at(-1)?.status ?? 'Не сдавалось') +
+                                    ' · Отправок: ' +
+                                    history.length
+                                }
+                                onClick={() => {
+                                    setIndex(i);
+                                    setVersion(null);
+                                }}
+                            >
+                                <Button.Icon>
+                                    <Icon data={item.kind === 'quiz' ? ListUl : Code} />
+                                </Button.Icon>
+                                {item.title}
+                            </Button>
                         ))}
-                    </ol>
-                </section>
+                    </nav>
+                    {n > 0 && (
+                        <Select
+                            className="reviewVersion"
+                            aria-label="Посылка"
+                            label="Посылка"
+                            value={[String(n)]}
+                            options={activity.history
+                                .map((h, i) => ({
+                                    value: String(i + 1),
+                                    content: `№${i + 1} · ${dateLabel(timestamp(h.time))} · ${h.status ?? unknown}`,
+                                }))
+                                .reverse()}
+                            onUpdate={([v]) => setVersion(Number(v))}
+                        />
+                    )}
+                </div>
                 {activity ? (
-                    <ActivityEvidence key={activity.item.id} activity={activity} />
+                    <ActivityEvidence key={activity.item.id} activity={activity} n={n} />
                 ) : (
                     <p>Посылок пока нет</p>
                 )}
             </article>
-        </WorkspacePage>
+        </>
     );
 }

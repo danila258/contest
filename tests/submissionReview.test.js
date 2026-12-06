@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {reviewRows, summarize} from '../src/submissionReview.js';
+import {reviewRows, reviewVersion, summarize} from '../src/submissionReview.js';
 
 const program = {id: 'p', kind: 'program'};
 const quiz = {id: 'q', kind: 'quiz', questions: [{prompt: 'original'}]};
@@ -33,19 +33,11 @@ test('local review uses the start snapshot and completed files, not current bank
     assert.equal(legacy.activities[0].history[1].draft, undefined);
 });
 
-test('every authorized demo row has quiz and program evidence, including in copies', () => {
-    for (const id of ['arrays', 'copy', 'exam']) {
-        const rows = reviewRows({...options, demo: true, currentWork: {...work, id}});
-        for (const row of rows) {
-            assert.ok(row.fixture);
-            const [program, quiz] = row.activities;
-            assert.ok(program.history.at(-1).commands.length);
-            assert.ok(quiz.history.at(-1).draft.answers.read.length);
-        }
-    }
+test('rosters show only accessible students and never invent submissions', () => {
+    assert.ok(reviewRows(options).every((row) => row.attempts === 0));
     assert.equal(reviewRows({...options, currentWork: {...work, id: 'copy'}})[1].attempts, 0);
     assert.deepEqual(
-        reviewRows({...options, demo: true, subject: {groups: ['ИВТ-24']}}).map((r) => r.id),
+        reviewRows({...options, subject: {groups: ['ИВТ-24']}}).map((r) => r.id),
         ['student-anna'],
     );
 });
@@ -67,4 +59,27 @@ test('compiled programs count only latest submissions; quizzes and drafts do not
     });
     assert.equal(summarize([{item: program, history: []}]).missing, 1);
     assert.equal(summarize([activities[2]]).programs, 0);
+});
+
+test('a review still applies while drafting and expires on a new submission', () => {
+    const activities = [{item: program, history: [{time: 100}]}];
+    const version = reviewVersion(activities);
+    assert.equal(reviewVersion([{...activities[0], draft: {started: 101}}]), version);
+    assert.notEqual(reviewVersion([{item: program, history: [{time: 100}, {time: 110}]}]), version);
+    assert.notEqual(reviewVersion([{item: quiz, history: [{time: 100}]}]), version);
+});
+
+test('the example roster includes two passes, two failures and two empty histories', () => {
+    const currentWork = {...work, subject: 'cpp'};
+    const rows = reviewRows({...options, currentWork});
+    assert.equal(rows.filter((row) => row.passed === 1).length, 2);
+    assert.equal(rows.filter((row) => row.status === 'На доработке').length, 2);
+    assert.equal(rows.filter((row) => !row.attempts).length, 2);
+    const failed = rows.find((row) => row.failed).activities[0].history[0];
+    assert.match(failed.commands[0].result, /error:/);
+    assert.ok(
+        reviewRows({...options, currentWork: {...currentWork, id: 'copy'}}).every(
+            (row) => !row.attempts,
+        ),
+    );
 });
