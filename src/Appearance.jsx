@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useState} from 'react';
-import {Dialog, RadioGroup, ThemeProvider, useTheme} from '@gravity-ui/uikit';
+import {ThemeProvider, useTheme} from '@gravity-ui/uikit';
 
 const ChangeTheme = createContext(null);
 const storageKey = 'practice.theme';
@@ -35,22 +35,13 @@ const themeOptions = [
     {value: 'dark', content: 'Тёмная'},
 ];
 
-export function AppearanceSettings({open, onClose}) {
+export function useThemeMenuItems() {
     const theme = useTheme();
     const changeTheme = useContext(ChangeTheme);
-    return (
-        <Dialog open={open} onClose={onClose} hasCloseButton aria-label="Тема оформления">
-            <Dialog.Header caption="Тема оформления" />
-            <Dialog.Body>
-                <RadioGroup
-                    aria-label="Тема оформления"
-                    direction="vertical"
-                    size="l"
-                    value={theme}
-                    options={themeOptions}
-                    onUpdate={changeTheme}
-                />
-            </Dialog.Body>
-        </Dialog>
-    );
+    return themeOptions.map(({value, content}) => ({
+        text: content,
+        selected: value === theme,
+        extraProps: {role: 'menuitemradio', 'aria-checked': value === theme},
+        action: () => changeTheme(value),
+    }));
 }

@@ -1,4 +1,4 @@
-import {AppearanceSettings} from './Appearance';
+import {useThemeMenuItems} from './Appearance';
 import {assessmentPage} from './assessment';
 import React, {useEffect, useState} from 'react';
 import {AsideHeader, FooterItem, MobileHeader} from '@gravity-ui/navigation';
@@ -39,7 +39,7 @@ export function WorkspaceNavigation({
         narrowScreen.addEventListener('change', update);
         return () => narrowScreen.removeEventListener('change', update);
     }, []);
-    const [appearanceOpen, setAppearanceOpen] = useState(false);
+    const themeItems = useThemeMenuItems();
     const links = teacher ? [...pages, {id: 'Банк задач и тестов', icon: Database}] : pages;
     const items = links.map(({id, icon}) => ({
         id,
@@ -97,7 +97,7 @@ export function WorkspaceNavigation({
                 {
                     text: 'Тема оформления',
                     iconStart: <Icon data={Sun} />,
-                    action: () => setAppearanceOpen(true),
+                    items: themeItems,
                 },
                 {
                     text: teacher ? 'Войти как студент' : 'Войти как преподаватель',
@@ -115,29 +115,24 @@ export function WorkspaceNavigation({
         />
     );
     const logo = {text: 'Контест', textSize: 20, icon: Code, onClick: () => go('Обзор')};
-    return (
-        <>
-            {mobile ? (
-                <MobileHeader
-                    logo={logo}
-                    burgerOpenTitle="Открыть меню"
-                    burgerCloseTitle="Закрыть меню"
-                    burgerMenu={{items, renderFooter: () => profile}}
-                    renderContent={() => children}
-                />
-            ) : (
-                <AsideHeader
-                    logo={logo}
-                    menuItems={items}
-                    compact={compact}
-                    onChangeCompact={onChangeCompact}
-                    expandTitle="Развернуть меню"
-                    collapseTitle="Свернуть меню"
-                    renderFooter={() => profile}
-                    renderContent={() => children}
-                />
-            )}
-            <AppearanceSettings open={appearanceOpen} onClose={() => setAppearanceOpen(false)} />
-        </>
+    return mobile ? (
+        <MobileHeader
+            logo={logo}
+            burgerOpenTitle="Открыть меню"
+            burgerCloseTitle="Закрыть меню"
+            burgerMenu={{items, renderFooter: () => profile}}
+            renderContent={() => children}
+        />
+    ) : (
+        <AsideHeader
+            logo={logo}
+            menuItems={items}
+            compact={compact}
+            onChangeCompact={onChangeCompact}
+            expandTitle="Развернуть меню"
+            collapseTitle="Свернуть меню"
+            renderFooter={() => profile}
+            renderContent={() => children}
+        />
     );
 }
