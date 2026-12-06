@@ -64,6 +64,13 @@ export function academicYearOf(subject) {
     return undefined;
 }
 
+export function defaultPracticeDeadline(range, today = new Date()) {
+    const date = dateTime({input: today}).add(14, 'days').format('YYYY-MM-DD');
+    if (date < range.start) return range.start;
+    if (date > range.end) return range.end;
+    return date;
+}
+
 export function semesterLabel(subject) {
     const number = semesterNumberOf(subject);
     const year = academicYearOf(subject);

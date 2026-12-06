@@ -1,3 +1,4 @@
+import {defaultPracticeDeadline} from '../src/semester.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {currentSemester, inCurrentSemester} from '../src/semester.js';
@@ -25,4 +26,12 @@ test('the overview switches from odd to even semesters at midnight on February 5
         season: 'autumn',
         academicYear: '2027/2028',
     });
+});
+
+test('new practice deadlines use fourteen calendar days within the subject year', () => {
+    const range = {start: '2026-09-01', end: '2027-08-31'};
+    assert.equal(defaultPracticeDeadline(range, new Date(2026, 11, 7)), '2026-12-21');
+    assert.equal(defaultPracticeDeadline(range, new Date(2026, 11, 25)), '2027-01-08');
+    assert.equal(defaultPracticeDeadline(range, new Date(2027, 7, 25)), range.end);
+    assert.equal(defaultPracticeDeadline(range, new Date(2026, 5, 1)), range.start);
 });

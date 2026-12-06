@@ -11,7 +11,12 @@ import {
 import React, {useId, useState} from 'react';
 import {Button, Checkbox, Disclosure, Select, TextInput} from '@gravity-ui/uikit';
 import {DateField, DatePicker} from '@gravity-ui/date-components';
-import {academicYearOf, subjectSelectLabel, currentSemester} from './semester';
+import {
+    academicYearOf,
+    subjectSelectLabel,
+    currentSemester,
+    defaultPracticeDeadline,
+} from './semester';
 import {dateTime} from '@gravity-ui/date-utils';
 import {FormRow} from '@gravity-ui/components';
 import {savedActivity} from './activityData';
@@ -158,7 +163,9 @@ export function AssignmentForm({
             : {date: openingDate(range), time: assessments ? classStarts[0] : '00:01'},
     );
     const [due, setDue] = useState(() =>
-        initialWork ? localSchedule(initialWork.dueAt) : {date: '', time: '23:59'},
+        initialWork
+            ? localSchedule(initialWork.dueAt)
+            : {date: assessments ? '' : defaultPracticeDeadline(range), time: '23:59'},
     );
     const [sequential, setSequential] = useState(
         initialWork ? Boolean(initialWork.sequential) : true,
@@ -193,7 +200,11 @@ export function AssignmentForm({
         const nextRange = scheduleRange(subjects.find((s) => s.id === id));
         const inRange = (date) => date >= nextRange.start && date <= nextRange.end;
         if (!inRange(opens.date)) setOpens({...opens, date: openingDate(nextRange)});
-        if (!inRange(due.date)) setDue({...due, date: ''});
+        if (!inRange(due.date))
+            setDue({
+                ...due,
+                date: assessments || initialWork ? '' : defaultPracticeDeadline(nextRange),
+            });
         setSubjectId(id);
     }
     const invalidDate = [opens.date, due.date].some(
