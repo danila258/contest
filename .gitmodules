@@ -1,3 +1,6 @@
 [submodule "vendor/gravity-ui-skills"]
 	path = vendor/gravity-ui-skills
 	url = https://github.com/gravity-ui/skills.git
+[submodule "vendor/stitch-skills"]
+	path = vendor/stitch-skills
+	url = https://github.com/google-labs-code/stitch-skills.git
