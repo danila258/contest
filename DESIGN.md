@@ -1,0 +1,68 @@
+---
+version: alpha
+name: Contest Workspace
+description: A Russian-language workspace for teaching and completing programming assignments.
+colors:
+  primary: "#FFBE5C"
+  on-primary-light: "#261D0E"
+  on-primary-dark: "#1A1309"
+  surface-light: "#FFFFFF"
+  surface-dark: "#221D22"
+typography:
+  body:
+    fontFamily: Inter
+    fontSize: 13px
+    lineHeight: 18px
+    fontWeight: 400
+  section-heading:
+    fontFamily: Inter
+    fontSize: 21px
+    lineHeight: 1.25
+rounded:
+  field: 8px
+spacing:
+  card-gap: 16px
+  catalogue-top: 32px
+components:
+  primary-action:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary-light}"
+  primary-action-dark:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary-dark}"
+  card-light:
+    backgroundColor: "{colors.surface-light}"
+  card-dark:
+    backgroundColor: "{colors.surface-dark}"
+---
+
+# Contest Workspace
+
+## Overview
+
+Teachers build courses and review submissions. Students need to see what is open, when it is due and which activity comes next. Use a short Russian heading, familiar Gravity UI controls and enough room for long academic titles. Subject covers help users recognize a course across screens.
+
+## Colors
+
+Primary actions use amber with dark text in both themes. The foreground tokens give the visible label color on the resting button, including Gravity UI’s black overlay (85% opacity in light mode, 90% in dark mode). In React, use the action button view to inherit `--g-color-base-brand`, `--g-color-text-brand-contrast` and their interaction states. Cards use the base background against a slightly tinted workspace. Use primary text for titles, secondary text for captions and the generic line token for dividers. Reserve colored status labels for meaningful states and include their names in text. A teacher’s choice of cover color applies to that subject.
+
+Follow the system appearance on first visit. The header offers system, light and dark modes. Apply the selected mode to the whole workspace, including Monaco.
+
+## Typography
+
+Use the Gravity UI sans-serif stack, beginning with Inter and falling back to Helvetica Neue, Helvetica and Arial. The catalogue heading scales from 29 to 42 px with a 1.2 line height. Keep a single screen heading. In tables, give the title ordinary text styling and use secondary text for captions. Use the editor’s monospace face for C++.
+
+## Layout
+
+Centre catalogue content within 1500 px. Side padding scales from 16 to 48 px. Use a card grid for subjects and shared table rows for practical work, assessments and bank materials. On desktop, place catalogue navigation in the collapsible Gravity UI `AsideHeader`. On phones, use `MobileHeader` with a menu button. Keep the catalogue toolbar in the scrolling page.
+
+Teacher editors open in a full-screen workspace with a compact persistent heading and bottom actions. During a student attempt, keep the activity position and visible timer in reach.
+
+## Components
+
+- **Filters.** Size a short selector to its longest option, including «Все…». Cap the desktop subject filter at 32rem. At narrow widths, wrap long selections. A change of semester should leave the adjacent create button in place.
+- **Catalogue rows.** Place an icon beside the title. Highlight the entire row on hover or keyboard focus. In practical work and assessment rows, show the subject below the title. In the bank, keep task and quiz titles on one title row and list linked assignments in the «Связанные работы» column. Expand overflow with «ещё N». A theory prompt can expand below its title.
+- **Forms.** Pair task and quiz selectors side by side, stacking them at 600 px and below. Group each Markdown editor with its label in a rounded fieldset. In a programming preview, give the statement, code checks and individual test cases distinct groups. Keep each quiz question with its answers.
+- **Actions.** Give the primary create or save action a short text label. Use Gravity UI buttons, icons and focus indicators. Show creation actions in the teacher role.
+
+Use this file as design context for Stitch prompts. For component mappings and browser checks at 390 px and 1280 px, see the [frontend development guide](docs/development.md). The machine-readable tokens follow the [Google DESIGN.md specification](https://github.com/google-labs-code/design.md).
