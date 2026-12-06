@@ -19,6 +19,10 @@ const file = (work) => ({works: [work]});
 const activity = (row) => ({activities: [row]});
 
 const scenarios = {
+    subject: {
+        valid: [fixture('subjects')],
+        invalid: [{subjects: Array(2).fill(fixture('subjects').subjects[0])}],
+    },
     subjects: {
         valid: [fixture('subjects')],
         invalid: [
@@ -107,7 +111,10 @@ for (const [name, {valid, invalid}] of Object.entries(scenarios)) {
         assert.equal(schema.$schema, 'http://json-schema.org/draft-07/schema#');
         checkFieldDescriptions(schema, name);
         const validate = new Ajv({strictTypes: false, strictRequired: false}).compile(schema);
-        assert.ok(validate(fixture(name)), JSON.stringify(validate.errors));
+        assert.ok(
+            validate(fixture(name === 'subject' ? 'subjects' : name)),
+            JSON.stringify(validate.errors),
+        );
         for (const data of valid) assert.ok(validate(data), JSON.stringify(validate.errors));
         for (const data of [...invalid, schema]) assert.equal(validate(data), false);
     });

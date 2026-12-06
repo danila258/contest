@@ -6,7 +6,7 @@ import {subjectSelectLabel} from './semester';
 import {WorkLabels} from './WorkLabels';
 import {savedActivity} from './activityData';
 import {YamlImport} from './YamlImport';
-import {readBank} from './importData';
+import {readActivityDrafts} from './importData';
 import React, {lazy, Suspense, useState} from 'react';
 import {Button, Select, TextInput} from '@gravity-ui/uikit';
 import {ActivityFields, Input, newActivity} from './AssignmentActivities';
@@ -85,9 +85,19 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
             }
         >
             <form className="subjectForm bankEditor" id="bank-editor" onSubmit={submit}>
+                {!initial.existing && (
+                    <YamlImport
+                        schema={initial.kind}
+                        onImport={(data) => {
+                            const [draft] = readActivityDrafts(data, initial.kind);
+                            setItem(isTask ? draft : {...draft, taskIds: item.taskIds});
+                            setError('');
+                        }}
+                    />
+                )}
                 {linkedWorks}
                 {item.kind !== 'theory' ? (
-                    <ActivityFields item={item} update={update} />
+                    <ActivityFields key={item.id} item={item} update={update} />
                 ) : (
                     <>
                         <Input
@@ -248,22 +258,6 @@ export function TaskBank({
                 value={query}
                 onUpdate={setQuery}
                 hasClear
-            />
-            <YamlImport
-                schema="tasks"
-                onImport={(data) => {
-                    let count;
-                    save((current) => {
-                        const added = readBank(data, current);
-                        count = added.tasks.length + added.questions.length;
-                        return {
-                            ...current,
-                            tasks: [...current.tasks, ...added.tasks],
-                            questions: [...current.questions, ...added.questions],
-                        };
-                    });
-                    return count;
-                }}
             />
             <CatalogueTable
                 label={isTasks ? 'Задачи банка' : 'Тесты банка'}

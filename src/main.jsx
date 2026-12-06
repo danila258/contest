@@ -29,8 +29,7 @@ import {
     semesterLabel,
     semesterNumberOf,
 } from './semester';
-import {YamlImport} from './YamlImport';
-import {readSubjects, readWorks, readWorkDraft} from './importData';
+import {readWorkDraft} from './importData';
 import {SubjectFilter} from './SubjectFilter';
 import {SubjectGroups} from './SubjectGroups';
 import {AssignmentForm} from './AssignmentForm';
@@ -421,10 +420,15 @@ function Workspace({onLogout}) {
             id: newId(),
             teacher: demoTeacher,
         };
+        const stored = JSON.parse(localStorage.getItem('practice.subjects')) ?? extra;
+        if (!selected && settings.id) {
+            if ([...baseSubjects, ...stored].some((s) => s.id === settings.id))
+                throw Error('Предмет с таким идентификатором уже существует.');
+        }
         const saved = {...base, ...settings};
         delete saved.season;
         delete saved.year;
-        saveExtra([...extra.filter((s) => s.id !== saved.id), saved]);
+        saveExtra([...stored.filter((s) => s.id !== saved.id), saved]);
         showSettings(false);
         go('Предметы', saved.teachers.includes(demoTeacher) ? saved : null);
     }
@@ -697,6 +701,7 @@ function Workspace({onLogout}) {
     if (settingsOpen && teacher) {
         return (
             <SubjectSettings
+                existingSubjects={[...baseSubjects, ...extra]}
                 subject={selected}
                 copying={settingsOpen === 'copy'}
                 onSave={saveSubject}
@@ -959,39 +964,6 @@ function Workspace({onLogout}) {
                     onUpdate={setWorkQuery}
                     hasClear
                 />
-                {teacher && (
-                    <YamlImport
-                        key={page}
-                        schema={assessments ? 'assessments' : 'works'}
-                        onImport={(data) => {
-                            let count;
-                            updateLibrary((current) => {
-                                const added = readWorks(
-                                    data,
-                                    all,
-                                    workSubject,
-                                    current,
-                                    demoWorks,
-                                    assessments,
-                                );
-                                count = added.works.length;
-                                const records = added.works.map((w) =>
-                                    bankIdOf(subject(w.subject)) === w.subject
-                                        ? w
-                                        : referenceWorkTasks(w),
-                                );
-                                return {
-                                    ...current,
-                                    works: [...current.works, ...records],
-                                    tasks: [...current.tasks, ...added.tasks],
-                                    questions: [...current.questions, ...added.questions],
-                                };
-                            });
-                            setNow(Date.now());
-                            return count;
-                        }}
-                    />
-                )}
                 {table}
             </article>,
         );
@@ -1046,19 +1018,6 @@ function Workspace({onLogout}) {
                     onUpdate={setSubjectQuery}
                     hasClear
                 />
-                {teacher && (
-                    <YamlImport
-                        key="subjects"
-                        schema="subjects"
-                        onImport={(data) => {
-                            const stored =
-                                JSON.parse(localStorage.getItem('practice.subjects')) ?? extra;
-                            const added = readSubjects(data, [...baseSubjects, ...stored]);
-                            saveExtra([...stored, ...added]);
-                            return added.length;
-                        }}
-                    />
-                )}
                 {matches.length ? (
                     renderCards(matches)
                 ) : (

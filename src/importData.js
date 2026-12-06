@@ -104,8 +104,15 @@ const subjectsFile = collection(
     'Subject offerings to create, each with its own semester and academic year. Select students, groups and teachers in subject settings after import.',
 );
 
-export function readSubjects(data, existing) {
-    const {subjects} = parse(subjectsFile, data);
+const subjectFile = collection(
+    'subjects',
+    subjectSchema,
+    'One subject to load into the creation form.',
+    true,
+);
+
+export function readSubjects(data, existing, single = false) {
+    const {subjects} = parse(single ? subjectFile : subjectsFile, data);
     const ids = new Set(existing.map((s) => s.id));
     const years = academicYearOptions(currentSemester().academicYear).map((option) => option.value);
     return subjects.map((s, i) => {
@@ -480,6 +487,7 @@ const assessmentRow = workSchema.meta({
 });
 
 export const importFileSchemas = {
+    subject: subjectFile,
     subjects: subjectsFile,
     tasks: bankSchema.meta({
         anyOf: ['tasks', 'questions'].map((field) => ({

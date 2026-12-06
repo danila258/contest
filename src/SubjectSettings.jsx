@@ -12,18 +12,21 @@ import {
     validAcademicYear,
 } from './semester';
 import {CoverPicker, coverSettings} from './SubjectCover';
+import {YamlImport} from './YamlImport';
+import {readSubjects} from './importData';
 import {WorkspacePage} from './WorkspacePage';
 
 const MarkdownField = React.lazy(() => import('./MarkdownField'));
 
 import {demoGroup, demoTeacher, groups, students, teachers} from './subjectOptions';
 
-export function SubjectSettings({subject, copying = false, onSave, onClose}) {
+export function SubjectSettings({existingSubjects, subject, copying = false, onSave, onClose}) {
     const current = currentSemester();
     const owner = copying ? demoTeacher : (subject?.teacher ?? demoTeacher);
     const sourceYear = academicYearOf(subject) ?? current.academicYear;
     const years = academicYearOptions(current.academicYear);
     const copyYear = years.find((option) => option.value > sourceYear)?.value ?? years.at(-1).value;
+    const [importRevision, setImportRevision] = useState(0);
     const [error, setError] = useState('');
     const [form, setForm] = useState(() => ({
         ...coverSettings(subject),
@@ -78,6 +81,17 @@ export function SubjectSettings({subject, copying = false, onSave, onClose}) {
             }
         >
             <form className="subjectForm" id="subject-settings" onSubmit={submit}>
+                {!subject && (
+                    <YamlImport
+                        schema="subject"
+                        onImport={(data) => {
+                            const [draft] = readSubjects(data, existingSubjects, true);
+                            setForm(draft);
+                            setImportRevision((revision) => revision + 1);
+                            setError('');
+                        }}
+                    />
+                )}
                 {copying && (
                     <p>
                         Практические работы будут скопированы со сдвигом сроков на выбранный учебный
@@ -218,7 +232,7 @@ export function SubjectSettings({subject, copying = false, onSave, onClose}) {
                         'Что нужно проверить, прежде чем зачесть работу?',
                     ],
                 ].map(([key, label, placeholder]) => (
-                    <React.Suspense key={key} fallback={<span>{label}…</span>}>
+                    <React.Suspense key={key + importRevision} fallback={<span>{label}…</span>}>
                         <MarkdownField
                             label={label}
                             placeholder={placeholder}

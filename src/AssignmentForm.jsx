@@ -14,7 +14,6 @@ import {DateField, DatePicker} from '@gravity-ui/date-components';
 import {academicYearOf, subjectSelectLabel, currentSemester} from './semester';
 import {dateTime} from '@gravity-ui/date-utils';
 import {FormRow} from '@gravity-ui/components';
-import {readActivityDrafts} from './importData';
 import {savedActivity} from './activityData';
 import {YamlImport} from './YamlImport';
 import {WorkspacePage} from './WorkspacePage';
@@ -429,15 +428,6 @@ export function AssignmentForm({
                     </ol>
                 ) : (
                     <>
-                        <YamlImport
-                            schema="activities"
-                            importLabel="Добавить задания из YAML"
-                            onImport={(data) => {
-                                const added = readActivityDrafts(data);
-                                setItems((previous) => [...previous, ...added]);
-                                return added.length;
-                            }}
-                        />
                         {items.map((item, index) => (
                             <fieldset className="assignmentBlock" key={item.id}>
                                 <legend>
@@ -462,28 +452,6 @@ export function AssignmentForm({
                                         {item.kind === 'quiz' ? 'Удалить тест' : 'Удалить задание'}
                                     </Button>
                                 </div>
-                                {!item.taskId && !item.quizId && (
-                                    <YamlImport
-                                        schema={item.kind}
-                                        importLabel={
-                                            item.kind === 'quiz'
-                                                ? 'Заполнить тест из YAML'
-                                                : 'Заполнить задачу из YAML'
-                                        }
-                                        onImport={(data) => {
-                                            const [replacement] = readActivityDrafts(
-                                                data,
-                                                item.kind,
-                                            );
-                                            setItems((previous) =>
-                                                previous.map((entry) =>
-                                                    entry.id === item.id ? replacement : entry,
-                                                ),
-                                            );
-                                            return 1;
-                                        }}
-                                    />
-                                )}
                                 {item.taskId || item.quizId ? (
                                     <>
                                         <strong>{item.title}</strong>

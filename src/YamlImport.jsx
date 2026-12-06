@@ -5,18 +5,19 @@ import {parseImportYaml} from './importYaml.js';
 import {importSchemaDownload} from './importSchemaDownload.js';
 
 const importHelp = {
-    subjects: 'Можно загрузить несколько предметов одним YAML-файлом',
-    works: 'Можно загрузить практические работы одним YAML-файлом',
-    assessments: 'Можно загрузить зачёты и экзамены одним YAML-файлом',
+    subject: 'Можно заполнить форму одного предмета из YAML-файла',
     work: 'Можно заполнить форму одной практической работы из YAML-файла',
     assessment: 'Можно заполнить форму одного зачёта или экзамена из YAML-файла',
-    tasks: 'Можно добавить в банк задачи по программированию и теоретические вопросы одним YAML-файлом',
-    activities: 'Можно добавить в работу задачи и тесты одним YAML-файлом',
     quiz: 'Можно загрузить один тест из YAML-файла вместо текущего',
     program: 'Можно загрузить одну задачу из YAML-файла вместо текущей',
 };
 
-export function YamlImport({schema, onImport, successMessage, importLabel = 'Импортировать YAML'}) {
+export function YamlImport({
+    schema,
+    onImport,
+    successMessage = 'Форма заполнена из файла. Проверьте данные и нажмите «Создать».',
+    importLabel = 'Импортировать YAML',
+}) {
     const download = useMemo(() => importSchemaDownload(schema), [schema]);
     const trigger = useRef(null);
     const input = useRef(null);
@@ -32,8 +33,8 @@ export function YamlImport({schema, onImport, successMessage, importLabel = 'И�
         setMessage(null);
         try {
             const data = parseImportYaml(await file.text());
-            const count = onImport(data);
-            setMessage(successMessage ?? `Добавлено записей: ${count}.`);
+            onImport(data);
+            setMessage(successMessage);
         } catch (error) {
             setFailure({file: file.name, detail: error.message});
         } finally {
@@ -60,7 +61,7 @@ export function YamlImport({schema, onImport, successMessage, importLabel = 'И�
                             </li>
                             <li>Проверьте содержание файла и импортируйте его.</li>
                         </ol>
-                        {schema === 'subjects' && (
+                        {schema === 'subject' && (
                             <p>
                                 После импорта выберите группы, студентов и преподавателей в
                                 настройках предмета.
