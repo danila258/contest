@@ -40,11 +40,20 @@ const positive = z
 const minutes = positive.transform(String);
 const flag = z.boolean().default(false);
 
+class ImportFieldError extends Error {
+    constructor(field, detail) {
+        super(`Поле ${field}: ${detail}`);
+        this.field = field;
+        this.detail = detail;
+    }
+}
+
 function parse(schema, data) {
     const result = schema.safeParse(data, {error: ru().localeError});
     if (result.success) return result.data;
     const issue = result.error.issues[0];
-    throw Error(`${issue.path.join('.') || 'YAML'} — ${issue.message}`);
+    if (issue.path.length) throw new ImportFieldError(issue.path.join('.'), issue.message);
+    throw Error(issue.message);
 }
 
 function uniqueId(ids, value, path) {
@@ -602,9 +611,10 @@ export function readWorks(data, subjects, fallback, current, demoWorks, assessme
 }
 
 export function readWorkDraft(data, subjects, fallback, current, demoWorks, assessments) {
-    if (Array.isArray(data?.works) && data.works.length > 1) {
-        throw Error(
-            'Для этой формы выберите файл с одной работой. Несколько работ можно импортировать в списке работ.',
+    if (Array.isArray(data?.works) && data.works.length !== 1) {
+        throw new ImportFieldError(
+            'works',
+            `ожидалась одна работа, получено записей: ${data.works.length}.`,
         );
     }
     const {

@@ -961,13 +961,18 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     list-style-position: inside;
 }
 
-.importErrorBody {
+.importErrorField {
+    margin: 0 0 var(--g-spacing-2);
     overflow-wrap: anywhere;
-    white-space: pre-wrap;
 }
 
-.importErrorBody p + p {
-    margin-top: 8px;
+.importErrorDetail {
+    max-height: min(40vh, 20rem);
+    overflow: auto;
+    margin: 0;
+    font-family: var(--g-text-code-font-family);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .questionTimes {

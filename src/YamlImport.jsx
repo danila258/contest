@@ -12,31 +12,25 @@ const importHelp = {
     program: 'Можно загрузить одну задачу из YAML-файла вместо текущей',
 };
 
-export function YamlImport({
-    schema,
-    onImport,
-    successMessage = 'Форма заполнена из файла. Проверьте данные и нажмите «Создать».',
-    importLabel = 'Импортировать YAML',
-}) {
+export function YamlImport({schema, onImport, importLabel = 'Импортировать YAML'}) {
     const download = useMemo(() => importSchemaDownload(schema), [schema]);
     const trigger = useRef(null);
     const input = useRef(null);
-    const [message, setMessage] = useState(null);
-    const [failure, setFailure] = useState(null);
-    const closeError = () => setFailure(null);
+    const [result, setResult] = useState(null);
+    const closeResult = () => setResult(null);
+    const caption = result?.success ? 'Форма заполнена из файла.' : 'Ошибка импорта YAML.';
     const [loading, setLoading] = useState(false);
     async function upload(event) {
         const file = event.target.files[0];
         event.target.value = '';
         if (!file) return;
         setLoading(true);
-        setMessage(null);
         try {
             const data = parseImportYaml(await file.text());
             onImport(data);
-            setMessage(successMessage);
+            setResult({success: true});
         } catch (error) {
-            setFailure({file: file.name, detail: error.message});
+            setResult({success: false, field: error.field, message: error.detail ?? error.message});
         } finally {
             setLoading(false);
         }
@@ -77,23 +71,35 @@ export function YamlImport({
                     onChange={upload}
                 />
             </div>
-            {message && <p role="status">{message}</p>}
             <Dialog
-                open={Boolean(failure)}
-                onClose={closeError}
-                aria-label="Ошибка импорта YAML"
+                open={Boolean(result)}
+                onClose={closeResult}
+                aria-label={caption}
                 maxWidth="s"
                 fullWidth
                 hasCloseButton={false}
                 initialFocus="apply"
                 returnFocus={trigger}
             >
-                <Dialog.Header caption="Ошибка импорта YAML" />
-                <Dialog.Body className="importErrorBody">
-                    <p>Файл «{failure?.file}»</p>
-                    <p>{failure?.detail}</p>
-                </Dialog.Body>
-                <Dialog.Footer textButtonApply="Закрыть" onClickButtonApply={closeError} />
+                <Dialog.Header caption={caption} />
+                {result && !result.success && (
+                    <Dialog.Body>
+                        {result.field && (
+                            <p className="importErrorField">
+                                Поле: <code>{result.field}</code>
+                            </p>
+                        )}
+                        <pre
+                            className="importErrorDetail"
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Текст ошибки"
+                        >
+                            {result.message}
+                        </pre>
+                    </Dialog.Body>
+                )}
+                <Dialog.Footer textButtonApply="Закрыть" onClickButtonApply={closeResult} />
             </Dialog>
         </>
     );

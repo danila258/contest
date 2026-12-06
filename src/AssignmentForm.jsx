@@ -297,7 +297,6 @@ export function AssignmentForm({
                     <YamlImport
                         schema={assessments ? 'assessment' : 'work'}
                         onImport={importDraft}
-                        successMessage="Форма заполнена из файла. Проверьте работу и нажмите «Создать»."
                     />
                 )}
                 {assessments && (

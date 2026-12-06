@@ -131,3 +131,17 @@ test('YAML import preserves multiline code, dates and numeric strings', () => {
         assert.throws(() => parseImportYaml(invalid));
     }
 });
+
+test('YAML syntax errors preserve complete context lines and the marked column', () => {
+    const comment = '# ' + 'Длинная строка '.repeat(12) + 'конец';
+    const source = [comment, 'works', '  - subject: cpp'].join('\r\n');
+    assert.throws(
+        () => parseImportYaml(source),
+        (error) => {
+            assert.ok(error.message.includes(comment));
+            assert.match(error.message, /\(3:12\)/);
+            assert.ok(error.message.includes('3 |   - subject: cpp\n' + ' '.repeat(15) + '^'));
+            return true;
+        },
+    );
+});

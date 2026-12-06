@@ -269,7 +269,7 @@ for (const {path, importRow} of recordsWithoutId) {
         for (const id of ['', '   ']) {
             assert.throws(
                 () => importRow({id}),
-                (error) => error.message.startsWith(path + ' — '),
+                (error) => error.message.startsWith('Поле ' + path + ': '),
             );
         }
     });
@@ -311,7 +311,7 @@ test('a YAML draft preserves the work ID, editable inline tasks and attached ban
     assert.deepEqual(bank, before);
     assert.throws(
         () => readWorkDraft({works: [row, row]}, subjects, null, bank, demos),
-        /одной работой/,
+        /Поле works: ожидалась одна работа, получено записей: 2/,
     );
 });
 
@@ -400,4 +400,17 @@ test('subject access accepts group or individual grants and validates student ID
             () => readSubjects({subjects: [{...row, [field]: ['placeholder']}]}, []),
             new RegExp(field),
         );
+});
+
+test('work import names the field, expected type and received type', () => {
+    const draft = (data) => readWorkDraft(data, subjects, null, library(), demos);
+    assert.throws(() => draft({works: {}}), /Поле works: .*массив.*object/);
+    assert.throws(
+        () => draft({}),
+        (error) => {
+            assert.equal(error.field, 'works');
+            assert.match(error.detail, /^Неверный ввод: .*массив.*undefined/);
+            return true;
+        },
+    );
 });
