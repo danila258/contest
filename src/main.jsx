@@ -361,7 +361,7 @@ function Workspace({onLogout}) {
             (!catalogue ||
                 ((!workSubject || w.subject === workSubject) &&
                     w.title.toLowerCase().includes(workQuery.trim().toLowerCase()))) &&
-            (filter === 'Все статусы' || filter === state(w)),
+            (overview || filter === 'Все статусы' || filter === state(w)),
     );
     function go(next, s = null) {
         if (next !== 'Предметы') {
@@ -838,7 +838,7 @@ function Workspace({onLogout}) {
                     assessmentTypeFilter ||
                     filter !== 'Все статусы')
                     ? 'По выбранным условиям работ нет.'
-                    : overview && filter === 'Все статусы'
+                    : overview
                       ? 'Сейчас нет работ, доступных для сдачи.'
                       : 'Работ пока нет.'
             }
@@ -875,7 +875,7 @@ function Workspace({onLogout}) {
             value={[filter]}
             options={opts([
                 'Все статусы',
-                ...(!overview ? ['Срок истёк'] : []),
+                'Срок истёк',
                 'Доступна',
                 'В работе',
                 'Зачтено',
@@ -1113,7 +1113,7 @@ function Workspace({onLogout}) {
                         <div className="sectionTitle">
                             <h2>Практические работы</h2>
                             <div className="assignmentControls">
-                                {!teacher && filters}
+                                {!teacher && !overview && filters}
                                 {overview && (
                                     <Button view="flat" onClick={() => go('Практические работы')}>
                                         Все практические работы
