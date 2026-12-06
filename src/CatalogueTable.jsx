@@ -4,6 +4,7 @@ import {Icon, Table, Text} from '@gravity-ui/uikit';
 export function CatalogueTable({
     label,
     rows,
+    rowId = (row) => row.id,
     onOpen,
     canOpen,
     icon,
@@ -19,7 +20,7 @@ export function CatalogueTable({
             verticalAlign="middle"
             wordWrap
             data={rows}
-            getRowDescriptor={(row) => ({id: row.id})}
+            getRowDescriptor={(row) => ({id: rowId(row)})}
             onRowClick={
                 canOpen
                     ? (row) => {

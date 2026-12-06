@@ -61,7 +61,7 @@ Teacher editors open in a full-screen workspace with a compact persistent headin
 ## Components
 
 - **Filters.** Size a short selector to its longest option, including «Все…». Cap the desktop subject filter at 32rem. At narrow widths, wrap long selections. A change of semester should leave the adjacent create button in place.
-- **Catalogue rows.** Place an icon beside the title. Highlight the entire row on hover or keyboard focus. In practical work and assessment rows, show the subject below the title. In the bank, keep task and quiz titles on one title row and list linked assignments in the «Связанные работы» column. Expand overflow with «ещё N». A theory prompt can expand below its title.
+- **Catalogue rows.** Place an icon beside the title. Highlight the entire row on hover or keyboard focus. In practical work and assessment rows, show the subject below the title. In the bank, keep task and quiz titles on one title row and list linked assignments in the «Связанные работы» column. Use a static «ещё N» count for titles that do not fit. A theory prompt can expand below its title.
 - **Forms.** Pair task and quiz selectors side by side, stacking them at 600 px and below. Group each Markdown editor with its label in a rounded fieldset. In a programming preview, give the statement, code checks and individual test cases distinct groups. Keep each quiz question with its answers.
 - **Actions.** Give the primary create or save action a short text label. Use Gravity UI buttons, icons and focus indicators. Show creation actions in the teacher role.
 

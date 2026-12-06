@@ -1164,25 +1164,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 
 .workLabels {
     contain: inline-size;
-    flex-wrap: wrap;
-}
-
-.workLabels ul {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-.workLabelsToggle {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    color: var(--g-color-text-primary);
-    cursor: pointer;
 }
 
 .submissionReview pre {

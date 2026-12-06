@@ -35,6 +35,12 @@ function PromptPreview({source}) {
     );
 }
 
+const bankSections = [
+    {value: 'all', content: 'Все задачи и тесты'},
+    {value: 'tasks', content: 'Задачи'},
+    {value: 'questions', content: 'Тесты'},
+];
+
 const options = (items) => items.map(({id, title}) => ({value: id, content: title}));
 
 function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
@@ -171,12 +177,16 @@ export function TaskBank({
 }) {
     const [subject, setSubject] = useState('');
     const [query, setQuery] = useState('');
-    const [section, setSection] = useState('tasks');
+    const [section, setSection] = useState('all');
     const [preview, setPreview] = useState(null);
     const [editor, setEditor] = useState(null);
-    const isTasks = section === 'tasks';
-    const materials = isTasks ? tasks : bank.questions;
-    const byMaterial = new Map(materials.map((row) => [row.id, linkedWorks(row)]));
+    const materials =
+        section === 'all'
+            ? [...tasks, ...bank.questions]
+            : section === 'tasks'
+              ? tasks
+              : bank.questions;
+    const byMaterial = new Map(materials.map((row) => [row, linkedWorks(row)]));
     const compare = new Intl.Collator('ru', {numeric: true}).compare;
     const orderedSubjects = [...subjects].sort((a, b) =>
         compare(subjectSelectLabel(a), subjectSelectLabel(b)),
@@ -184,7 +194,7 @@ export function TaskBank({
     const rank = new Map(orderedSubjects.map((s, i) => [s.id, i]));
     const firstSubject = (row) =>
         byMaterial
-            .get(row.id)
+            .get(row)
             .reduce(
                 (first, work) => Math.min(first, rank.get(work.subject) ?? subjects.length),
                 subjects.length,
@@ -192,7 +202,7 @@ export function TaskBank({
     const rows = materials
         .filter(
             (row) =>
-                (!subject || byMaterial.get(row.id).some((work) => work.subject === subject)) &&
+                (!subject || byMaterial.get(row).some((work) => work.subject === subject)) &&
                 (row.title + ' ' + promptOf(row))
                     .toLowerCase()
                     .includes(query.trim().toLowerCase()),
@@ -236,11 +246,7 @@ export function TaskBank({
                 tasks={tasks}
                 onClose={() => setEditor(null)}
                 onSave={({existing, ...record}) => {
-                    const destination = existing
-                        ? section
-                        : record.kind === 'program'
-                          ? 'tasks'
-                          : 'questions';
+                    const destination = record.kind === 'program' ? 'tasks' : 'questions';
                     save((current) => ({
                         ...current,
                         [destination]: [
@@ -248,7 +254,7 @@ export function TaskBank({
                             record,
                         ],
                     }));
-                    setSection(destination);
+                    if (section !== 'all') setSection(destination);
                     setEditor(null);
                 }}
             />
@@ -261,10 +267,7 @@ export function TaskBank({
                 <OptionWidthSelect
                     aria-label="Раздел банка"
                     value={[section]}
-                    options={[
-                        {value: 'tasks', content: 'Задачи'},
-                        {value: 'questions', content: 'Тесты'},
-                    ]}
+                    options={bankSections}
                     onUpdate={([value]) => {
                         setSection(value);
                         setQuery('');
@@ -290,12 +293,13 @@ export function TaskBank({
                 hasClear
             />
             <CatalogueTable
-                label={isTasks ? 'Задачи банка' : 'Тесты банка'}
+                label={bankSections.find((option) => option.value === section).content}
+                rowId={(row) => `${row.kind ?? 'theory'}:${row.id}`}
                 rows={rows}
                 onOpen={(row) =>
                     row.kind === 'theory' || !row.kind ? editExisting(row) : setPreview(row)
                 }
-                icon={() => (isTasks ? Code : ListUl)}
+                icon={(row) => (row.kind === 'program' ? Code : ListUl)}
                 details={(row) =>
                     (row.kind === 'theory' || !row.kind) && <PromptPreview source={row.prompt} />
                 }
@@ -304,15 +308,17 @@ export function TaskBank({
                         id: 'works',
                         name: 'Связанные работы',
                         width: '50%',
-                        template: (row) => <WorkLabels works={byMaterial.get(row.id)} />,
+                        template: (row) => <WorkLabels works={byMaterial.get(row)} />,
                     },
                 ]}
                 emptyMessage={
                     query.trim() || subject
                         ? 'По выбранным условиям материалов нет.'
-                        : isTasks
+                        : section === 'tasks'
                           ? 'Задач пока нет.'
-                          : 'Тестов пока нет.'
+                          : section === 'questions'
+                            ? 'Тестов пока нет.'
+                            : 'Материалов пока нет.'
                 }
             />
         </article>,
