@@ -116,6 +116,14 @@ Keep the closed control the same width when the user changes the selection. Its 
 
 For every new or changed editable field, define its format, whether it is required, its bounds, and any dependency on another field before wiring it to persistence. Apply these rules on input (including paste), when the field loses focus, and when a dependent value changes. Show a Russian message beside the affected control using Gravity UI validation styling. Keep the entered value available for correction. Keep the create/save action available. On submit (button or Enter), show validation errors at their field or group and direct the user to the first issue. Reserve the action bar for failures of the save operation itself. Prevent persistence if validation fails. Recheck domain rules in the submit handler and cover boundary cases in tests.
 
+Use the project components to apply these rules consistently:
+
+- `ValidatedTextInput` supplies the Russian error text and tracks interaction. Gravity UI's `TextInput` renders its invalid state and inline message. Leave untouched fields neutral until the first submit attempt. Use the `body-1` text size for feedback.
+- Use `MarkdownField` for rich text. Pass `required` for prompts and the form's `submitted` flag. For an empty or whitespace-only required value, the component marks the fieldset with `aria-invalid`, uses the theme's `--g-color-line-danger` border and links the message “Заполните это поле.” below it with `aria-describedby`. Moving focus within the editor counts as staying in the field.
+- In forms that mix native inputs and custom editors, set `submitted` in both `onInvalidCapture` and `onSubmit`. Native validation can stop submission before the submit handler runs. Keep the flag set while the user corrects the draft so each error clears when its own value becomes valid. Reset it when loading a fresh draft.
+
+To check the first-submit behavior, leave both a title and a required Markdown prompt empty and press “Создать” without touching the editor. Both fields should show feedback immediately. Correct the title and verify that the prompt still shows its error. Enter a nonblank prompt and verify that its border and message return to their normal state.
+
 | Input | Accepted values and checks |
 | --- | --- |
 | Attempts, passing threshold and active timers | Positive safe integers in decimal digits. The threshold cannot exceed the number of questions. An empty programming timer means unlimited. Use the same integer rule in the field and the activity validator. |
