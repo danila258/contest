@@ -10,7 +10,7 @@ import {readActivityDrafts} from './importData';
 import React, {lazy, Suspense, useState} from 'react';
 import {Button, DropdownMenu, Select, TextInput} from '@gravity-ui/uikit';
 import {ActivityFields, Input, newActivity} from './AssignmentActivities';
-import {contentError} from './AssignmentForm';
+import {contentError} from './formValidation';
 import MarkdownContent from './MarkdownContent';
 import TeacherActivityPreview from './TeacherActivityPreview';
 import {WorkspacePage} from './WorkspacePage';
@@ -40,15 +40,27 @@ const options = (items) => items.map(({id, title}) => ({value: id, content: titl
 function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
     const [item, setItem] = useState(initial);
     const [error, setError] = useState('');
+    const [submitted, setSubmitted] = useState(false);
     const isTask = item.kind === 'program';
-    const update = (patch) => setItem((previous) => ({...previous, ...patch}));
+    const update = (patch) => {
+        setError('');
+        setItem((previous) => ({...previous, ...patch}));
+    };
+    const problem =
+        item.kind === 'theory'
+            ? (!item.title.trim() && 'Введите название.') ||
+              (!item.prompt.trim() && 'Введите теоретический вопрос.')
+            : contentError([item], {standalone: true});
     function submit(event) {
         event.preventDefault();
-        const problem =
-            item.kind !== 'theory'
-                ? contentError([item])
-                : !item.prompt.trim() && 'Введите теоретический вопрос.';
-        if (problem || !item.title.trim()) return setError(problem || 'Введите название.');
+        setSubmitted(true);
+        if (problem) {
+            const form = event.currentTarget;
+            requestAnimationFrame(() =>
+                form.querySelector('[role="alert"]')?.scrollIntoView({block: 'center'}),
+            );
+            return;
+        }
         try {
             onSave(savedActivity({...item, title: item.title.trim()}));
         } catch {
@@ -84,12 +96,18 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                 )
             }
         >
-            <form className="subjectForm bankEditor" id="bank-editor" onSubmit={submit}>
+            <form
+                className="subjectForm bankEditor"
+                id="bank-editor"
+                onInvalidCapture={() => setSubmitted(true)}
+                onSubmit={submit}
+            >
                 {!initial.existing && (
                     <YamlImport
                         schema={initial.kind}
                         onImport={(data) => {
                             const [draft] = readActivityDrafts(data, initial.kind);
+                            setSubmitted(false);
                             setItem(isTask ? draft : {...draft, taskIds: item.taskIds});
                             setError('');
                         }}
@@ -97,7 +115,12 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                 )}
                 {linkedWorks}
                 {item.kind !== 'theory' ? (
-                    <ActivityFields key={item.id} item={item} update={update} />
+                    <ActivityFields
+                        submitted={submitted}
+                        key={item.id}
+                        item={item}
+                        update={update}
+                    />
                 ) : (
                     <>
                         <Input
@@ -107,6 +130,8 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                         />
                         <Suspense fallback={<p>Загрузка редактора…</p>}>
                             <MarkdownField
+                                submitted={submitted}
+                                required
                                 label="Теоретический вопрос"
                                 placeholder="Как выбор структуры данных влияет на сложность поиска?"
                                 value={item.prompt}

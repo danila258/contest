@@ -111,3 +111,18 @@ Keep the closed control the same width when the user changes the selection. Its 
 - Wrap each Markdown field in a rounded `fieldset` with a `legend` on the top border. Space adjacent editors apart and keep the label visible after entry. For an empty field, use a relevant example or question, such as “Что нужно проверить, прежде чем зачесть работу?” for acceptance criteria.
 - For access changes, check both roles. The teacher view shows access groups and acceptance criteria. The student overview applies access rules and the current semester to subjects, assignments and deadlines.
 - For date changes, test February 4–5 and August 31–September 1. The overview shows odd semesters in autumn and even semesters in spring. Legacy autumn and spring records map to semesters 1 and 2 respectively. February 5 changes the season within the academic year. September 1 starts a new academic year. Offer the current academic year and the next three in the selector. Preserve an older subject's stored year when reopening it.
+
+## Field validation
+
+For every new or changed editable field, define its format, whether it is required, its bounds, and any dependency on another field before wiring it to persistence. Apply these rules on input (including paste), when the field loses focus, and when a dependent value changes. Show a Russian message beside the affected control using Gravity UI validation styling. Keep the entered value available for correction. Keep the create/save action available. On submit (button or Enter), show validation errors at their field or group and direct the user to the first issue. Reserve the action bar for failures of the save operation itself. Prevent persistence if validation fails. Recheck domain rules in the submit handler and cover boundary cases in tests.
+
+| Input | Accepted values and checks |
+| --- | --- |
+| Attempts, passing threshold and active timers | Positive safe integers in decimal digits. The threshold cannot exceed the number of questions. An empty programming timer means unlimited. Use the same integer rule in the field and the activity validator. |
+| Names, answer choices and required prompts | At least one non-whitespace character. Each quiz question needs at least one correct answer. Markdown prompts allow multiline text and formulas. |
+| Dates and time | Complete local dates within the selected academic year. The closing instant must follow opening. Assessments use a start and positive duration. Check partially edited date/time segments before saving. |
+| Formats backed by a list | Use existing selectors for semester, year, access, activity type, check modes and severity. Revalidate dependent fields after changing a selection. |
+| Code, expected output and Markdown | Preserve whitespace and line breaks. Require nonblank unit-test code. Allow empty standard input/output, optional starter or reference content, and optional descriptions. |
+| Search, login and file selection | Search accepts arbitrary text and empty queries. Require both login fields and verify credentials on submit. YAML imports must parse and pass the schema and domain checks before filling a draft. |
+
+When reviewing a form, try typing and pasting invalid input, clearing a required field, changing a related field and correcting the error. Verify that invalid data never reaches storage and that valid data can be saved immediately after correction.

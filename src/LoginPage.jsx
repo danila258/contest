@@ -1,6 +1,7 @@
+import {ValidatedTextInput} from './ValidatedTextInput';
 import React, {useState} from 'react';
 import {FormRow} from '@gravity-ui/components';
-import {Button, Card, Text, TextInput} from '@gravity-ui/uikit';
+import {Button, Card, Text} from '@gravity-ui/uikit';
 
 export function LoginPage({onLogin}) {
     const [username, setUsername] = useState('');
@@ -24,7 +25,7 @@ export function LoginPage({onLogin}) {
                 </Text>
                 <form onSubmit={submit} onChange={() => setError(false)}>
                     <FormRow direction="column" label="Логин" fieldId="login-name">
-                        <TextInput
+                        <ValidatedTextInput
                             id="login-name"
                             name="username"
                             value={username}
@@ -35,7 +36,7 @@ export function LoginPage({onLogin}) {
                         />
                     </FormRow>
                     <FormRow direction="column" label="Пароль" fieldId="login-password">
-                        <TextInput
+                        <ValidatedTextInput
                             id="login-password"
                             name="password"
                             type="password"

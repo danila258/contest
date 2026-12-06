@@ -18,6 +18,8 @@ Read the [team workflow](CONTRIBUTING.md) for parallel work, review and handoff.
 
 Write contributor documentation and AI instructions in English. Keep Russian UI labels when quoting the application and preserve the supplied Russian product specification.
 
+For each new or changed input, follow the [field validation rules](docs/development.md#field-validation) and verify invalid values cannot be saved.
+
 Follow the affected workflow from its entry point through rendering and persistence. Reuse existing project components and check the official Gravity UI ecosystem before implementing a control. Verify the API against the installed package version. Preserve previously saved subjects and attempts when changing data formats.
 
 If a task depends on an unresolved rule, identify the matching item in “Последующие доработки” and ask for a decision on that behavior. Continue independent work. When a rule is agreed, update the requirements and its acceptance scenario together.

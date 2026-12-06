@@ -529,8 +529,18 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     max-width: 100%;
 }
 
+.markdownFieldGroup {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
 .subjectForm .markdownField {
     display: block;
+}
+
+.subjectForm .markdownField[aria-invalid='true'] {
+    border-color: var(--g-color-line-danger);
 }
 
 @media (max-width: 620px) {

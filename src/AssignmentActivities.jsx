@@ -1,6 +1,7 @@
+import {ValidatedTextInput} from './ValidatedTextInput';
 import {OptionWidthSelect} from './OptionWidthSelect';
 import React, {lazy, Suspense, useId, useState} from 'react';
-import {Button, Checkbox, Select, TextArea, TextInput} from '@gravity-ui/uikit';
+import {Button, Checkbox, Select, Text, TextArea} from '@gravity-ui/uikit';
 import {FormRow} from '@gravity-ui/components';
 import {files, programModes, answer, testCase, question} from './activityData';
 
@@ -26,7 +27,7 @@ export function Input({
     const fieldId = useId();
     return (
         <FormRow direction="column" label={label} fieldId={fieldId} required={required}>
-            <TextInput
+            <ValidatedTextInput
                 id={fieldId}
                 size="l"
                 type={type}
@@ -67,7 +68,7 @@ function replace(items, itemId, patch) {
     return items.map((item) => (item.id === itemId ? {...item, ...patch} : item));
 }
 
-function Quiz({item, update}) {
+function Quiz({item, update, submitted}) {
     function change(q, patch) {
         update({questions: replace(item.questions, q.id, patch)});
     }
@@ -131,6 +132,8 @@ function Quiz({item, update}) {
                 <fieldset className="assignmentBlock" key={q.id}>
                     <legend>Вопрос {i + 1}</legend>
                     <MarkdownField
+                        required
+                        submitted={submitted}
                         label="Условие вопроса"
                         placeholder="Какой результат вернёт эта функция?"
                         value={q.prompt}
@@ -180,6 +183,12 @@ function Quiz({item, update}) {
                             </div>
                         </div>
                     ))}
+                    {(submitted || q.answers.some((a) => a.text.trim())) &&
+                        !q.answers.some((a) => a.correct) && (
+                            <Text color="danger" variant="body-1" role="alert">
+                                Отметьте хотя бы один правильный ответ.
+                            </Text>
+                        )}
                     <div className="assignmentControls">
                         <Button onClick={() => change(q, {answers: [...q.answers, answer()]})}>
                             Добавить вариант
@@ -202,8 +211,9 @@ function Quiz({item, update}) {
     );
 }
 
-function Program({item, update}) {
+function Program({item, update, submitted}) {
     const [file, setFile] = useState(files[0]);
+    const [referenceRevision, setReferenceRevision] = useState(0);
     return (
         <>
             <Input
@@ -216,6 +226,8 @@ function Program({item, update}) {
                 onUpdate={(minutes) => update({minutes})}
             />
             <MarkdownField
+                required
+                submitted={submitted}
                 label="Условие задачи"
                 placeholder="Опишите задачу, формат входных данных и ожидаемый результат"
                 value={item.prompt}
@@ -304,6 +316,11 @@ function Program({item, update}) {
                                         ))}
                                     </div>
                                 )}
+                                {submitted && item.mode === 'unit' && !c.code.trim() && (
+                                    <Text variant="body-1" color="danger" role="alert">
+                                        Заполните код unit-теста.
+                                    </Text>
+                                )}
                                 <Button
                                     disabled={item.cases.length === 1}
                                     onClick={() =>
@@ -323,13 +340,22 @@ function Program({item, update}) {
                 )}
                 <fieldset className="assignmentBlock">
                     <legend>Эталонное решение</legend>
+                    <CodeEditor
+                        key={referenceRevision}
+                        filename="Эталонное решение"
+                        initialValue={item.reference ?? ''}
+                        onChange={(reference) => update({reference})}
+                    />
                     <input
                         aria-label="Эталонное решение"
                         type="file"
                         accept=".cpp,.cc,.cxx"
                         onChange={async (e) => {
                             const file = e.target.files[0];
-                            if (file) update({reference: await file.text()});
+                            if (file) {
+                                update({reference: await file.text()});
+                                setReferenceRevision((revision) => revision + 1);
+                            }
                         }}
                     />
                 </fieldset>
@@ -355,7 +381,7 @@ function Program({item, update}) {
     );
 }
 
-export function ActivityFields({item, update}) {
+export function ActivityFields({item, update, submitted}) {
     return (
         <Suspense fallback={<p role="status">Загрузка редактора…</p>}>
             <Input
@@ -364,9 +390,9 @@ export function ActivityFields({item, update}) {
                 onUpdate={(title) => update({title})}
             />
             {item.kind === 'quiz' ? (
-                <Quiz item={item} update={update} />
+                <Quiz item={item} update={update} submitted={submitted} />
             ) : (
-                <Program item={item} update={update} />
+                <Program item={item} update={update} submitted={submitted} />
             )}
         </Suspense>
     );

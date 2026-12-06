@@ -1,5 +1,6 @@
+import {ValidatedTextInput} from './ValidatedTextInput';
 import React, {useState} from 'react';
-import {Select, Button, TextInput} from '@gravity-ui/uikit';
+import {Select, Button} from '@gravity-ui/uikit';
 
 import {FormRow} from '@gravity-ui/components';
 
@@ -41,13 +42,18 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
         review: subject?.review ?? '',
     }));
     function update(key, value) {
+        setError('');
         setForm((previous) => ({...previous, [key]: value}));
     }
     const yearValid = validAcademicYear(form.academicYear);
-    const canSave = Boolean(form.title.trim()) && yearValid;
+    const problem = !form.title.trim()
+        ? 'Введите название предмета.'
+        : !yearValid
+          ? 'Выберите учебный год.'
+          : '';
     function submit(event) {
         event.preventDefault();
-        if (!canSave) return;
+        if (problem) return;
         try {
             onSave({...form, title: form.title.trim()});
         } catch (failure) {
@@ -73,7 +79,6 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                         view="action"
                         type="submit"
                         extraProps={{form: 'subject-settings'}}
-                        disabled={!canSave}
                     >
                         {copying ? 'Создать копию' : subject ? 'Сохранить' : 'Создать'}
                     </Button>
@@ -105,7 +110,7 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                     fieldId="subject-title"
                     required
                 >
-                    <TextInput
+                    <ValidatedTextInput
                         id="subject-title"
                         controlProps={{required: true}}
                         className="subjectTitleInput"
@@ -131,6 +136,8 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                     </FormRow>
                     <FormRow direction="column" label="Учебный год" fieldId="semester-year">
                         <Select
+                            validationState={yearValid ? undefined : 'invalid'}
+                            errorMessage={yearValid ? undefined : 'Выберите учебный год.'}
                             id="semester-year"
                             aria-label="Учебный год"
                             size="l"

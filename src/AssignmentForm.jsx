@@ -1,3 +1,5 @@
+import {contentError, integerError} from './formValidation';
+import {ValidatedTextInput} from './ValidatedTextInput';
 import {OptionWidthSelect} from './OptionWidthSelect';
 import {newId} from './newId.js';
 import {
@@ -8,8 +10,8 @@ import {
     assessmentTypes,
     scheduledMinutes,
 } from './assessment';
-import React, {useId, useState} from 'react';
-import {Button, Checkbox, Disclosure, Select, TextInput} from '@gravity-ui/uikit';
+import React, {useState} from 'react';
+import {Button, Checkbox, Disclosure, Select} from '@gravity-ui/uikit';
 import {DateField, DatePicker} from '@gravity-ui/date-components';
 import {
     academicYearOf,
@@ -39,7 +41,7 @@ function openingDate(range) {
 }
 
 function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, pairs = false}) {
-    const id = useId();
+    const id = timeId + '-date';
     return (
         <fieldset className={pairs ? 'scheduleField scheduleWithPairs' : 'scheduleField'}>
             <legend>{label}</legend>
@@ -97,32 +99,6 @@ function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, 
     );
 }
 
-export function contentError(items) {
-    for (const [index, item] of items.entries()) {
-        const prefix = `Задание ${index + 1}. `;
-        if (!item.title.trim()) return prefix + 'Укажите название.';
-        if (item.kind === 'quiz') {
-            for (const [j, q] of item.questions.entries()) {
-                if (
-                    !q.prompt.trim() ||
-                    q.answers.some((a) => !a.text.trim()) ||
-                    !q.answers.some((a) => a.correct)
-                ) {
-                    return (
-                        prefix +
-                        `В вопросе ${j + 1} заполните условие и варианты, отметьте хотя бы один правильный ответ.`
-                    );
-                }
-            }
-        } else {
-            if (!item.prompt.trim()) return prefix + 'Заполните условие задачи.';
-            if (item.mode === 'unit' && item.cases.some((c) => !c.code.trim()))
-                return prefix + 'Заполните код каждого unit-теста.';
-        }
-    }
-    return '';
-}
-
 function localSchedule(instant) {
     const local = dateTime({input: instant});
     return {date: local.format('YYYY-MM-DD'), time: local.format('HH:mm')};
@@ -173,6 +149,7 @@ export function AssignmentForm({
     const [review, setReview] = useState(initialWork ? Boolean(initialWork.review) : true);
     const [items, setItems] = useState(initialWork?.activities ?? []);
     const [saveError, setSaveError] = useState('');
+    const [segmentError, setSegmentError] = useState('');
     const [submitted, setSubmitted] = useState(false);
     const opensAt = new Date(`${opens.date}T${opens.time}`);
     const dueAt = assessments
@@ -193,6 +170,7 @@ export function AssignmentForm({
         setSequential(draft.sequential);
         setReview(draft.review);
         setItems(draft.activities);
+        setSegmentError('');
         setSaveError('');
         setSubmitted(false);
     }
@@ -210,23 +188,26 @@ export function AssignmentForm({
     const invalidDate = [opens.date, due.date].some(
         (date) => !date || date < range.start || date > range.end,
     );
-    const invalidAssessment = !/^[1-9]\d*$/.test(duration)
+    const invalidAssessment = integerError(duration)
         ? 'Введите длительность в целых минутах.'
         : !chosenSubject ||
+            !opens.date ||
+            !opens.time ||
             !Number.isFinite(dueAt.getTime()) ||
             opens.date < range.start ||
             localSchedule(dueAt).date > range.end
           ? 'Начало и окончание должны входить в учебный год предмета.'
           : '';
-    const error = assessments
-        ? invalidAssessment || contentError(items)
+    const scheduleError = assessments
+        ? invalidAssessment
         : !title.trim()
           ? 'Введите название работы.'
           : invalidDate
             ? 'Выберите обе даты в пределах учебного года предмета.'
             : !(dueAt > opensAt)
               ? 'Срок сдачи должен быть позже открытия доступа.'
-              : contentError(items);
+              : '';
+    const error = scheduleError || contentError(items);
     function move(index, offset) {
         const next = [...items];
         [next[index], next[index + offset]] = [next[index + offset], next[index]];
@@ -235,19 +216,39 @@ export function AssignmentForm({
     function submit(e) {
         e.preventDefault();
         setSubmitted(true);
+        setSegmentError('');
         setSaveError('');
+        // A segmented date field may retain the last complete model value during editing.
+        for (const id of started
+            ? []
+            : assessments
+              ? ['opens-time-date']
+              : ['opens-time-date', 'due-time-date']) {
+            const input = e.currentTarget.elements.namedItem(id);
+            if (input && !/^\d{2}\.\d{2}\.\d{4}$/.test(input.value.replace(/\p{Cf}/gu, ''))) {
+                setSegmentError('Заполните день, месяц и год.');
+                input.focus();
+                return;
+            }
+        }
         // DateField retains its last complete value while one segment is empty.
         for (const id of started ? [] : assessments ? ['opens-time'] : ['opens-time', 'due-time']) {
             const input = e.currentTarget.elements.namedItem(id);
             if (!input) continue; // Preset times have no editable time segments.
             const text = input.value.replace(/\p{Cf}/gu, '');
             if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) {
-                setSaveError('Заполните часы и минуты.');
+                setSegmentError('Заполните часы и минуты.');
                 input.focus();
                 return;
             }
         }
-        if (error) return;
+        if (error) {
+            const form = e.currentTarget;
+            requestAnimationFrame(() =>
+                form.querySelector('[role="alert"]')?.scrollIntoView({block: 'center'}),
+            );
+            return;
+        }
         try {
             onSave({
                 ...(assessments && {
@@ -286,9 +287,7 @@ export function AssignmentForm({
             title={formTitle}
             actions={
                 <>
-                    {submitted && (saveError || error) && (
-                        <span role="alert">{saveError || error}</span>
-                    )}
+                    {saveError && <span role="alert">{saveError}</span>}
                     <Button size="xl" onClick={onClose}>
                         Отмена
                     </Button>
@@ -303,7 +302,16 @@ export function AssignmentForm({
                 </>
             }
         >
-            <form id="assignment-form" className="subjectForm" onSubmit={submit}>
+            <form
+                id="assignment-form"
+                className="subjectForm"
+                onInvalidCapture={() => setSubmitted(true)}
+                onChange={() => {
+                    setSegmentError('');
+                    setSaveError('');
+                }}
+                onSubmit={submit}
+            >
                 {!initialWork && (
                     <YamlImport
                         schema={assessments ? 'assessment' : 'work'}
@@ -354,7 +362,7 @@ export function AssignmentForm({
                         fieldId="assignment-title"
                         required
                     >
-                        <TextInput
+                        <ValidatedTextInput
                             id="assignment-title"
                             size="l"
                             autoFocus
@@ -398,7 +406,7 @@ export function AssignmentForm({
                                 fieldId="assessment-duration"
                                 required
                             >
-                                <TextInput
+                                <ValidatedTextInput
                                     id="assessment-duration"
                                     size="l"
                                     type="number"
@@ -410,7 +418,7 @@ export function AssignmentForm({
                         ) : (
                             <ScheduleField
                                 timeId="due-time"
-                                key={range.start + '-due'}
+                                key={range.start + '-due' + importRevision}
                                 range={range}
                                 placeholderDate={opens.date || openingDate(range)}
                                 label="Срок сдачи"
@@ -419,6 +427,9 @@ export function AssignmentForm({
                             />
                         )}
                     </div>
+                )}
+                {submitted && (segmentError || scheduleError) && (
+                    <p role="alert">{segmentError || scheduleError}</p>
                 )}
                 <fieldset className="assignmentBlock">
                     <legend>Прохождение</legend>
@@ -433,7 +444,12 @@ export function AssignmentForm({
                 {copying ? (
                     <ol>
                         {items.map((item) => (
-                            <li key={item.id}>{item.title}</li>
+                            <li key={item.id}>
+                                {item.title}
+                                {submitted && contentError([item]) && (
+                                    <p role="alert">{contentError([item], {standalone: true})}</p>
+                                )}
+                            </li>
                         ))}
                     </ol>
                 ) : (
@@ -465,6 +481,11 @@ export function AssignmentForm({
                                 {item.taskId || item.quizId ? (
                                     <>
                                         <strong>{item.title}</strong>
+                                        {submitted && contentError([item]) && (
+                                            <p role="alert">
+                                                {contentError([item], {standalone: true})}
+                                            </p>
+                                        )}
                                         <Disclosure
                                             summary={
                                                 item.kind === 'quiz'
@@ -479,6 +500,7 @@ export function AssignmentForm({
                                     </>
                                 ) : (
                                     <ActivityFields
+                                        submitted={submitted}
                                         item={item}
                                         update={(patch) =>
                                             setItems((previous) =>

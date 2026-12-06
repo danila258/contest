@@ -68,7 +68,7 @@ import MarkdownContent from './MarkdownContent';
 import {WorkStatistics} from './WorkStatistics';
 import {StatusLabel} from './StatusLabel';
 import {reviewRows} from './submissionReview';
-import {SubmissionReview} from './SubmissionReview';
+import {SubmissionReview} from './SubmissionReview.jsx';
 
 const subjects = [...demoSubjects, ...imported.subjects];
 
