@@ -282,7 +282,7 @@ function Workspace({onLogout}) {
     }
     const [workSubject, setWorkSubject] = useState('');
     const [subjectQuery, setSubjectQuery] = useState('');
-    const [subjectYear, setSubjectYear] = useState('');
+    const [selectedSubjectYear, setSubjectYear] = useState(null);
     const [subjectSemester, setSubjectSemester] = useState('');
     const [workQuery, setWorkQuery] = useState('');
     const [assessmentTypeFilter, setAssessmentTypeFilter] = useState('');
@@ -366,7 +366,7 @@ function Workspace({onLogout}) {
     function go(next, s = null) {
         if (next !== 'Предметы') {
             setSubjectQuery('');
-            setSubjectYear('');
+            setSubjectYear(null);
             setSubjectSemester('');
         }
         setWorkSubject('');
@@ -976,7 +976,12 @@ function Workspace({onLogout}) {
         </Button>
     );
     if (page === 'Предметы' && !selected) {
-        const years = [...new Set(all.map(academicYearOf).filter(Boolean))].sort().reverse();
+        const subjectYear = selectedSubjectYear ?? current.academicYear;
+        const years = [
+            ...new Set([current.academicYear, ...all.map(academicYearOf).filter(Boolean)]),
+        ]
+            .sort()
+            .reverse();
         const semesters = [...new Set(all.map(semesterNumberOf).filter(Boolean))].sort(
             (a, b) => a - b,
         );
