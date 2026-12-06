@@ -6,7 +6,6 @@ import {createRoot} from 'react-dom/client';
 import {
     Button,
     Card,
-    Label,
     Text,
     TextInput,
     Icon,
@@ -1059,9 +1058,7 @@ function Workspace({onLogout}) {
                 <section>
                     {page === 'Обзор' && (
                         <div className="sectionTitle">
-                            <h2>
-                                Предметы <Label size="xs">{listedSubjects.length}</Label>
-                            </h2>
+                            <h2>Предметы</h2>
                             <Button view="flat" onClick={() => go('Предметы')}>
                                 Все предметы
                                 <Icon data={ChevronRight} />
