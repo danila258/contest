@@ -8,7 +8,7 @@ import {savedActivity} from './activityData';
 import {YamlImport} from './YamlImport';
 import {readActivityDrafts} from './importData';
 import React, {lazy, Suspense, useState} from 'react';
-import {Button, Select, TextInput} from '@gravity-ui/uikit';
+import {Button, DropdownMenu, Select, TextInput} from '@gravity-ui/uikit';
 import {ActivityFields, Input, newActivity} from './AssignmentActivities';
 import {contentError} from './AssignmentForm';
 import MarkdownContent from './MarkdownContent';
@@ -211,13 +211,19 @@ export function TaskBank({
                 tasks={tasks}
                 onClose={() => setEditor(null)}
                 onSave={({existing, ...record}) => {
+                    const destination = existing
+                        ? section
+                        : record.kind === 'program'
+                          ? 'tasks'
+                          : 'questions';
                     save((current) => ({
                         ...current,
-                        [section]: [
-                            ...current[section].filter((row) => row.id !== record.id),
+                        [destination]: [
+                            ...current[destination].filter((row) => row.id !== record.id),
                             record,
                         ],
                     }));
+                    setSection(destination);
                     setEditor(null);
                 }}
             />
@@ -239,18 +245,17 @@ export function TaskBank({
                         setQuery('');
                     }}
                 />
-                <Button
-                    view="action"
-                    onClick={() =>
-                        edit(
-                            isTasks
-                                ? newActivity('program')
-                                : {...newActivity('quiz'), taskIds: []},
-                        )
-                    }
-                >
-                    {isTasks ? 'Создать задачу' : 'Создать тест'}
-                </Button>
+                <DropdownMenu
+                    renderSwitcher={(props) => (
+                        <Button {...props} view="action" aria-haspopup="menu">
+                            Создать задачу или тест
+                        </Button>
+                    )}
+                    items={[
+                        {text: 'Задачу', action: () => edit(newActivity('program'))},
+                        {text: 'Тест', action: () => edit({...newActivity('quiz'), taskIds: []})},
+                    ]}
+                />
             </div>
             <TextInput
                 controlProps={{'aria-label': 'Поиск по банку'}}
