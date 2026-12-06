@@ -290,10 +290,6 @@ function Workspace({onLogout}) {
     const assessments = page === assessmentPage;
     const catalogue = assessments || page === 'Практические работы';
     const [now, setNow] = useState(Date.now);
-    React.useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), 1000 * 30);
-        return () => clearInterval(timer);
-    }, []);
     // Old demo records were visible to both profiles before access settings existed.
     const savedIds = new Set(extra.map((s) => s.id));
     const baseSubjects = [...subjects, ...(bank.copiedSubjects ?? [])];
@@ -344,6 +340,21 @@ function Workspace({onLogout}) {
         return opened && ((!teacher && !overview) || deadlineOf(w) > now);
     });
     if (overview) visibleWorks.sort((a, b) => deadlineOf(a) - deadlineOf(b));
+    const upcomingAssessments = overview
+        ? works
+              .filter(
+                  (work) => work.assessmentType && subject(work.subject) && deadlineOf(work) > now,
+              )
+              .sort((a, b) => Date.parse(a.opensAt) - Date.parse(b.opensAt))
+        : [];
+    const nextRefresh = upcomingAssessments.reduce(
+        (next, work) => Math.min(next, deadlineOf(work)),
+        now + 30_000,
+    );
+    React.useEffect(() => {
+        const timer = setTimeout(() => setNow(Date.now()), Math.max(0, nextRefresh - Date.now()));
+        return () => clearTimeout(timer);
+    }, [nextRefresh]);
     const displayWorks = visibleWorks.filter(
         (w) =>
             (!assessments || !assessmentTypeFilter || w.assessmentType === assessmentTypeFilter) &&
@@ -435,7 +446,7 @@ function Workspace({onLogout}) {
     if (creatingWork && teacher) {
         return (
             <AssignmentForm
-                assessments={assessments}
+                assessments={active ? Boolean(active.assessmentType) : assessments}
                 renderActivityWorks={renderActivityWorks}
                 copying={creatingWork === 'copy'}
                 initialWork={active}
@@ -451,7 +462,7 @@ function Workspace({onLogout}) {
                         fallback,
                         bank,
                         demoWorks,
-                        assessments,
+                        active ? Boolean(active.assessmentType) : assessments,
                     )
                 }
                 onClose={closeForm}
@@ -1024,30 +1035,26 @@ function Workspace({onLogout}) {
     }
     return renderWorkspace(
         <article>
-            <div className="title">
-                <div>
-                    <h1>{selected?.title || page}</h1>
-                    <p>
-                        {selected
-                            ? selected.teacher + ' · ' + semesterLabel(selected)
-                            : page === 'Обзор'
-                              ? (current.season === 'spring' ? 'Весна' : 'Осень') +
-                                ' · ' +
-                                current.academicYear
-                              : page === 'Предметы'
-                                ? 'Доступные предметы за все семестры.'
-                                : 'Задания по всем предметам.'}
-                    </p>
-                </div>
-                {selected && teacher && (
-                    <div className="assignmentControls">
-                        <Button view="outlined" onClick={() => showSettings('copy')}>
-                            Копировать предмет
-                        </Button>
-                        {subjectAction}
+            {selected ? (
+                <div className="title">
+                    <div>
+                        <h1>{selected.title}</h1>
+                        <p>
+                            {selected.teacher} · {semesterLabel(selected)}
+                        </p>
                     </div>
-                )}
-            </div>
+                    {teacher && (
+                        <div className="assignmentControls">
+                            <Button view="outlined" onClick={() => showSettings('copy')}>
+                                Копировать предмет
+                            </Button>
+                            {subjectAction}
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <h1 className="visuallyHidden">{page}</h1>
+            )}
             {!selected && (
                 <section>
                     {page === 'Обзор' && (
@@ -1069,26 +1076,63 @@ function Workspace({onLogout}) {
                 </section>
             )}
             {(overview || selected) && (
-                <section className={overview ? 'overviewWorks' : undefined}>
-                    <div className="sectionTitle">
-                        <h2>Практические работы</h2>
-                        <div className="assignmentControls">
-                            {!teacher && filters}
-                            {overview && (
-                                <Button view="flat" onClick={() => go('Практические работы')}>
-                                    Все практические работы
+                <div className={overview ? 'overviewWorks' : undefined}>
+                    {overview && (
+                        <section>
+                            <div className="sectionTitle">
+                                <h2>Зачёты и экзамены</h2>
+                                <Button view="flat" onClick={() => go(assessmentPage)}>
+                                    Все зачёты и экзамены
                                     <Icon data={ChevronRight} />
                                 </Button>
-                            )}
-                            {teacher && selected && (
-                                <Button view="action" onClick={() => setCreatingWork(true)}>
-                                    Создать практическую работу
-                                </Button>
-                            )}
+                            </div>
+                            <Card className="workList">
+                                <CatalogueTable
+                                    label="Зачёты и экзамены"
+                                    rows={upcomingAssessments}
+                                    icon={() => BookOpen}
+                                    onOpen={open}
+                                    canOpen={(work) =>
+                                        teacher ||
+                                        (!work.awaitingOpening && Date.parse(work.opensAt) <= now)
+                                    }
+                                    emptyMessage="Предстоящих и текущих аттестаций нет."
+                                    columns={[
+                                        {
+                                            id: 'start',
+                                            name: 'Начало',
+                                            template: (work) =>
+                                                new Date(work.opensAt).toLocaleString('ru-RU', {
+                                                    dateStyle: 'short',
+                                                    timeStyle: 'short',
+                                                }),
+                                        },
+                                    ]}
+                                />
+                            </Card>
+                        </section>
+                    )}
+                    <section>
+                        <div className="sectionTitle">
+                            <h2>Практические работы</h2>
+                            <div className="assignmentControls">
+                                {!teacher && filters}
+                                {overview && (
+                                    <Button view="flat" onClick={() => go('Практические работы')}>
+                                        Все практические работы
+                                        <Icon data={ChevronRight} />
+                                    </Button>
+                                )}
+                                {teacher && selected && (
+                                    <Button view="action" onClick={() => setCreatingWork(true)}>
+                                        Создать практическую работу
+                                    </Button>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    <Card className="workList">{table}</Card>
-                </section>
+                        <Card className="workList">{table}</Card>
+                    </section>
+                </div>
             )}
             {selected && (
                 <div className="subjectInfo">

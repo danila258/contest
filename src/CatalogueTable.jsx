@@ -5,6 +5,7 @@ export function CatalogueTable({
     label,
     rows,
     onOpen,
+    canOpen,
     icon,
     subjectLabel,
     columns,
@@ -19,7 +20,13 @@ export function CatalogueTable({
             wordWrap
             data={rows}
             getRowDescriptor={(row) => ({id: row.id})}
-            onRowClick={onOpen}
+            onRowClick={
+                canOpen
+                    ? (row) => {
+                          if (canOpen(row)) onOpen(row);
+                      }
+                    : onOpen
+            }
             emptyMessage={emptyMessage}
             columns={[
                 {
@@ -27,10 +34,17 @@ export function CatalogueTable({
                     name: 'Название',
                     template: (row) => (
                         <div className="workName">
-                            <button type="button" className="catalogueTitle">
-                                <Icon data={icon(row)} />
-                                {row.title}
-                            </button>
+                            {canOpen && !canOpen(row) ? (
+                                <span className="catalogueTitle">
+                                    <Icon data={icon(row)} />
+                                    {row.title}
+                                </span>
+                            ) : (
+                                <button type="button" className="catalogueTitle">
+                                    <Icon data={icon(row)} />
+                                    {row.title}
+                                </button>
+                            )}
                             {subjectLabel && (
                                 <Text variant="caption-2" color="secondary">
                                     {subjectLabel(row)}

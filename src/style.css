@@ -73,6 +73,15 @@ h1 {
     margin-top: 8px;
 }
 
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .sectionTitle {
     flex-wrap: wrap;
     margin-bottom: 14px;
@@ -182,6 +191,9 @@ h2 {
 }
 
 .overviewWorks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 24px;
     margin-top: 32px;
 }
 
