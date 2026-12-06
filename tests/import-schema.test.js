@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {parseImportYaml} from '../src/importYaml.js';
 import test from 'node:test';
 import Ajv from 'ajv';
 import {importSchemaDownload} from '../src/importSchemaDownload.js';
 
 function fixture(name) {
-    return JSON.parse(readFileSync(new URL(`./fixtures/imports/${name}.json`, import.meta.url)));
+    return parseImportYaml(
+        readFileSync(new URL(`./fixtures/imports/${name}.yaml`, import.meta.url), 'utf8'),
+    );
 }
 
 const assignment = fixture('works').works[0];
@@ -90,14 +93,34 @@ function checkFieldDescriptions(node, path) {
 for (const [name, {valid, invalid}] of Object.entries(scenarios)) {
     test(`downloaded ${name} schema validates import files without external references`, () => {
         const {filename, href} = importSchemaDownload(name);
-        assert.equal(filename, name + '.schema.json');
-        const prefix = 'data:application/schema+json;charset=utf-8,';
+        assert.equal(filename, name + '.schema.yaml');
+        const prefix = 'data:application/yaml;charset=utf-8,';
         assert.ok(href.startsWith(prefix));
-        const schema = JSON.parse(decodeURIComponent(href.slice(prefix.length)));
+        const source = decodeURIComponent(href.slice(prefix.length));
+        assert.match(source.split('\n')[0], /^# For AI:.*human-readable YAML/);
+        const schema = parseImportYaml(source);
+        if (name === 'subjects') {
+            for (const field of ['studentIds', 'groups', 'teachers']) {
+                assert.ok(!Object.hasOwn(schema.properties.subjects.items.properties, field));
+            }
+        }
         assert.equal(schema.$schema, 'http://json-schema.org/draft-07/schema#');
         checkFieldDescriptions(schema, name);
         const validate = new Ajv({strictTypes: false, strictRequired: false}).compile(schema);
+        assert.ok(validate(fixture(name)), JSON.stringify(validate.errors));
         for (const data of valid) assert.ok(validate(data), JSON.stringify(validate.errors));
         for (const data of [...invalid, schema]) assert.equal(validate(data), false);
     });
 }
+
+test('YAML import preserves multiline code, dates and numeric strings', () => {
+    const data = parseImportYaml(
+        '# Пример\ncode: |-\n  int main() {\n    return 0;\n  }\ndate: 2026-09-01\noutput: "001"',
+    );
+    assert.equal(data.code, 'int main() {\n  return 0;\n}');
+    assert.equal(data.date, '2026-09-01');
+    assert.equal(data.output, '001');
+    for (const invalid of ['id: a\nid: b', 'a: [', 'a: &a [*a]', 'a: 1\n---\nb: 2']) {
+        assert.throws(() => parseImportYaml(invalid));
+    }
+});

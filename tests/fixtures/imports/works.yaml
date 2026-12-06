@@ -1,0 +1,61 @@
+# Для ИИ: сохраните названия полей. Используйте отступы в два пробела и списки с дефисами.
+# Код и многострочный текст записывайте блоками | или |-. Поясняйте сложные настройки комментариями.
+works:
+  - id: json-intro
+    # Идентификатор предмета в текущем пространстве.
+    subject: cpp
+    title: Первая практическая работа
+    description: Разберём **типы данных** и потренируемся обрабатывать целые числа.
+    # Местные дата и время начала.
+    opensAt: 2026-09-01T00:01
+    # Последний момент для сдачи работы.
+    dueAt: 2027-08-31T23:59
+    # Открывать задания по порядку после успешной сдачи предыдущего.
+    sequential: true
+    review: true
+    activities:
+      - kind: quiz
+        title: Типы данных
+        attempts: 2
+        # Минимальное число правильных ответов для зачёта теста.
+        threshold: 1
+        back: false
+        shuffle: true
+        # question задаёт время на каждый вопрос, whole — на весь тест.
+        timer: question
+        minutes: 15
+        questions:
+          - prompt: Какой тип хранит целые числа?
+            minutes: 3
+            answers:
+              - text: int
+                # Отметьте верные варианты ответа.
+                correct: true
+              - text: double
+                # Отметьте верные варианты ответа.
+                correct: false
+      # Идентификатор уже существующей задачи банка.
+      - taskId: arrays
+      - kind: program
+        title: Удвоение
+        prompt: Выведите удвоенное число.
+        mode: stdout
+        # Стартовые файлы, которые увидит студент.
+        sources:
+          main.cpp: |-
+            #include <iostream>
+            int main(int argc, char* argv[]) {}
+        # Автоматические проверки программы. Ввод и вывод — строки.
+        cases:
+          - input: '5'
+            output: '10'
+        reference: |-
+          #include <iostream>
+          int main(int argc, char* argv[]) { int n; std::cin >> n; std::cout << 2*n; }
+        minutes: ''
+        logs: false
+        # block блокирует сдачу при нарушении, warn показывает предупреждение.
+        checks:
+          format: block
+          static: warn
+          dynamic: warn

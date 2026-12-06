@@ -1,12 +1,13 @@
 import {readFile, writeFile, open, rename, unlink} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {parseImportYaml} from '../src/importYaml.js';
 import {readSubjects, readBank, readWorks} from '../src/importData.js';
 import {collectTasks, withDemoQuizzes} from '../src/activityData.js';
 import {subjects, works} from '../src/data.js';
 
 async function main(paths) {
     if (!paths.length)
-        throw Error('Использование: npm run import:json -- файл.json [файл.json ...]');
+        throw Error('Использование: npm run import:yaml -- файл.yaml [файл.yaml ...]');
     const destination = fileURLToPath(new URL('../src/imported-data.json', import.meta.url));
     const lockPath = destination + '.lock';
     const lock = await open(lockPath, 'wx');
@@ -16,7 +17,7 @@ async function main(paths) {
         let count = 0;
         for (const path of paths) {
             try {
-                const data = JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/, ''));
+                const data = parseImportYaml(await readFile(path, 'utf8'));
                 const available = [...subjects, ...seed.subjects];
                 const bank = withDemoQuizzes({
                     ...seed,

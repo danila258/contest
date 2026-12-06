@@ -12,6 +12,7 @@ import {
 } from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {dump} from 'js-yaml';
 import test from 'node:test';
 import {currentSemester} from '../src/semester.js';
 
@@ -23,10 +24,10 @@ test('CLI imports linked files atomically and releases the lock after failure', 
     await mkdir(join(dir, 'src'));
     await writeFile(join(dir, 'package.json'), JSON.stringify({type: 'module'}));
     await copyFile(
-        new URL('../scripts/import-json.js', import.meta.url),
-        join(dir, 'scripts/import-json.js'),
+        new URL('../scripts/import-yaml.js', import.meta.url),
+        join(dir, 'scripts/import-yaml.js'),
     );
-    for (const name of ['importData.js', 'activityData.js', 'data.js']) {
+    for (const name of ['importYaml.js', 'importData.js', 'activityData.js', 'data.js']) {
         await symlink(new URL('../src/' + name, import.meta.url), join(dir, 'src', name));
     }
 
@@ -36,15 +37,15 @@ test('CLI imports linked files atomically and releases the lock after failure', 
     const academicYear = currentSemester().academicYear;
     const [start, end] = academicYear.split('/');
     await writeFile(
-        join(dir, 'subjects.json'),
-        JSON.stringify({
+        join(dir, 'subjects.yaml'),
+        dump({
             subjects: [{id: 'course', title: 'Курс', academicYear, semesterNumber: 1}],
         }),
     );
     await writeFile(
-        join(dir, 'bank.json'),
+        join(dir, 'bank.yaml'),
         '\uFEFF' +
-            JSON.stringify({
+            dump({
                 tasks: [{id: 'task', subject: 'course', title: 'Задача', prompt: 'Условие'}],
                 questions: [
                     {title: 'Вопрос', subject: 'course', prompt: 'Почему?', taskIds: ['task']},
@@ -57,23 +58,20 @@ test('CLI imports linked files atomically and releases the lock after failure', 
         opensAt: start + '-09-01T00:01',
         dueAt: end + '-08-31T23:59',
     };
-    const workFile = join(dir, 'works.json');
+    const workFile = join(dir, 'works.yaml');
     const run = () =>
         spawnSync(
             process.execPath,
-            ['scripts/import-json.js', 'subjects.json', 'bank.json', 'works.json'],
+            ['scripts/import-yaml.js', 'subjects.yaml', 'bank.yaml', 'works.yaml'],
             {cwd: dir, encoding: 'utf8'},
         );
-    await writeFile(
-        workFile,
-        JSON.stringify({works: [{...work, activities: [{taskId: 'missing'}]}]}),
-    );
+    await writeFile(workFile, dump({works: [{...work, activities: [{taskId: 'missing'}]}]}));
     const failed = run();
     assert.equal(failed.status, 1, failed.stderr);
-    assert.match(failed.stderr, /works\.json: works\.0\.activities\.0/);
+    assert.match(failed.stderr, /works\.yaml: works\.0\.activities\.0/);
     assert.equal(await readFile(seed, 'utf8'), original);
 
-    await writeFile(workFile, JSON.stringify({works: [{...work, activities: [{taskId: 'task'}]}]}));
+    await writeFile(workFile, dump({works: [{...work, activities: [{taskId: 'task'}]}]}));
     const success = run();
     assert.equal(success.status, 0, success.stderr);
     const saved = await readFile(seed, 'utf8');

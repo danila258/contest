@@ -16,7 +16,7 @@ import {dateTime} from '@gravity-ui/date-utils';
 import {FormRow} from '@gravity-ui/components';
 import {readActivityDrafts} from './importData';
 import {savedActivity} from './activityData';
-import {JsonImport} from './JsonImport';
+import {YamlImport} from './YamlImport';
 import {WorkspacePage} from './WorkspacePage';
 import TeacherActivityPreview from './TeacherActivityPreview';
 import {ActivityFields, newActivity} from './AssignmentActivities';
@@ -295,7 +295,7 @@ export function AssignmentForm({
         >
             <form id="assignment-form" className="subjectForm" onSubmit={submit}>
                 {!initialWork && (
-                    <JsonImport
+                    <YamlImport
                         schema={assessments ? 'assessment' : 'work'}
                         onImport={importDraft}
                         successMessage="Форма заполнена из файла. Проверьте работу и нажмите «Создать»."
@@ -429,9 +429,9 @@ export function AssignmentForm({
                     </ol>
                 ) : (
                     <>
-                        <JsonImport
+                        <YamlImport
                             schema="activities"
-                            importLabel="Добавить задания из JSON"
+                            importLabel="Добавить задания из YAML"
                             onImport={(data) => {
                                 const added = readActivityDrafts(data);
                                 setItems((previous) => [...previous, ...added]);
@@ -463,12 +463,12 @@ export function AssignmentForm({
                                     </Button>
                                 </div>
                                 {!item.taskId && !item.quizId && (
-                                    <JsonImport
+                                    <YamlImport
                                         schema={item.kind}
                                         importLabel={
                                             item.kind === 'quiz'
-                                                ? 'Заполнить тест из JSON'
-                                                : 'Заполнить задачу из JSON'
+                                                ? 'Заполнить тест из YAML'
+                                                : 'Заполнить задачу из YAML'
                                         }
                                         onImport={(data) => {
                                             const [replacement] = readActivityDrafts(

@@ -31,5 +31,5 @@ The tests use the Node.js test runner. Vite writes the production build to `dist
 | --- | --- |
 | Pick up a task, brief an AI assistant or prepare a change for review | [Contributing](CONTRIBUTING.md) |
 | Check a product rule, acceptance scenario or open question | [Product requirements (Russian specification)](docs/requirements.md) |
-| Find a UI component, verify a screen or import JSON | [Frontend development guide](docs/development.md) |
+| Find a UI component, verify a screen or import YAML | [Frontend development guide](docs/development.md) |
 | Set up an AI assistant for this repository | [Agent instructions](AGENTS.md) |

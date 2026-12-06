@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {parseImportYaml} from '../src/importYaml.js';
 import test from 'node:test';
 import {
     readBank,
@@ -14,8 +15,8 @@ import {subjects, works as demos} from '../src/data.js';
 import {collectTasks, newActivity, registerWorkMaterials} from '../src/activityData.js';
 
 function fixture(name) {
-    return JSON.parse(
-        readFileSync(new URL(`./fixtures/imports/${name}.json`, import.meta.url), 'utf8'),
+    return parseImportYaml(
+        readFileSync(new URL(`./fixtures/imports/${name}.yaml`, import.meta.url), 'utf8'),
     );
 }
 
@@ -32,12 +33,13 @@ test('subjects retain cover, access and Markdown fields, and always include the 
     const row = data.subjects[0];
     // Test fixtures specify an illustrative year; the creation window moves annually.
     row.academicYear = currentSemester().academicYear;
-    row.teachers = ['Андрей Соколов'];
     assert.deepEqual(readSubjects(data, subjects), [
         {
             ...row,
             teacher: demoTeacher,
-            teachers: [demoTeacher, ...row.teachers],
+            teachers: [demoTeacher],
+            groups: [],
+            studentIds: [],
         },
     ]);
     assert.throws(() => readSubjects(data, [row]), /subjects\.0\.id/);
@@ -295,7 +297,7 @@ test('new and imported quizzes shuffle answers and disable backtracking by defau
     assert.equal(configured.back, true);
 });
 
-test('a JSON draft preserves the work ID, editable inline tasks and attached bank tasks', () => {
+test('a YAML draft preserves the work ID, editable inline tasks and attached bank tasks', () => {
     const data = fixture('works');
     const [row] = data.works;
     const bank = library();
@@ -382,14 +384,20 @@ test('subject access accepts group or individual grants and validates student ID
     const row = {
         ...fixture('subjects').subjects[0],
         academicYear: currentSemester().academicYear,
-        groups: [],
     };
     const imported = (studentIds) => readSubjects({subjects: [{...row, studentIds}]}, [])[0];
-    const direct = imported([demoStudent.id, demoStudent.id]);
+    const base = readSubjects({subjects: [row]}, [])[0];
+    assert.equal(studentHasAccess(base, demoStudent), false);
+    const direct = {...base, studentIds: [demoStudent.id]};
     assert.deepEqual(direct.studentIds, [demoStudent.id]);
     assert.equal(studentHasAccess(direct, demoStudent), true);
-    assert.equal(studentHasAccess(imported(['student-ivan']), demoStudent), false);
+    assert.equal(studentHasAccess({...base, studentIds: ['student-ivan']}, demoStudent), false);
     assert.equal(studentHasAccess({...row, groups: [demoStudent.group]}, demoStudent), true);
     assert.equal(studentHasAccess({}, demoStudent), true);
-    assert.throws(() => imported(['unknown']), /studentIds/);
+    assert.throws(() => imported([demoStudent.id]), /studentIds/);
+    for (const field of ['groups', 'teachers', 'teacher'])
+        assert.throws(
+            () => readSubjects({subjects: [{...row, [field]: ['placeholder']}]}, []),
+            new RegExp(field),
+        );
 });

@@ -5,7 +5,7 @@ import {SubjectFilter} from './SubjectFilter';
 import {subjectSelectLabel} from './semester';
 import {WorkLabels} from './WorkLabels';
 import {savedActivity} from './activityData';
-import {JsonImport} from './JsonImport';
+import {YamlImport} from './YamlImport';
 import {readBank} from './importData';
 import React, {lazy, Suspense, useState} from 'react';
 import {Button, Select, TextInput} from '@gravity-ui/uikit';
@@ -249,7 +249,7 @@ export function TaskBank({
                 onUpdate={setQuery}
                 hasClear
             />
-            <JsonImport
+            <YamlImport
                 schema="tasks"
                 onImport={(data) => {
                     let count;

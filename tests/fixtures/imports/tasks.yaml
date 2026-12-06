@@ -1,0 +1,49 @@
+# Для ИИ: сохраните названия полей. Используйте отступы в два пробела и списки с дефисами.
+# Код и многострочный текст записывайте блоками | или |-. Поясняйте сложные настройки комментариями.
+tasks:
+  - id: json-sum
+    title: Сумма двух чисел
+    prompt: Считайте два целых числа и выведите их **сумму**.
+    mode: stdout
+    # Стартовые файлы, которые увидит студент.
+    sources:
+      main.cpp: |-
+        #include <iostream>
+        int main(int argc, char* argv[]) {}
+    # Автоматические проверки программы. Ввод и вывод — строки.
+    cases:
+      - input: 2 3
+        output: '5'
+    reference: |-
+      #include <iostream>
+      int main(int argc, char* argv[]) { int a,b; std::cin >> a >> b; std::cout << a+b; }
+    minutes: 20
+    logs: false
+    # block блокирует сдачу при нарушении, warn показывает предупреждение.
+    checks:
+      format: block
+      static: warn
+      dynamic: warn
+  - id: json-square
+    title: Квадрат числа
+    prompt: Реализуйте функцию square.
+    mode: unit
+    # Стартовые файлы, которые увидит студент.
+    sources:
+      main.cpp: int main(int argc, char* argv[]) {}
+      task_name.h: int square(int x);
+      task_name.cpp: '#include "task_name.h"'
+    # Автоматические проверки программы. Ввод и вывод — строки.
+    cases:
+      - code: |-
+          #include "task_name.h"
+          #include <cassert>
+          int main(int argc, char* argv[]) { assert(square(3) == 9); }
+questions:
+  - id: json-types
+    title: Тип результата
+    prompt: Когда результат вычисления не помещается в тип int?
+    # Идентификаторы задач банка, связанных с теоретическим вопросом.
+    taskIds:
+      - json-sum
+      - json-square

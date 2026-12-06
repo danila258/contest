@@ -1,21 +1,22 @@
 import React, {useMemo, useRef, useState} from 'react';
 import {Button, Dialog, HelpMark} from '@gravity-ui/uikit';
 
+import {parseImportYaml} from './importYaml.js';
 import {importSchemaDownload} from './importSchemaDownload.js';
 
 const importHelp = {
-    subjects: 'Можно загрузить несколько предметов одним JSON-файлом',
-    works: 'Можно загрузить практические работы одним JSON-файлом',
-    assessments: 'Можно загрузить зачёты и экзамены одним JSON-файлом',
-    work: 'Можно заполнить форму одной практической работы из JSON-файла',
-    assessment: 'Можно заполнить форму одного зачёта или экзамена из JSON-файла',
-    tasks: 'Можно добавить в банк задачи по программированию и теоретические вопросы одним JSON-файлом',
-    activities: 'Можно добавить в работу задачи и тесты одним JSON-файлом',
-    quiz: 'Можно загрузить один тест из JSON-файла вместо текущего',
-    program: 'Можно загрузить одну задачу из JSON-файла вместо текущей',
+    subjects: 'Можно загрузить несколько предметов одним YAML-файлом',
+    works: 'Можно загрузить практические работы одним YAML-файлом',
+    assessments: 'Можно загрузить зачёты и экзамены одним YAML-файлом',
+    work: 'Можно заполнить форму одной практической работы из YAML-файла',
+    assessment: 'Можно заполнить форму одного зачёта или экзамена из YAML-файла',
+    tasks: 'Можно добавить в банк задачи по программированию и теоретические вопросы одним YAML-файлом',
+    activities: 'Можно добавить в работу задачи и тесты одним YAML-файлом',
+    quiz: 'Можно загрузить один тест из YAML-файла вместо текущего',
+    program: 'Можно загрузить одну задачу из YAML-файла вместо текущей',
 };
 
-export function JsonImport({schema, onImport, successMessage, importLabel = 'Импортировать JSON'}) {
+export function YamlImport({schema, onImport, successMessage, importLabel = 'Импортировать YAML'}) {
     const download = useMemo(() => importSchemaDownload(schema), [schema]);
     const trigger = useRef(null);
     const input = useRef(null);
@@ -30,7 +31,7 @@ export function JsonImport({schema, onImport, successMessage, importLabel = 'И�
         setLoading(true);
         setMessage(null);
         try {
-            const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+            const data = parseImportYaml(await file.text());
             const count = onImport(data);
             setMessage(successMessage ?? `Добавлено записей: ${count}.`);
         } catch (error) {
@@ -43,29 +44,35 @@ export function JsonImport({schema, onImport, successMessage, importLabel = 'И�
         <>
             <div className="assignmentControls">
                 <Button href={download.href} extraProps={{download: download.filename}}>
-                    Скачать JSON-схему
+                    Скачать YAML-схему
                 </Button>
                 <Button ref={trigger} loading={loading} onClick={() => input.current.click()}>
                     {importLabel}
                 </Button>
-                <HelpMark className="jsonImportHelpMark" aria-label="Как работает импорт JSON">
+                <HelpMark className="jsonImportHelpMark" aria-label="Как работает импорт YAML">
                     <div className="jsonImportHelp">
                         <p>{importHelp[schema]}:</p>
                         <ol>
-                            <li>Скачайте JSON-схему.</li>
+                            <li>Скачайте YAML-схему.</li>
                             <li>
-                                Передайте схему и материалы ИИ. Попросите его подготовить JSON-файл
-                                по этой схеме.
+                                Передайте ИИ схему и ваши материалы. Попросите его подготовить
+                                YAML-файл по этой схеме.
                             </li>
                             <li>Проверьте содержание файла и импортируйте его.</li>
                         </ol>
+                        {schema === 'subjects' && (
+                            <p>
+                                После импорта выберите группы, студентов и преподавателей в
+                                настройках предмета.
+                            </p>
+                        )}
                     </div>
                 </HelpMark>
                 <input
                     ref={input}
                     hidden
                     type="file"
-                    accept=".json,application/json"
+                    accept=".yaml,.yml,application/yaml,text/yaml"
                     onChange={upload}
                 />
             </div>
@@ -73,14 +80,14 @@ export function JsonImport({schema, onImport, successMessage, importLabel = 'И�
             <Dialog
                 open={Boolean(failure)}
                 onClose={closeError}
-                aria-label="Ошибка импорта JSON"
+                aria-label="Ошибка импорта YAML"
                 maxWidth="s"
                 fullWidth
                 hasCloseButton={false}
                 initialFocus="apply"
                 returnFocus={trigger}
             >
-                <Dialog.Header caption="Ошибка импорта JSON" />
+                <Dialog.Header caption="Ошибка импорта YAML" />
                 <Dialog.Body className="importErrorBody">
                     <p>Файл «{failure?.file}»</p>
                     <p>{failure?.detail}</p>

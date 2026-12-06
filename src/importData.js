@@ -10,15 +10,7 @@ import {
 } from './semester.js';
 import {defaultChecks, programModes, savedActivity} from './activityData.js';
 import {starter} from './data.js';
-import {
-    colors,
-    iconNames,
-    demoGroup,
-    demoTeacher,
-    groups,
-    students,
-    teachers,
-} from './subjectOptions.js';
+import {colors, iconNames, demoTeacher} from './subjectOptions.js';
 
 const object = z.strictObject;
 const text = z.string();
@@ -52,7 +44,7 @@ function parse(schema, data) {
     const result = schema.safeParse(data, {error: ru().localeError});
     if (result.success) return result.data;
     const issue = result.error.issues[0];
-    throw Error(`${issue.path.join('.') || 'JSON'} — ${issue.message}`);
+    throw Error(`${issue.path.join('.') || 'YAML'} — ${issue.message}`);
 }
 
 function uniqueId(ids, value, path) {
@@ -89,22 +81,6 @@ const subjectSchema = object({
     }),
     color: z.enum(Object.keys(colors)).default('blue').describe('Colour of the subject cover.'),
     icon: z.enum(iconNames).default('code').describe('Icon displayed on the subject cover.'),
-    studentIds: z
-        .array(z.enum(students.map((student) => student.id)))
-        .default([])
-        .describe('Student IDs granted individual access in addition to any groups.'),
-    groups: z
-        .array(z.enum(groups))
-        .default([demoGroup])
-        .describe(
-            'Groups whose students can access this subject. Use an empty list for individual access only.',
-        ),
-    teachers: z
-        .array(z.enum(teachers))
-        .default([])
-        .describe(
-            'Names of teachers granted access. The importing teacher is included automatically.',
-        ),
     description: text
         .default('')
         .describe('Subject overview and grading criteria shown to students, in Markdown.'),
@@ -125,7 +101,7 @@ function collection(field, item, description, single = false) {
 const subjectsFile = collection(
     'subjects',
     subjectSchema,
-    'Subject offerings to create, each with its own semester, academic year and access settings.',
+    'Subject offerings to create, each with its own semester and academic year. Select students, groups and teachers in subject settings after import.',
 );
 
 export function readSubjects(data, existing) {
@@ -139,9 +115,9 @@ export function readSubjects(data, existing) {
         return {
             ...s,
             teacher: demoTeacher,
-            studentIds: [...new Set(s.studentIds)],
-            teachers: [...new Set([demoTeacher, ...s.teachers])],
-            groups: [...new Set(s.groups)],
+            studentIds: [],
+            teachers: [demoTeacher],
+            groups: [],
         };
     });
 }

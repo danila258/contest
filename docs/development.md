@@ -33,22 +33,22 @@ Review the changed instructions and helper scripts, then run the package lookup 
 
 Use Node.js 22.12 or later in the 22.x line and npm. Run `npm ci` to install dependencies and `npm run dev` to start Vite. Run `npm run build` to verify the production bundle and `npm run preview` to open it locally.
 
-Run `npm test` to check JSON imports, bank links, copying, semesters and student attempts. The CLI import test uses a temporary copy of the data store.
+Run `npm test` to check YAML imports, bank links, copying, semesters and student attempts. The CLI import test uses a temporary copy of the data store.
 
 ## Interview builds
 
 Run `VITE_INTERVIEW_METER=true npm run dev` for a local interview or `VITE_INTERVIEW_METER=true npm run build` to generate interview assets. The switch is read by Vite at build time. Rebuild with `npm run build` and the flag unset to ship the ordinary interface.
 
-## Import JSON
+## Import YAML
 
-Each “Скачать JSON-схему” button downloads a standalone JSON Schema Draft 7 file for the current import. Create a separate JSON data file with these fields and upload it using the adjacent import button. The catalogue accepts batches. The creation form accepts one practical assignment or one assessment. Browser imports add records to the current profile. The downloads are generated from the [Zod import definitions](../src/importData.js). Give each import field an English JSON Schema `description` in its Zod definition. Explain its purpose in the current form, including units, reference targets or timing rules where relevant. The importer also checks workspace-specific rules such as subject access, dates and bank references.
+Set subject access in the editor after import. Each imported subject starts with its importing teacher and empty student and group lists. Each “Скачать YAML-схему” button downloads a standalone JSON Schema Draft 7 definition serialized as YAML for the current import. Create a separate YAML data file with these fields and upload it using the adjacent import button. The catalogue accepts batches. The creation form accepts one practical assignment or one assessment. Browser imports add records to the current profile. The downloads are generated from the [Zod import definitions](../src/importData.js). Give each import field an English JSON Schema `description` in its Zod definition. Explain its purpose in the current form, including units, reference targets or timing rules where relevant. The importer also checks workspace-specific rules such as subject access, dates and bank references.
 
-In the assignment form, “Добавить задания из JSON” appends the activities in file order. An individual quiz or programming task accepts exactly one activity of the matching kind and replaces the current draft. Saving the assignment persists the changes. [Example data files](../tests/fixtures/imports/)
+In the assignment form, “Добавить задания из YAML” appends the activities in file order. An individual quiz or programming task accepts exactly one activity of the matching kind and replaces the current draft. Saving the assignment persists the changes. [Example data files](../tests/fixtures/imports/)
 
 To import data from the repository root, run:
 
 ```sh
-npm run import:json -- subjects.json tasks.json works.json
+npm run import:yaml -- subjects.yaml tasks.yaml works.yaml
 ```
 
 The CLI processes files in argument order, validates the whole batch and writes it to the [application seed data](../src/imported-data.json). Vite picks up changes during development. Rebuild to include them in a production bundle. These records are available across browser profiles according to the usual access rules. Browser edits take precedence for the same ID.

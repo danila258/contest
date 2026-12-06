@@ -29,7 +29,7 @@ import {
     semesterLabel,
     semesterNumberOf,
 } from './semester';
-import {JsonImport} from './JsonImport';
+import {YamlImport} from './YamlImport';
 import {readSubjects, readWorks, readWorkDraft} from './importData';
 import {SubjectFilter} from './SubjectFilter';
 import {SubjectGroups} from './SubjectGroups';
@@ -960,7 +960,7 @@ function Workspace({onLogout}) {
                     hasClear
                 />
                 {teacher && (
-                    <JsonImport
+                    <YamlImport
                         key={page}
                         schema={assessments ? 'assessments' : 'works'}
                         onImport={(data) => {
@@ -1047,7 +1047,7 @@ function Workspace({onLogout}) {
                     hasClear
                 />
                 {teacher && (
-                    <JsonImport
+                    <YamlImport
                         key="subjects"
                         schema="subjects"
                         onImport={(data) => {
