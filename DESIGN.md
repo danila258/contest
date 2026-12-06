@@ -46,7 +46,7 @@ Teachers build courses and review submissions. Students need to see what is open
 
 Primary actions use amber with dark text in both themes. The foreground tokens give the visible label color on the resting button, including Gravity UI’s black overlay (85% opacity in light mode, 90% in dark mode). In React, use the action button view to inherit `--g-color-base-brand`, `--g-color-text-brand-contrast` and their interaction states. Cards use the base background against a slightly tinted workspace. Use primary text for titles, secondary text for captions and the generic line token for dividers. Reserve colored status labels for meaningful states and include their names in text. A teacher’s choice of cover color applies to that subject.
 
-Follow the system appearance on first visit. The header offers system, light and dark modes. Apply the selected mode to the whole workspace, including Monaco.
+Follow the system appearance on first visit. The profile menu offers system, light and dark modes. Apply the selected mode to the whole workspace, including Monaco.
 
 ## Typography
 
@@ -54,7 +54,7 @@ Use the Gravity UI sans-serif stack, beginning with Inter and falling back to He
 
 ## Layout
 
-Centre catalogue content within 1500 px. Side padding scales from 16 to 48 px. Use a card grid for subjects and shared table rows for practical work, assessments and bank materials. On desktop, place catalogue navigation in the collapsible Gravity UI `AsideHeader`. On phones, use `MobileHeader` with a menu button. Keep the catalogue toolbar in the scrolling page.
+Centre catalogue content within 1500 px. Side padding scales from 16 to 48 px. Use a card grid for subjects and shared table rows for practical work, assessments and bank materials. On desktop, place catalogue navigation in the collapsible Gravity UI `AsideHeader`. On phones, use `MobileHeader` with a menu button. Open appearance, demo role switching and sign-out from the profile at the bottom of the navigation menu. In the compact sidebar, the avatar opens the same menu.
 
 Teacher editors open in a full-screen workspace with a compact persistent heading and bottom actions. During a student attempt, keep the activity position and visible timer in reach.
 

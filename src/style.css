@@ -18,40 +18,17 @@
     border-bottom: 1px solid var(--g-color-line-generic);
 }
 
-.appearancePanel {
+.profileSwitcher {
+    width: 100%;
+}
+
+.profileSwitcher [role='button'] > [data-gn-aside-part='icon'] {
+    align-self: center;
+}
+
+.profileDetails {
     display: grid;
-    gap: 12px;
-    padding: 16px;
-}
-
-.appearanceButton {
-    margin-inline-start: auto;
-}
-/* Share the last row with AsideHeader's collapse control. */
-
-.profile ~ [data-gn-collapse-fallback] {
-    position: absolute;
-    inset: 0;
-    height: auto;
-    pointer-events: none;
-}
-
-.profile {
-    min-width: 0;
-    overflow: hidden;
-}
-
-.profile:not(.profileCompact) {
-    padding-inline-end: var(--g-spacing-6);
-}
-
-.profile .g-user__avatar {
-    flex: 0 0 var(--g-spacing-10);
-    justify-content: center;
-}
-
-.profileCompact .g-user__info {
-    visibility: hidden;
+    text-align: start;
 }
 
 article {

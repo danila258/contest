@@ -48,7 +48,7 @@ import {editInProgress, withWorkAccess, useWorkBusy} from './workAccess';
 import {WorkSubject} from './WorkSummary';
 import {WorkStart} from './WorkStart';
 import {AssignmentDetails} from './AssignmentDetails';
-import {AppearanceProvider, AppearanceSettings} from './Appearance';
+import {AppearanceProvider} from './Appearance';
 import {assessmentPage, numberRetakes, openAssessment} from './assessment';
 import {WorkspacePage} from './WorkspacePage';
 import {demoGroup, demoStudent, demoTeacher, studentHasAccess} from './subjectOptions';
@@ -881,30 +881,22 @@ function Workspace({onLogout}) {
             page={page}
             go={go}
             teacher={teacher}
+            onSwitchRole={() => {
+                roleSet(teacher ? 'Студент' : 'Преподаватель');
+                go('Обзор');
+            }}
+            onLogout={onLogout}
             compact={compactNavigation}
             onChangeCompact={setCompactNavigation}
         >
             <main className="workspace">
-                <header className="workspaceHeader">
-                    {selected && (
+                {selected && (
+                    <header className="workspaceHeader">
                         <Button view="flat" onClick={() => go('Предметы')}>
                             {ico(ArrowLeft)} Все предметы
                         </Button>
-                    )}
-                    <AppearanceSettings />
-                    <OptionWidthSelect
-                        aria-label="Демонстрационная роль"
-                        value={[role]}
-                        options={opts(['Студент', 'Преподаватель'])}
-                        onUpdate={(v) => {
-                            roleSet(v[0]);
-                            go('Обзор');
-                        }}
-                    />
-                    <Button view="flat" onClick={onLogout}>
-                        Выйти
-                    </Button>
-                </header>
+                    </header>
+                )}
                 {content}
             </main>
         </WorkspaceNavigation>
