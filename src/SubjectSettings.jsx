@@ -1,4 +1,5 @@
 import {ValidatedTextInput} from './ValidatedTextInput';
+import {integerError} from './formValidation';
 import React, {useState} from 'react';
 import {Select, Button} from '@gravity-ui/uikit';
 
@@ -9,7 +10,6 @@ import {
     academicYearOf,
     currentSemester,
     semesterNumberOf,
-    semesterOptions,
     validAcademicYear,
 } from './semester';
 import {CoverPicker, coverSettings} from './SubjectCover';
@@ -20,6 +20,8 @@ import {WorkspacePage} from './WorkspacePage';
 const MarkdownField = React.lazy(() => import('./MarkdownField'));
 
 import {demoGroup, demoTeacher, groups, students, teachers} from './subjectOptions';
+
+const semesterLimits = {required: true, min: 1, max: 12};
 
 export function SubjectSettings({existingSubjects, subject, copying = false, onSave, onClose}) {
     const current = currentSemester();
@@ -53,9 +55,13 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
           : '';
     function submit(event) {
         event.preventDefault();
-        if (problem) return;
+        if (problem || integerError(form.semesterNumber, semesterLimits)) return;
         try {
-            onSave({...form, title: form.title.trim()});
+            onSave({
+                ...form,
+                semesterNumber: Number(form.semesterNumber),
+                title: form.title.trim(),
+            });
         } catch (failure) {
             setError(failure.message);
         }
@@ -124,14 +130,13 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                 <fieldset className="semesterFields">
                     <legend>Семестр</legend>
                     <FormRow direction="column" label="Номер семестра" fieldId="semester-number">
-                        <Select
+                        <ValidatedTextInput
                             id="semester-number"
-                            aria-label="Номер семестра"
                             size="l"
-                            width="max"
-                            value={[String(form.semesterNumber)]}
-                            options={semesterOptions}
-                            onUpdate={([value]) => update('semesterNumber', Number(value))}
+                            type="number"
+                            controlProps={semesterLimits}
+                            value={String(form.semesterNumber)}
+                            onUpdate={(value) => update('semesterNumber', value)}
                         />
                     </FormRow>
                     <FormRow direction="column" label="Учебный год" fieldId="semester-year">

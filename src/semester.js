@@ -1,10 +1,5 @@
 import {dateTime} from '@gravity-ui/date-utils';
 
-export const semesterOptions = Array.from({length: 12}, (_, index) => ({
-    value: String(index + 1),
-    content: String(index + 1),
-}));
-
 export function semesterNumberOf(subject) {
     const number = subject?.semesterNumber;
     if (Number.isInteger(number) && number >= 1 && number <= 12) return number;
