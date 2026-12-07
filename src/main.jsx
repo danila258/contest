@@ -734,7 +734,6 @@ function Workspace({onLogout}) {
                         <SubmissionReview
                             key={reviewing.id}
                             row={reviewing}
-                            work={active}
                             onBack={() => setReviewStudent(null)}
                             onDecision={(value) => {
                                 const latest =

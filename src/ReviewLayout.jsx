@@ -7,7 +7,7 @@ export function ReviewHeader({back, context, onContextClick, title, children}) {
         <header className="resultsHeader">
             {back && (
                 <Button
-                    view="outlined"
+                    view="flat"
                     onClick={back.onClick}
                     aria-label={back.label}
                     title={back.label}
@@ -18,14 +18,15 @@ export function ReviewHeader({back, context, onContextClick, title, children}) {
                     {back.label}
                 </Button>
             )}
-            {onContextClick ? (
-                <Button view="flat" onClick={onContextClick}>
-                    {context}
-                </Button>
-            ) : (
-                <Text color="secondary">{context}</Text>
-            )}
-            <Icon data={ChevronRight} size={14} />
+            {context &&
+                (onContextClick ? (
+                    <Button view="flat" onClick={onContextClick}>
+                        {context}
+                    </Button>
+                ) : (
+                    <Text color="secondary">{context}</Text>
+                ))}
+            {context && <Icon data={ChevronRight} size={14} />}
             <Text as="h1" variant="subheader-3">
                 {title}
             </Text>

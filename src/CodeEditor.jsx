@@ -30,6 +30,13 @@ export default function CodeEditor({
             tabSize: 4,
             scrollBeyondLastLine: false,
             lineNumbersMinChars: 3,
+            ...(readOnly && {
+                padding: {top: 12, bottom: 12},
+                lineHeight: 22,
+                fontSize: 13,
+                folding: false,
+                renderLineHighlight: 'none',
+            }),
         });
         const listener = readOnly
             ? null

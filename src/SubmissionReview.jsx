@@ -1,10 +1,9 @@
 import React, {lazy, Suspense, useId, useState} from 'react';
 import {Button, Card, Icon, Label, Select, Text, TextArea, Dialog} from '@gravity-ui/uikit';
 import {ReviewHeader, ReviewMetric as Fact} from './ReviewLayout';
-import {ArrowsExpand, Code, ListUl} from '@gravity-ui/icons';
+import {ArrowsExpand, Code, Comment, ListUl} from '@gravity-ui/icons';
 import MarkdownContent from './MarkdownContent';
 import {correctSelection} from './studentAttempt';
-import {StatusLabel} from './StatusLabel';
 
 const CodeEditor = lazy(() => import('./CodeEditor'));
 const unknown = 'Нет данных';
@@ -35,6 +34,7 @@ function ProgramEvidence({item, attempt}) {
     const passed = cases.filter(
         (c) => results?.[c.id] != null && results[c.id] === c.output,
     ).length;
+    const testsPassed = compiled !== false && cases.length > 0 && passed === cases.length;
     return (
         <section className="reviewSections">
             <Card view="outlined" className="reviewSource">
@@ -55,11 +55,14 @@ function ProgramEvidence({item, attempt}) {
                                         setOpenFile((current) => (current === name ? null : name))
                                     }
                                 >
+                                    <Button.Icon>
+                                        <Icon data={Code} size={14} />
+                                    </Button.Icon>
                                     {name}
                                 </Button>
                             ))}
                             <Button
-                                className="resultsEdit"
+                                className="reviewExpand"
                                 view="flat"
                                 disabled={!openFile}
                                 aria-label="Развернуть код"
@@ -103,7 +106,9 @@ function ProgramEvidence({item, attempt}) {
                             compiled === false
                                 ? 'Пропущены'
                                 : results && cases.length
-                                  ? passed + ' из ' + cases.length
+                                  ? testsPassed
+                                      ? 'Успешно'
+                                      : 'Ошибка'
                                   : unknown,
                         ],
                     ].map(([label, status], i) => (
@@ -133,7 +138,7 @@ function ProgramEvidence({item, attempt}) {
                         </Button>
                     ))}
                 </div>
-                {stage === 0 && (
+                {stage === 0 && compiled === false && (
                     <div className="reviewCompile">
                         <Fact
                             name="Успешные сборки за попытку"
@@ -157,7 +162,7 @@ function ProgramEvidence({item, attempt}) {
                             : 'Отчёт анализа для этой посылки не сохранён.'}
                     </p>
                 )}
-                {stage === 3 && (
+                {stage === 3 && !testsPassed && (
                     <>
                         <div className="reviewMetrics">
                             <Fact
@@ -227,20 +232,6 @@ function ProgramEvidence({item, attempt}) {
                             </p>
                         )}
                     </>
-                )}
-            </details>
-            <details className="reviewPanel">
-                <summary>Журнал терминальных команд</summary>
-                {commands?.length ? (
-                    <pre aria-label="Журнал терминальных команд">
-                        {commands
-                            .map(
-                                ({command, result}) => `$ ${command}${result ? `\n${result}` : ''}`,
-                            )
-                            .join('\n')}
-                    </pre>
-                ) : (
-                    <p>{commands ? 'Команд не было' : 'Журнал не записывался для этой посылки.'}</p>
                 )}
             </details>
         </section>
@@ -338,7 +329,7 @@ function ActivityEvidence({activity, n}) {
     );
 }
 
-export function SubmissionReview({work, row, onBack, onDecision}) {
+export function SubmissionReview({row, onBack, onDecision}) {
     const [index, setIndex] = useState(
         Math.max(
             0,
@@ -351,55 +342,76 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
     const [error, setError] = useState('');
     const activity = row.activities[index];
     const n = version ?? activity?.history.length ?? 0;
-    const complete = row.activities.length > 0 && row.activities.every((a) => a.history.length);
-    const end = Math.max(...row.activities.flatMap((a) => a.history.map((h) => timestamp(h.time))));
-    function decide(approved) {
+    function decide(approved, reason = '') {
         try {
-            onDecision({approved, comment: approved ? '' : comment.trim()});
+            onDecision({approved, comment: reason.trim()});
             setComment(null);
             setError('');
         } catch {
             setError('Не удалось сохранить результат проверки.');
         }
     }
+    const [surname, ...names] = row.name.trim().split(/\s+/);
+    const initials = names.map((name) => name[0] + '.').join('');
     return (
         <>
             <ReviewHeader
                 back={{label: 'К результатам', onClick: onBack}}
-                context={row.name + ' · ' + row.group}
-                title={work.title}
+                title={
+                    <span title={row.name}>{[surname, initials].filter(Boolean).join(' ')}</span>
+                }
             >
-                <Button view="action" disabled={!row.attempts} onClick={() => decide(true)}>
+                {n > 0 && (
+                    <Select
+                        className="reviewVersion"
+                        aria-label="Посылка"
+                        label="Посылка"
+                        value={[String(n)]}
+                        options={activity.history
+                            .map((h, i) => ({
+                                value: String(i + 1),
+                                content: `№${i + 1} · ${dateLabel(timestamp(h.time))} · ${h.status ?? unknown}`,
+                            }))
+                            .reverse()}
+                        onUpdate={([v]) => setVersion(Number(v))}
+                    />
+                )}
+                <Button
+                    view="action"
+                    selected={row.decision?.approved === true}
+                    disabled={!row.attempts}
+                    onClick={() => decide(true)}
+                >
                     Зачесть
                 </Button>
-                <Button
-                    view="outlined"
-                    disabled={!row.attempts}
-                    onClick={() => setComment(row.decision?.comment ?? '')}
-                >
-                    На доработку
-                </Button>
+                <div className="reviewReturn" role="group" aria-label="Доработка">
+                    <Button
+                        view="outlined"
+                        pin="round-brick"
+                        selected={row.decision?.approved === false}
+                        disabled={!row.attempts}
+                        onClick={() => decide(false, row.decision?.comment)}
+                    >
+                        На доработку
+                    </Button>
+                    <Button
+                        view="outlined"
+                        pin="clear-round"
+                        disabled={!row.attempts}
+                        aria-label="Комментарий к доработке"
+                        title="Комментарий к доработке"
+                        aria-expanded={comment !== null}
+                        onClick={() =>
+                            setComment(comment === null ? (row.decision?.comment ?? '') : null)
+                        }
+                    >
+                        <Button.Icon>
+                            <Icon data={Comment} />
+                        </Button.Icon>
+                    </Button>
+                </div>
             </ReviewHeader>
             <article className="resultsBody submissionReview">
-                <div className="resultsSource">
-                    <div className="reviewHeading">
-                        <StatusLabel
-                            status={
-                                row.decision
-                                    ? row.decision.approved
-                                        ? 'Зачтено'
-                                        : 'На доработке'
-                                    : row.status
-                            }
-                        />
-                        <Text color="secondary">
-                            {work.assessmentType ? 'Сдача работы' : 'Последняя отправка'} ·{' '}
-                            {work.assessmentType && !complete
-                                ? 'Работа ещё не сдана'
-                                : dateLabel(end)}
-                        </Text>
-                    </div>
-                </div>
                 {error && (
                     <Text role="alert" color="danger">
                         {error}
@@ -410,6 +422,7 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                         <label htmlFor={commentId}>Причина доработки</label>
                         <TextArea
                             id={commentId}
+                            autoFocus
                             value={comment}
                             onUpdate={setComment}
                             minRows={2}
@@ -420,7 +433,7 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                             <Button
                                 view="action"
                                 disabled={!comment.trim()}
-                                onClick={() => decide(false)}
+                                onClick={() => decide(false, comment)}
                             >
                                 Отправить на доработку
                             </Button>
@@ -458,21 +471,6 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                             </Button>
                         ))}
                     </nav>
-                    {n > 0 && (
-                        <Select
-                            className="reviewVersion"
-                            aria-label="Посылка"
-                            label="Посылка"
-                            value={[String(n)]}
-                            options={activity.history
-                                .map((h, i) => ({
-                                    value: String(i + 1),
-                                    content: `№${i + 1} · ${dateLabel(timestamp(h.time))} · ${h.status ?? unknown}`,
-                                }))
-                                .reverse()}
-                            onUpdate={([v]) => setVersion(Number(v))}
-                        />
-                    )}
                 </div>
                 {activity ? (
                     <ActivityEvidence key={activity.item.id} activity={activity} n={n} />
