@@ -72,9 +72,16 @@ test('a review still applies while drafting and expires on a new submission', ()
 test('the example roster includes two passes, two failures and two empty histories', () => {
     const currentWork = {...work, subject: 'cpp'};
     const rows = reviewRows({...options, currentWork});
-    assert.equal(rows.filter((row) => row.passed === 1).length, 2);
+    assert.equal(rows.filter((row) => row.passed === 3).length, 2);
     assert.equal(rows.filter((row) => row.status === 'На доработке').length, 2);
     assert.equal(rows.filter((row) => !row.attempts).length, 2);
+    const ivan = rows.find((row) => row.id === 'student-ivan');
+    assert.deepEqual(
+        ivan.activities.map(({item}) => item.kind),
+        ['program', 'quiz', 'program'],
+    );
+    assert.equal(ivan.activities[1].history[0].score, 0);
+    assert.equal(ivan.activities[2].history[0].results.spaces, 'o');
     const failed = rows.find((row) => row.failed).activities[0].history[0];
     assert.match(failed.commands[0].result, /error:/);
     assert.ok(
