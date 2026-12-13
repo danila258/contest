@@ -2,7 +2,7 @@ import {SearchInput} from './SearchInput';
 import React, {useState} from 'react';
 import {Card, Icon, Label, Select, Table, Text} from '@gravity-ui/uikit';
 import {ListCheck, Terminal} from '@gravity-ui/icons';
-import {activityStatus, matchesProgress} from './submissionReview';
+import {activityStatus, matchesProgress, passedAllAutotests} from './submissionReview';
 import {formatWorkPeriod} from './workPeriod';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {ReviewHeader, ReviewMetric} from './ReviewLayout';
@@ -32,8 +32,8 @@ export function WorkStatistics({
     const [group, setGroup] = useState('');
     const [progress, setProgress] = useState('');
     const period = formatWorkPeriod(work);
-    const submitted = rows.filter((row) => row.attempts > 0);
-    const reviewed = submitted.filter((row) => row.decision);
+    const credited = rows.filter((row) => matchesProgress(work, row, 'Зачтено')).length;
+    const passed = rows.filter(passedAllAutotests).length;
     const pending = new Set(rows.filter((row) => matchesProgress(work, row, 'К проверке')));
     const items = new Map(rows.flatMap((row) => row.activities.map(({item}) => [item.id, item])));
     const visible = rows
@@ -57,11 +57,8 @@ export function WorkStatistics({
                         variant="subheader-2"
                         detail={period.times}
                     />
-                    <ReviewMetric
-                        name="Отправили решения"
-                        value={`${submitted.length} из ${rows.length}`}
-                    />
-                    <ReviewMetric name="Проверено" value={reviewed.length} />
+                    <ReviewMetric name="Зачтено" value={`${credited} из ${rows.length}`} />
+                    <ReviewMetric name="Прошли автотесты" value={`${passed} из ${rows.length}`} />
                     <ReviewMetric name="Ожидают проверки" value={pending.size} />
                 </section>
                 <div className="resultsToolbar">

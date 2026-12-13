@@ -37,10 +37,20 @@ export function reviewVersion(activities) {
     );
 }
 
+function passedAttempt(item, attempt) {
+    return attempt?.status === 'Зачтено' && (item.kind === 'quiz' || attempt.compiled === true);
+}
+
 export function passedActivity(activity) {
-    const latest = activity?.history.at(-1);
+    return passedAttempt(activity.item, activity.history.at(-1));
+}
+
+export function passedAllAutotests({activities}) {
     return (
-        latest?.status === 'Зачтено' && (activity.item.kind === 'quiz' || latest.compiled === true)
+        activities.length > 0 &&
+        activities.every(({item, history}) =>
+            history.some((attempt) => passedAttempt(item, attempt)),
+        )
     );
 }
 

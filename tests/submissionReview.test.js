@@ -4,6 +4,7 @@ import {
     activityStatus,
     matchesProgress,
     passedActivity,
+    passedAllAutotests,
     reviewRows,
     reviewVersion,
     summarize,
@@ -184,4 +185,39 @@ test('one activity can qualify a student for a filter even when other statuses d
         false,
     );
     assert.equal(matchesProgress(manual, {activities: []}, 'Зачтено'), false);
+});
+
+test('automatic passes accumulate independently per activity despite retries and teacher decisions', () => {
+    const manual = {...work, review: true};
+    const programPass = {status: 'Зачтено', compiled: true};
+    const quizPass = {status: 'Зачтено'};
+    const row = {
+        activities: [
+            {item: program, history: [programPass]},
+            {item: quiz, history: []},
+        ],
+    };
+    assert.equal(passedAllAutotests(row), false);
+    row.activities[0].history.push({status: 'На доработке', compiled: false});
+    row.activities[1].history.push(quizPass);
+    assert.ok(passedAllAutotests(row));
+    assert.equal(matchesProgress(manual, row, 'Зачтено'), false);
+    row.activities[0].history.push(programPass);
+    assert.ok(passedAllAutotests(row));
+    assert.equal(matchesProgress(manual, row, 'Зачтено'), false);
+    for (const approved of [true, false]) {
+        const reviewed = {...row, decision: {approved}};
+        assert.ok(passedAllAutotests(reviewed));
+        assert.equal(matchesProgress(manual, reviewed, 'Зачтено'), approved);
+    }
+    row.activities[1].history.push({status: 'На доработке'});
+    assert.ok(passedAllAutotests(row));
+    assert.equal(matchesProgress({review: false}, row, 'Зачтено'), false);
+});
+
+test('automatic passes require actual successful submissions for a nonempty work', () => {
+    assert.equal(passedAllAutotests({activities: []}), false);
+    for (const history of [[], [{compiled: true}], [{status: 'Зачтено', compiled: false}]]) {
+        assert.equal(passedAllAutotests({activities: [{item: program, history}]}), false);
+    }
 });
