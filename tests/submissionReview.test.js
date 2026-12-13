@@ -5,6 +5,7 @@ import {
     matchesProgress,
     passedActivity,
     passedAllAutotests,
+    programChecks,
     reviewRows,
     reviewVersion,
     summarize,
@@ -220,4 +221,37 @@ test('automatic passes require actual successful submissions for a nonempty work
     for (const history of [[], [{compiled: true}], [{status: 'Зачтено', compiled: false}]]) {
         assert.equal(passedAllAutotests({activities: [{item: program, history}]}), false);
     }
+});
+
+test('the review opens the failing stage and ignores stale output after a compile error', () => {
+    const item = {
+        cases: [
+            {id: 'a', output: '1'},
+            {id: 'b', output: ''},
+        ],
+    };
+    const failed = programChecks(item, {compiled: true, results: {a: '2', b: ''}});
+    assert.equal(failed.initialStage.id, 'tests');
+    assert.deepEqual(
+        failed.cases.map((test) => test.passed),
+        [false, true],
+    );
+    const broken = programChecks(item, {compiled: false, results: {a: '1'}});
+    assert.equal(broken.initialStage.id, 'compile');
+    assert.equal(broken.stages.at(-1).status, 'Пропущены');
+    assert.equal(broken.cases[0].actual, undefined);
+});
+
+test('missing, disabled and successful checks remain distinct in a submission', () => {
+    const item = {checks: {static: 'off'}, cases: [{id: 'a', output: '1'}]};
+    const missing = programChecks(item, {compiled: true, results: {}});
+    assert.deepEqual(
+        missing.stages.map((s) => s.status),
+        ['Успешно', 'Отключён', 'Нет данных', 'Нет данных'],
+    );
+    assert.equal(programChecks({...item, mode: 'none'}, {}).stages.at(-1).status, 'Не настроены');
+    assert.equal(
+        programChecks(item, {compiled: true, results: {a: '1'}}).stages.at(-1).status,
+        'Успешно',
+    );
 });

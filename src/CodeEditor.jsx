@@ -34,10 +34,19 @@ export default function CodeEditor({
                 padding: {top: 12, bottom: 12},
                 lineHeight: 22,
                 fontSize: 13,
+                lineNumbersMinChars: 4,
+                lineDecorationsWidth: 24,
+                overviewRulerLanes: 0,
+                overviewRulerBorder: false,
+                hideCursorInOverviewRuler: true,
                 folding: false,
+                scrollbar: {alwaysConsumeMouseWheel: false},
                 renderLineHighlight: 'none',
             }),
         });
+        if (readOnly) {
+            host.current.style.setProperty('--source-height', instance.getContentHeight() + 'px');
+        }
         const listener = readOnly
             ? null
             : instance.onDidChangeModelContent(() => save.current(instance.getValue()));

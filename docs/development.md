@@ -100,6 +100,12 @@ Use one `h1` for the current screen. Choose what stays visible during scrolling 
 
 At viewport widths of 390 px and 1280 px, open a long form and scroll to its last field. Check that a long record title wraps, the editor heading stays readable and the save action remains reachable. Then open a timed student activity and scroll past the introduction. The activity number and visible timer should stay in view while the assignment title scrolls away.
 
+## Reviewing student submissions
+
+Use [SubmissionReview](../src/SubmissionReview.jsx) for the teacher decision and activity navigation. The main “На доработку” button saves immediately. Its trailing chevron opens the comment form. Keep whitespace-only comments unsavable and restore the saved comment on cancellation.
+
+In [ProgramReview](../src/ProgramReview.jsx), open the failed verification stage first. Expand failed cases to compare expected and actual output. Show only a status for successful stages. Distinguish missing reports from skipped and disabled checks. Switching versions resets the file and stage selection. Keep the roster and its filters intact on return.
+
 ## Task and quiz previews
 
 Use an open assignment in the teacher interface as the reference for a standalone material page. Reuse `WorkspacePage` and `subjectInfo` in the bank. Put the material title and “К банку” in the header. Below it, show linked assignments in a fieldset with its label on the top border. Place the edit action in the bottom action bar.

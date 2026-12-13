@@ -145,3 +145,38 @@ export function reviewRows({
             };
         });
 }
+
+// An incomplete report can establish a failure, but never a successful test run.
+export function programChecks(item, attempt) {
+    const {compiled, results} = attempt;
+    const cases = (item.cases ?? []).map((test) => {
+        const actual = compiled === false ? undefined : results?.[test.id];
+        return {...test, actual, passed: actual == null ? null : actual === test.output};
+    });
+    function testStatus() {
+        if (item.mode === 'none') return 'Не настроены';
+        if (compiled === false) return 'Пропущены';
+        if (cases.some((test) => test.passed === false)) return 'Ошибка';
+        if (cases.length && cases.every((test) => test.passed)) return 'Успешно';
+        return 'Нет данных';
+    }
+    function analysisStatus(check) {
+        if (item.checks?.[check] === 'off') return 'Отключён';
+        return compiled === false ? 'Пропущен' : 'Нет данных';
+    }
+    const stages = [
+        {
+            id: 'compile',
+            title: 'Компиляция',
+            status: compiled == null ? 'Нет данных' : compiled ? 'Успешно' : 'Ошибка',
+        },
+        {id: 'static', title: 'Статический анализ', status: analysisStatus('static')},
+        {id: 'dynamic', title: 'Динамический анализ', status: analysisStatus('dynamic')},
+        {id: 'tests', title: 'Тесты', status: testStatus()},
+    ];
+    return {
+        cases,
+        stages,
+        initialStage: stages.find((stage) => stage.status === 'Ошибка') ?? stages[0],
+    };
+}

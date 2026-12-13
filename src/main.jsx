@@ -771,6 +771,7 @@ function Workspace({onLogout}) {
                     {reviewing && (
                         <SubmissionReview
                             key={reviewing.id}
+                            work={active}
                             row={reviewing}
                             onBack={() => setReviewStudent(null)}
                             onDecision={(value) => {
