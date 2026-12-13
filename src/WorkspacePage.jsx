@@ -5,6 +5,7 @@ import {ArrowLeft} from '@gravity-ui/icons';
 export function WorkspacePage({
     title,
     returnAction,
+    headerActions,
     actions,
     wide = false,
     scrollHeader = false,
@@ -33,6 +34,7 @@ export function WorkspacePage({
                 <Text as="h1" variant="header-2" id="workspace-page-title">
                     {title}
                 </Text>
+                {headerActions}
             </header>
             <div className="workspacePageBody">{children}</div>
             {actions && <footer className="workspacePageActions">{actions}</footer>}

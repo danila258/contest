@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Button, Card, Icon, Menu, Select, Text, TextInput} from '@gravity-ui/uikit';
 import {ChevronLeft, ChevronRight} from '@gravity-ui/icons';
+import {WorkHeaderActions} from './WorkHeaderActions';
 import {WorkspacePage} from './WorkspacePage';
 import StudentActivity from './StudentActivity';
 import TeacherActivityPreview from './TeacherActivityPreview';
@@ -52,8 +53,13 @@ export function AssignmentDetails({
             scrollHeader={!teacher}
             title={work.title}
             returnAction={returnAction}
+            headerActions={
+                teacher && (
+                    <WorkHeaderActions onEdit={onEdit} onCopy={onCopy} editBlocked={editBlocked} />
+                )
+            }
             actions={
-                teacher ? (
+                teacher && (work.awaitingOpening || editBlocked || editError) ? (
                     <>
                         {(editBlocked || editError) && (
                             <Text role="status">{editBlocked || editError}</Text>
@@ -68,17 +74,6 @@ export function AssignmentDetails({
                                 Открыть доступ
                             </Button>
                         )}
-                        <Button view="outlined" size="l" onClick={onCopy}>
-                            Копировать работу
-                        </Button>
-                        <Button
-                            disabled={Boolean(editBlocked)}
-                            view="action"
-                            size="l"
-                            onClick={onEdit}
-                        >
-                            Редактировать работу
-                        </Button>
                     </>
                 ) : null
             }

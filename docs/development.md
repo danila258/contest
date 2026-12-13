@@ -84,6 +84,7 @@ The teacher roster and submission detail follow the two teacher screens in the [
 Use one `h1` for the current screen. Choose what stays visible during scrolling according to the task.
 
 - **Catalogues.** Place the section title once above the list. Keep appearance, demo role and sign-out controls in the profile menu at the bottom of the desktop sidebar and mobile navigation menu.
+- **Teacher assignment views.** Put edit and copy on the right of the header in both the preview and results. At widths up to 760 px, group both actions in the “Действия с работой” menu.
 - **Teacher editors.** Keep a compact header above the scrolling form. Name a new record by its type, for example “Новая практическая работа”. When editing or copying, include the action and the original record title, for example “Редактирование: Алгоритмы сортировки”. Keep that heading stable while the teacher types a new name. Keep cancel and create/save actions accessible in the bottom action bar. [WorkspacePage](../src/WorkspacePage.jsx)
 - **Student attempts.** Let the assignment title scroll away with the introduction. While the student works on an activity, keep its position (“Задание 1 из 3”) visible above the task content. When a timer is configured, place it alongside the position and preserve the student's ability to hide it. [StudentActivity](../src/StudentActivity.jsx)
 

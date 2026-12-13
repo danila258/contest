@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
-import {Avatar, Button, Card, Icon, Label, Select, Table, Text, TextInput} from '@gravity-ui/uikit';
-import {Code, ListUl, Magnifier, Pencil} from '@gravity-ui/icons';
+import {Avatar, Card, Icon, Label, Select, Table, Text, TextInput} from '@gravity-ui/uikit';
+import {Code, ListUl, Magnifier} from '@gravity-ui/icons';
+import {WorkHeaderActions} from './WorkHeaderActions';
 import {ReviewHeader, ReviewMetric} from './ReviewLayout';
 import {subjectSelectLabel} from './semester';
 import {OptionWidthSelect} from './OptionWidthSelect';
@@ -60,7 +61,9 @@ export function WorkStatistics({
                 context={subjectSelectLabel(subject)}
                 onContextClick={onOpenSubject}
                 title={work.title}
-            />
+            >
+                <WorkHeaderActions onEdit={onEdit} onCopy={onCopy} editBlocked={editBlocked} />
+            </ReviewHeader>
             <article className="resultsBody">
                 <section className="resultTotals" aria-label="Сводка по студентам">
                     <ReviewMetric name="Отправили решения" value={submitted.length} />
@@ -107,15 +110,6 @@ export function WorkStatistics({
                             {value: 'new', content: 'Не приступал'},
                         ]}
                     />
-                    <Button className="resultsEdit" view="outlined" onClick={onCopy}>
-                        Копировать работу
-                    </Button>
-                    <Button view="outlined" disabled={Boolean(editBlocked)} onClick={onEdit}>
-                        <Button.Icon>
-                            <Icon data={Pencil} />
-                        </Button.Icon>
-                        Редактировать работу
-                    </Button>
                 </div>
                 {editError && (
                     <Text color="danger" role="alert">

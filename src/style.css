@@ -1282,13 +1282,19 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     background: var(--g-color-base-background);
 }
 
+.workHeaderActions {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--g-spacing-2);
+}
+
 .resultsHeader h1 {
     letter-spacing: normal;
     overflow-wrap: anywhere;
 }
 
 .resultsActions,
-.resultsEdit,
+.workHeaderActions,
 .reviewVersion {
     margin-inline-start: auto;
 }
@@ -1422,6 +1428,12 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     overflow-wrap: anywhere;
 }
 
+@media (max-width: 760px) {
+    .resultsHeader:has(.workHeaderActions) h1 {
+        flex: 1 1 55%;
+    }
+}
+
 @media (max-width: 640px) {
     .resultsBody,
     .resultsHeader {
@@ -1433,8 +1445,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     .resultTotals .reviewMetric {
         padding: var(--g-spacing-2);
     }
-    .resultsActions,
-    .resultsEdit {
+    .resultsActions:not(:has(.workHeaderActions)) {
         margin-inline-start: 0;
     }
 }
