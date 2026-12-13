@@ -50,6 +50,8 @@ Follow the system appearance on first visit. The profile menu offers system, lig
 
 ## Typography
 
+Use “ё” and “Ё” consistently in Russian text, including “Зачёты и экзамены”, “Ещё” and “Критерии приёма”. Never replace them with “е” or “Е”.
+
 Use the Gravity UI sans-serif stack, beginning with Inter and falling back to Helvetica Neue, Helvetica and Arial. The catalogue heading scales from 29 to 42 px with a 1.2 line height. Keep a single screen heading. In tables, give the title ordinary text styling and use secondary text for captions. Use the editor’s monospace face for C++.
 
 ## Layout

@@ -1171,7 +1171,7 @@ function Workspace({onLogout}) {
                     {overview && (
                         <section>
                             <div className="sectionTitle">
-                                <h2>Зачёты и экзамены</h2>
+                                <h2>{assessmentPage}</h2>
                                 <Button view="flat" onClick={() => go(assessmentPage)}>
                                     Все зачёты и экзамены
                                     <Button.Icon>
@@ -1182,7 +1182,7 @@ function Workspace({onLogout}) {
                             {upcomingAssessments.length ? (
                                 <Card className="workList">
                                     <CatalogueTable
-                                        label="Зачёты и экзамены"
+                                        label={assessmentPage}
                                         rows={upcomingAssessments}
                                         icon={workIcon}
                                         onOpen={open}

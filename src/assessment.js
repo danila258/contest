@@ -1,4 +1,4 @@
-export const assessmentPage = 'Зачеты и экзамены';
+export const assessmentPage = 'Зачёты и экзамены';
 export const assessmentTypes = [
     {value: 'credit', content: 'Зачёт'},
     {value: 'exam', content: 'Экзамен'},

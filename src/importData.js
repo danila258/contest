@@ -1,5 +1,5 @@
 import {newId} from './newId.js';
-import {assessmentEnd, assessmentTitle, numberRetakes} from './assessment.js';
+import {assessmentEnd, assessmentPage, assessmentTitle, numberRetakes} from './assessment.js';
 import {z} from 'zod';
 import {ru} from 'zod/locales';
 import {
@@ -545,7 +545,7 @@ export function readWorks(data, subjects, fallback, current, demoWorks, assessme
     const works = rows.map((w, i) => {
         const path = `works.${i}`;
         if (assessments === false && w.assessmentType)
-            throw Error(path + ' — импортируйте аттестацию в разделе «Зачеты и экзамены».');
+            throw Error(`${path} — импортируйте аттестацию в разделе «${assessmentPage}».`);
         if (assessments && !w.assessmentType) w.assessmentType = 'credit';
         uniqueId(ids, w.id, path + '.id');
         const subject = resolveSubject(w, fallback, subjects, path);
