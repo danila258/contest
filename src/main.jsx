@@ -15,7 +15,7 @@ import {
     ToasterProvider,
     ToasterComponent,
 } from '@gravity-ui/uikit';
-import {BookOpen, ChevronRight, Code, ListUl, ArrowLeft} from '@gravity-ui/icons';
+import {ArrowLeft, BookOpen, ChevronRight, Code, FileCheck, GraduationCap, ListUl} from '@gravity-ui/icons';
 import '@gravity-ui/uikit/styles/fonts.css';
 import '@gravity-ui/uikit/styles/styles.css';
 import './style.css';
@@ -93,6 +93,12 @@ const workDate = (work) =>
         : new Date(work.dueAt).toLocaleString('ru-RU', {dateStyle: 'short', timeStyle: 'short'});
 const ico = (data, size = 18) => <Icon data={data} size={size} />;
 const opts = (labels) => labels.map((value) => ({value, content: value}));
+function workIcon(work) {
+    if (work.assessmentType === 'credit') return FileCheck;
+    if (work.assessmentType === 'exam') return GraduationCap;
+    return work.activities ? BookOpen : work.question ? ListUl : Code;
+}
+
 function useLocal(key, initial) {
     const [value, set] = useState(() => {
         try {
@@ -919,7 +925,7 @@ function Workspace({onLogout}) {
             label={assessments ? assessmentPage : 'Практические работы'}
             rows={displayWorks}
             onOpen={open}
-            icon={(w) => (w.activities ? BookOpen : w.question ? ListUl : Code)}
+            icon={workIcon}
             subjectLabel={(w) => subject(w.subject).title}
             emptyMessage={
                 catalogue &&
@@ -1159,7 +1165,7 @@ function Workspace({onLogout}) {
                                 <CatalogueTable
                                     label="Зачёты и экзамены"
                                     rows={upcomingAssessments}
-                                    icon={() => BookOpen}
+                                    icon={workIcon}
                                     onOpen={open}
                                     canOpen={(work) =>
                                         teacher ||
