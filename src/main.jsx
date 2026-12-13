@@ -720,6 +720,7 @@ function Workspace({onLogout}) {
                   status: status === 'Доступна' ? 'Не приступал' : status,
                   activityAttempts: activityAttempts[active.id] ?? {},
                   submissions: attempts[active.id] ?? [],
+                  legacyStarted: Boolean(start) || Object.hasOwn(drafts, active.id),
               })
             : [];
         if (showStatistics) {

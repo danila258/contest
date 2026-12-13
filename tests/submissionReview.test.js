@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {reviewRows, reviewVersion, summarize} from '../src/submissionReview.js';
+import {
+    activityStatus,
+    matchesProgress,
+    passedActivity,
+    reviewRows,
+    reviewVersion,
+    summarize,
+} from '../src/submissionReview.js';
 
 const program = {id: 'p', kind: 'program'};
 const quiz = {id: 'q', kind: 'quiz', questions: [{prompt: 'original'}]};
@@ -89,4 +96,92 @@ test('the example roster includes two passes, two failures and two empty histori
             (row) => !row.attempts,
         ),
     );
+});
+
+test('only the latest successful quiz or compiled and passing program qualifies for review', () => {
+    const pass = {status: 'Зачтено', compiled: true};
+    assert.ok(passedActivity({item: quiz, history: [{status: 'Зачтено'}]}));
+    assert.ok(passedActivity({item: program, history: [pass]}));
+    for (const latest of [
+        {compiled: false},
+        {compiled: true, status: 'На доработке'},
+        {status: 'Отправлено'},
+    ]) {
+        assert.equal(passedActivity({item: program, history: [pass, latest]}), false);
+    }
+    assert.equal(passedActivity({item: quiz, history: []}), false);
+});
+
+test('the example roster marks only the two students ready for review', () => {
+    const currentWork = {...work, subject: 'cpp', review: true};
+    const rows = reviewRows({...options, currentWork});
+    const pending = rows.filter((row) => matchesProgress(currentWork, row, 'К проверке'));
+    assert.deepEqual(pending.map((row) => row.id).sort(), ['student-elena', 'student-maxim']);
+});
+
+test('the roster distinguishes drafts from untouched activities without exposing draft content', () => {
+    const [row, other] = reviewRows({
+        ...options,
+        activityAttempts: {p: {history: [], draft: {sources: {}}}},
+    });
+    assert.equal(activityStatus(work, row, row.activities[0]), '—');
+    assert.equal(activityStatus(work, row, row.activities[1]), 'Не готово');
+    assert.equal(activityStatus(work, other, other.activities[1]), '—');
+    assert.equal(row.activities[1].draft, undefined);
+    assert.equal(row.attempts, 0);
+    const [legacy] = reviewRows({...options, studentWork: {id: 'arrays'}, legacyStarted: true});
+    assert.equal(activityStatus(work, legacy, legacy.activities[0]), 'Не готово');
+});
+
+test('roster status uses the last automatic result and the current teacher decision', () => {
+    const manual = {...work, review: true};
+    const passed = {item: program, history: [{compiled: true, status: 'Зачтено'}]};
+    assert.equal(activityStatus(manual, {}, passed), 'К проверке');
+    assert.equal(activityStatus({review: false}, {}, passed), 'Зачтено');
+    assert.equal(activityStatus(manual, {decision: {approved: true}}, passed), 'Зачтено');
+    assert.equal(activityStatus(manual, {decision: {approved: false}}, passed), 'На доработке');
+    for (const latest of [{compiled: false}, {status: 'На доработке'}, {status: 'Отправлено'}]) {
+        const failed = {item: program, history: [...passed.history, latest]};
+        assert.equal(activityStatus(manual, {}, failed), 'Не готово');
+    }
+});
+
+test('the review filter requires pending work with no unfinished activities', () => {
+    const manual = {...work, review: true};
+    const passed = {item: quiz, history: [{status: 'Зачтено'}]};
+    const programPass = {item: program, history: [{compiled: true, status: 'Зачтено'}]};
+    const row = {activities: [passed, programPass]};
+    assert.ok(matchesProgress(manual, row, 'К проверке'));
+    assert.equal(matchesProgress(manual, row, 'Зачтено'), false);
+    const approved = {...row, decision: {approved: true}};
+    assert.ok(matchesProgress(manual, approved, 'Зачтено'));
+    assert.equal(matchesProgress(manual, approved, 'К проверке'), false);
+    assert.ok(matchesProgress({review: false}, row, 'Зачтено'));
+    for (const history of [[], [{compiled: false}]]) {
+        const mixed = {activities: [passed, {item: program, history}]};
+        assert.equal(activityStatus(manual, mixed, passed), 'К проверке');
+        assert.equal(matchesProgress(manual, mixed, 'К проверке'), false);
+        assert.equal(matchesProgress(manual, mixed, 'Зачтено'), false);
+    }
+});
+
+test('one activity can qualify a student for a filter even when other statuses differ', () => {
+    const manual = {...work, review: true};
+    const row = {
+        activities: [
+            {item: quiz, history: [{status: 'Зачтено'}]},
+            {item: program, history: [{compiled: false}]},
+            {item: quiz, history: []},
+        ],
+        decision: {approved: false},
+    };
+    for (const filter of ['', 'На доработке', 'Не готово', 'Нет решений']) {
+        assert.ok(matchesProgress(manual, row, filter));
+    }
+    assert.equal(matchesProgress(manual, row, 'К проверке'), false);
+    assert.equal(
+        matchesProgress(manual, {...row, activities: row.activities.slice(0, 2)}, 'Нет решений'),
+        false,
+    );
+    assert.equal(matchesProgress(manual, {activities: []}, 'Зачтено'), false);
 });

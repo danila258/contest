@@ -28,6 +28,7 @@ export const subjects = [
 export const works = [
     {
         id: 'arrays',
+        review: true,
         subject: 'cpp',
         title: 'Массивы и строки',
         day: 1,

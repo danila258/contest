@@ -1278,7 +1278,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 .resultsActions,
 .resultsSource,
 .reviewTaskTabs,
-.resultPerson,
 .resultColumn {
     display: flex;
     align-items: center;
@@ -1363,9 +1362,30 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     background: var(--g-color-base-background);
 }
 
-.resultPerson > div:last-child {
+.resultStudentCell:not(:last-child) {
+    border-inline-end: 1px solid var(--g-color-line-generic);
+}
+
+.resultsTable .pendingReviewLabel {
+    background-color: var(--g-color-base-brand);
+    color: var(--g-color-text-brand-contrast);
+}
+
+.resultPerson {
+    position: relative;
     display: grid;
     justify-items: start;
+    padding-inline-start: var(--g-spacing-2);
+}
+
+.reviewIndicator {
+    position: absolute;
+    inset-inline-end: 100%;
+    align-self: center;
+    width: 3px;
+    height: 32px;
+    border-radius: 2px;
+    background-color: var(--g-color-base-brand);
 }
 
 .searchFilter {

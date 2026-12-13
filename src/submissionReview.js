@@ -37,6 +37,38 @@ export function reviewVersion(activities) {
     );
 }
 
+export function passedActivity(activity) {
+    const latest = activity?.history.at(-1);
+    return (
+        latest?.status === 'Зачтено' && (activity.item.kind === 'quiz' || latest.compiled === true)
+    );
+}
+
+export function activityStatus(work, row, activity) {
+    if (!activity?.history.length) return activity?.started ? 'Не готово' : '—';
+    if (!passedActivity(activity)) return 'Не готово';
+    if (!work.review || row.decision?.approved) return 'Зачтено';
+    return row.decision ? 'На доработке' : 'К проверке';
+}
+
+export function matchesProgress(work, row, filter) {
+    if (!filter) return true;
+    if (filter === 'Нет решений') {
+        return row.activities.some((activity) => activity.history.length === 0);
+    }
+    const statuses = row.activities.map((activity) => activityStatus(work, row, activity));
+    if (filter === 'К проверке') {
+        return (
+            statuses.includes('К проверке') &&
+            statuses.every((status) => status === 'К проверке' || status === 'Зачтено')
+        );
+    }
+    if (filter === 'Зачтено') {
+        return statuses.length > 0 && statuses.every((status) => status === 'Зачтено');
+    }
+    return statuses.includes(filter);
+}
+
 export function summarize(activities) {
     const totals = {
         attempts: 0,
@@ -67,6 +99,7 @@ export function reviewRows({
     studentWork,
     activityAttempts,
     submissions,
+    legacyStarted = false,
     status,
 }) {
     if (!subject) return [];
@@ -79,6 +112,11 @@ export function reviewRows({
                 exampleActivities(currentWork, student.id) ??
                 (version.activities ?? [legacyItem(version)]).map((item) => ({
                     item,
+                    started:
+                        own &&
+                        (version.activities
+                            ? Boolean(activityAttempts[item.id]?.draft)
+                            : legacyStarted),
                     history: !own
                         ? []
                         : version.activities
