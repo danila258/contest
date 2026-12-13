@@ -41,10 +41,10 @@ export function coverSettings(subject) {
     };
 }
 
-export function SubjectCover({color, icon}) {
+export function SubjectCover({color, icon, size = 66}) {
     return (
         <div className={'cover cover-' + color} aria-hidden="true">
-            <Icon data={icons[icon][0]} size={66} />
+            <Icon data={icons[icon][0]} size={size} />
         </div>
     );
 }

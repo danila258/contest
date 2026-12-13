@@ -904,19 +904,18 @@ function Workspace({onLogout}) {
         <div className="cards">
             {items.map((s) => (
                 <Card type="action" className="card" onClick={() => go('Предметы', s)} key={s.id}>
-                    <SubjectCover {...coverSettings(s)} />
+                    <SubjectCover {...coverSettings(s)} size={20} />
                     <div className="cardText">
                         <h3>{s.title}</h3>
-                        <span>
-                            {s.teacher} · {semesterLabel(s)}
-                        </span>
-                        {teacher && <SubjectGroups groups={s.groups ?? [demoGroup]} />}
-                        <div className="cardFoot">
-                            <span>
-                                Работы: {visibleWorks.filter((w) => w.subject === s.id).length}
-                            </span>
-                            {ico(ChevronRight, 16)}
-                        </div>
+                        <span>{semesterLabel(s)}</span>
+                    </div>
+                    <div className="cardFoot">
+                        {teacher ? (
+                            <SubjectGroups groups={s.groups ?? [demoGroup]} />
+                        ) : (
+                            <span>{s.teacher}</span>
+                        )}
+                        {ico(ChevronRight, 16)}
                     </div>
                 </Card>
             ))}

@@ -45,8 +45,7 @@ p {
 }
 
 .title,
-.sectionTitle,
-.cardFoot {
+.sectionTitle {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -94,7 +93,7 @@ h2 {
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 288px), 1fr));
     gap: 16px;
 }
 
@@ -105,14 +104,32 @@ h2 {
 }
 
 .card {
-    overflow: hidden;
+    --g-card-border-width: 1px;
+    --g-card-border-color: var(--g-color-line-generic);
+    --g-card-border-radius: 12px;
+    --g-card-box-shadow: none;
+
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--g-spacing-3);
+    padding: var(--g-spacing-4);
+}
+
+.card:hover {
+    --g-card-border-color: var(--g-color-line-generic-hover);
+}
+
+.card .cover {
+    height: 44px;
+    border-radius: 9px;
 }
 
 .cover {
     position: relative;
     display: grid;
     place-items: center;
-    height: 112px;
 }
 
 .cover-blue {
@@ -134,12 +151,6 @@ h2 {
     --cover-ink: #795cb3;
     background-color: var(--cover-fill);
     color: var(--cover-ink);
-}
-
-.subjectGroups {
-    display: grid;
-    gap: 4px;
-    margin-top: 10px;
 }
 
 .groupLabels,
@@ -164,24 +175,42 @@ h2 {
 }
 
 .cardText {
-    padding: 16px;
+    display: grid;
+    align-self: center;
+    gap: var(--g-spacing-1);
+    overflow-wrap: anywhere;
 }
 
 .cardText h3 {
-    min-height: 2.5em;
-    font-size: 17px;
-    line-height: 1.25;
+    text-wrap: balance;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
 }
 
-.cardText > span,
-.cardFoot {
+.cardText > span {
     font-size: 12px;
+    line-height: 16px;
 }
 
 .cardFoot {
-    border-top: 1px solid var(--g-color-line-generic);
-    margin-top: 14px;
-    padding-top: 12px;
+    grid-column: 1 / -1;
+    align-self: end;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--g-spacing-2);
+    overflow-wrap: anywhere;
+}
+
+.cardFoot .groupLabels,
+.cardFoot .groupMeasure {
+    gap: var(--g-spacing-2);
+}
+
+.subjectGroup {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .overviewWorks {
@@ -527,22 +556,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 @media (max-width: 620px) {
-    .cards {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .card {
-        display: grid;
-        grid-template-columns: 96px minmax(0, 1fr);
-    }
-    .cover {
-        height: 100%;
-    }
-    .cover svg {
-        width: 44px;
-    }
-    .cardText h3 {
-        min-height: 0;
-    }
     .title {
         flex-direction: column;
         align-items: flex-start;
