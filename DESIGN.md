@@ -56,6 +56,10 @@ Use the Gravity UI sans-serif stack, beginning with Inter and falling back to He
 
 ## Layout
 
+Every screen must adapt to the available space on phones, tablets, laptops and wide monitors in portrait and landscape. Reflow cards, filters and actions as the viewport or sidebar changes width. Keep text readable and controls reachable without page-level horizontal scrolling. Confine horizontal scrolling to wide tables and code editors.
+
+On “Главная”, show at most two rows of subject cards, up to eight subjects. Show up to four assessments and four practical assignments. Stack the two lists when they no longer fit side by side and keep the links to the full catalogues visible.
+
 Centre catalogue content within 1500 px. Side padding scales from 16 to 48 px. Use a card grid for subjects and shared table rows for practical work, assessments and bank materials. On desktop, place catalogue navigation in the collapsible Gravity UI `AsideHeader`. On phones, use `MobileHeader` with a menu button. Open appearance, demo role switching and sign-out from the profile at the bottom of the navigation menu. Reserve avatars exclusively for the signed-in user’s profile in desktop and mobile navigation. In the compact sidebar, the avatar opens the same menu.
 
 Teacher editors open in a full-screen workspace with a compact persistent heading and bottom actions. During a student attempt, keep the activity position and visible timer in reach.

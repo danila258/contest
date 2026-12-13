@@ -94,6 +94,8 @@ function withImportedData(local) {
     return withDemoQuizzes(merged);
 }
 
+const overviewSubjectLimit = 8;
+const overviewWorkLimit = 4;
 const CodeEditor = React.lazy(() => import('./CodeEditor'));
 
 const deadlineOf = (work) => Date.parse(work.dueAt);
@@ -943,7 +945,7 @@ function Workspace({onLogout}) {
     const table = (
         <CatalogueTable
             label={assessments ? assessmentPage : 'Практические работы'}
-            rows={displayWorks}
+            rows={overview ? displayWorks.slice(0, overviewWorkLimit) : displayWorks}
             onOpen={open}
             icon={(work) => workIcon(work, Boolean(selected))}
             subjectLabel={(w) => subject(w.subject).title}
@@ -1147,8 +1149,8 @@ function Workspace({onLogout}) {
                 <h1 className="visuallyHidden">{page}</h1>
             )}
             {!selected && (
-                <section>
-                    {page === 'Главная' && (
+                <section className={overview ? 'overviewSubjects' : undefined}>
+                    {overview && (
                         <div className="sectionTitle">
                             <h2>Предметы</h2>
                             <Button view="flat" onClick={() => go('Предметы')}>
@@ -1160,7 +1162,11 @@ function Workspace({onLogout}) {
                         </div>
                     )}
                     {listedSubjects.length ? (
-                        renderCards(listedSubjects)
+                        renderCards(
+                            overview
+                                ? listedSubjects.slice(0, overviewSubjectLimit)
+                                : listedSubjects,
+                        )
                     ) : (
                         <p>Предметов пока нет.</p>
                     )}
@@ -1183,7 +1189,7 @@ function Workspace({onLogout}) {
                                 <Card className="workList">
                                     <CatalogueTable
                                         label={assessmentPage}
-                                        rows={upcomingAssessments}
+                                        rows={upcomingAssessments.slice(0, overviewWorkLimit)}
                                         icon={workIcon}
                                         onOpen={open}
                                         canOpen={(work) =>
