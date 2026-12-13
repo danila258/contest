@@ -13,6 +13,16 @@ export function CatalogueTable({
     emptyMessage,
     details,
 }) {
+    function title(row) {
+        const data = icon(row);
+        return (
+            <>
+                {data && <Icon data={data} />}
+                {row.title}
+            </>
+        );
+    }
+
     return (
         <Table
             aria-label={label}
@@ -37,13 +47,11 @@ export function CatalogueTable({
                         <div className="workName">
                             {canOpen && !canOpen(row) ? (
                                 <span className="catalogueTitle">
-                                    <Icon data={icon(row)} />
-                                    {row.title}
+                                    {title(row)}
                                 </span>
                             ) : (
                                 <button type="button" className="catalogueTitle">
-                                    <Icon data={icon(row)} />
-                                    {row.title}
+                                    {title(row)}
                                 </button>
                             )}
                             {subjectLabel && (

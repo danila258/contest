@@ -93,10 +93,11 @@ const workDate = (work) =>
         : new Date(work.dueAt).toLocaleString('ru-RU', {dateStyle: 'short', timeStyle: 'short'});
 const ico = (data, size = 18) => <Icon data={data} size={size} />;
 const opts = (labels) => labels.map((value) => ({value, content: value}));
-function workIcon(work) {
+function workIcon(work, showBook = true) {
     if (work.assessmentType === 'credit') return FileCheck;
     if (work.assessmentType === 'exam') return GraduationCap;
-    return work.activities ? BookOpen : work.question ? ListUl : Code;
+    if (work.activities) return showBook ? BookOpen : null;
+    return work.question ? ListUl : Code;
 }
 
 function useLocal(key, initial) {
@@ -925,7 +926,7 @@ function Workspace({onLogout}) {
             label={assessments ? assessmentPage : 'Практические работы'}
             rows={displayWorks}
             onOpen={open}
-            icon={workIcon}
+            icon={(work) => workIcon(work, Boolean(selected))}
             subjectLabel={(w) => subject(w.subject).title}
             emptyMessage={
                 catalogue &&
