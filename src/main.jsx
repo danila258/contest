@@ -49,6 +49,7 @@ import {WorkStart} from './WorkStart';
 import {AssignmentDetails} from './AssignmentDetails';
 import {AppearanceProvider} from './Appearance';
 import {assessmentPage, numberRetakes, openAssessment} from './assessment';
+import {WorkHeaderActions} from './WorkHeaderActions';
 import {WorkspacePage} from './WorkspacePage';
 import {demoGroup, demoStudent, demoTeacher, studentHasAccess} from './subjectOptions';
 import {
@@ -1026,11 +1027,6 @@ function Workspace({onLogout}) {
             </article>,
         );
     }
-    const subjectAction = teacher && (
-        <Button view={selected ? 'outlined' : 'action'} onClick={() => showSettings(true)}>
-            {selected ? 'Настройки предмета' : 'Создать предмет'}
-        </Button>
-    );
     if (page === 'Предметы' && !selected) {
         const subjectYear = selectedSubjectYear ?? current.academicYear;
         const years = [
@@ -1072,7 +1068,11 @@ function Workspace({onLogout}) {
                         ]}
                         onUpdate={([semester]) => setSubjectSemester(semester)}
                     />
-                    {subjectAction}
+                    {teacher && (
+                        <Button view="action" onClick={() => showSettings(true)}>
+                            Создать предмет
+                        </Button>
+                    )}
                 </div>
                 <TextInput
                     controlProps={{'aria-label': 'Поиск по предметам'}}
@@ -1104,12 +1104,11 @@ function Workspace({onLogout}) {
                         </p>
                     </div>
                     {teacher && (
-                        <div className="assignmentControls">
-                            <Button view="outlined" onClick={() => showSettings('copy')}>
-                                Копировать предмет
-                            </Button>
-                            {subjectAction}
-                        </div>
+                        <WorkHeaderActions
+                            menuLabel="Действия с предметом"
+                            onEdit={() => showSettings(true)}
+                            onCopy={() => showSettings('copy')}
+                        />
                     )}
                 </div>
             ) : (
