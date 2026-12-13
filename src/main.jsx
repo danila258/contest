@@ -148,7 +148,7 @@ function App() {
 
 function Workspace({onLogout}) {
     const [compactNavigation, setCompactNavigation] = useState(false);
-    const [page, pageSet] = useState('Обзор'),
+    const [page, pageSet] = useState('Главная'),
         [selected, select] = useState(null),
         [filter, filterSet] = useState('Все статусы');
     const [role, roleSet] = useLocal('practice.role', 'Студент'),
@@ -325,7 +325,7 @@ function Workspace({onLogout}) {
     }
     const current = currentSemester();
     const listedSubjects =
-        page === 'Обзор' ? all.filter((s) => inCurrentSemester(s, current)) : all;
+        page === 'Главная' ? all.filter((s) => inCurrentSemester(s, current)) : all;
     const subject = (id) => listedSubjects.find((s) => s.id === id);
     function state(work) {
         const decision = work.review && studentDecision(work);
@@ -347,7 +347,7 @@ function Workspace({onLogout}) {
         if (Object.hasOwn(starts, work.id) || Object.hasOwn(drafts, work.id)) return 'В работе';
         return work.state === 'Доступна' ? availability : (work.state ?? availability);
     }
-    const overview = page === 'Обзор';
+    const overview = page === 'Главная';
     const visibleWorks = works.filter((w) => {
         if (Boolean(w.assessmentType) !== assessments || !subject(w.subject)) return false;
         const opened = !w.awaitingOpening && (!w.opensAt || Date.parse(w.opensAt) <= now);
@@ -398,7 +398,7 @@ function Workspace({onLogout}) {
         label: selected
             ? 'К предмету'
             : overview
-              ? 'К обзору'
+              ? 'На главную'
               : assessments
                 ? 'К зачетам и экзаменам'
                 : 'К работам',
@@ -468,7 +468,7 @@ function Workspace({onLogout}) {
                 teacher={teacher}
                 onSwitchRole={() => {
                     roleSet(teacher ? 'Студент' : 'Преподаватель');
-                    go('Обзор');
+                    go('Главная');
                 }}
                 onLogout={onLogout}
                 compact={compactNavigation}
@@ -1117,7 +1117,7 @@ function Workspace({onLogout}) {
             )}
             {!selected && (
                 <section>
-                    {page === 'Обзор' && (
+                    {page === 'Главная' && (
                         <div className="sectionTitle">
                             <h2>Предметы</h2>
                             <Button view="flat" onClick={() => go('Предметы')}>

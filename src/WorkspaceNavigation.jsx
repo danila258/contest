@@ -9,17 +9,17 @@ import {
     Sun,
     Code,
     Database,
-    GraduationCap,
+    BookOpen,
     House,
-    ListCheck,
+    PencilToSquare,
     Medal,
 } from '@gravity-ui/icons';
 
 const narrowScreen = window.matchMedia('(max-width: 880px)');
 const pages = [
-    {id: 'Обзор', icon: House},
-    {id: 'Предметы', icon: GraduationCap},
-    {id: 'Практические работы', icon: ListCheck},
+    {id: 'Главная', icon: House},
+    {id: 'Предметы', icon: BookOpen},
+    {id: 'Практические работы', icon: PencilToSquare},
     {id: assessmentPage, icon: Medal},
 ];
 
@@ -114,7 +114,7 @@ export function WorkspaceNavigation({
             ]}
         />
     );
-    const logo = {text: 'Контест', textSize: 20, icon: Code, onClick: () => go('Обзор')};
+    const logo = {text: 'Контест', textSize: 20, icon: Code, onClick: () => go('Главная')};
     return mobile ? (
         <MobileHeader
             logo={logo}
