@@ -1,7 +1,7 @@
 import {SearchInput, SearchableSelect} from './SearchInput';
 import {CreateButton} from './CreateButton';
 import {OptionWidthSelect} from './OptionWidthSelect';
-import {Code, ListUl, Plus} from '@gravity-ui/icons';
+import {ListCheck, Plus, Terminal} from '@gravity-ui/icons';
 import {CatalogueTable} from './CatalogueTable';
 import {SubjectFilter} from './SubjectFilter';
 import {subjectSelectLabel} from './semester';
@@ -309,7 +309,7 @@ export function TaskBank({
                 onOpen={(row) =>
                     row.kind === 'theory' || !row.kind ? editExisting(row) : setPreview(row)
                 }
-                icon={(row) => (row.kind === 'program' ? Code : ListUl)}
+                icon={(row) => (row.kind === 'program' ? Terminal : ListCheck)}
                 details={(row) =>
                     (row.kind === 'theory' || !row.kind) && <PromptPreview source={row.prompt} />
                 }
