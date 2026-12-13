@@ -13,7 +13,7 @@ export function WorkBreadcrumbs({work, subject, onOpenSubject, back}) {
         : work.title;
     return (
         <>
-            {back && <HeaderBackButton action={back} iconOnly />}
+            {back && <HeaderBackButton action={back} />}
             <h1 className="visuallyHidden" id="workspace-page-title">
                 {work.title}
             </h1>

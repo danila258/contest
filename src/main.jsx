@@ -403,7 +403,7 @@ function Workspace({onLogout}) {
             : overview
               ? 'На главную'
               : assessments
-                ? 'К зачетам и экзаменам'
+                ? 'К зачётам и экзаменам'
                 : 'К работам',
         onClick: () => open(null),
     };
