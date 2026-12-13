@@ -1,30 +1,42 @@
-import React from 'react';
-import {Label, Text} from '@gravity-ui/uikit';
-import {useVisibleLabels} from './useVisibleLabels';
+import React, {useLayoutEffect, useRef} from 'react';
+import {Text, useCollapseChildren} from '@gravity-ui/uikit';
 
 export function WorkLabels({works}) {
-    const {row, labels, counter, limit} = useVisibleLabels(works);
     if (!works.length) return <Text color="secondary">Не прикреплено</Text>;
-    const hidden = works.length - limit;
-    const badges = works.map((work) => (
-        <Label key={work.id} size="s">
-            {work.title}
-        </Label>
-    ));
+    return <WorkTitles works={works} />;
+}
+
+function WorkTitles({works}) {
+    const containerRef = useRef(null);
+    const counterRef = useRef(null);
+    const {visibleCount, recalculate} = useCollapseChildren({
+        containerRef,
+        preservedRefs: [counterRef],
+        minCount: 1,
+        maxCount: works.length,
+        getChildWidth: (child) => child.scrollWidth,
+    });
+    const titles = works.map((work) => work.title).join('\n');
+    useLayoutEffect(recalculate, [recalculate, titles]);
+
+    const hidden = works.length - visibleCount;
     return (
-        <div className="groupLabels workLabels" ref={row}>
-            {badges.slice(0, limit)}
+        <div className="workLabels" ref={containerRef} title={titles}>
+            {works.slice(0, visibleCount).map((work, index) => (
+                <span key={work.id}>
+                    {index > 0 && (
+                        <span className="workSeparator" aria-hidden="true">
+                            |
+                        </span>
+                    )}
+                    {work.title}
+                </span>
+            ))}
             {hidden > 0 && (
-                <Text variant="body-1" color="primary">
-                    ещё {hidden}
+                <Text ref={counterRef} className="workOverflow" color="secondary">
+                    +{hidden}
                 </Text>
             )}
-            <div aria-hidden="true" className="groupMeasure" ref={labels}>
-                {badges}
-            </div>
-            <span aria-hidden="true" className="groupMeasure">
-                <Text ref={counter} variant="body-1" />
-            </span>
         </div>
     );
 }

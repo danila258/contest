@@ -262,7 +262,7 @@ export function TaskBank({
             />
         );
     return renderWorkspace(
-        <article className="bankPage">
+        <article className="bankPage taskBank">
             <h1>Банк задач и тестов</h1>
             <div className="assignmentControls">
                 <SubjectFilter subjects={orderedSubjects} value={subject} onChange={setSubject} />
@@ -317,7 +317,7 @@ export function TaskBank({
                     {
                         id: 'works',
                         name: 'Связанные работы',
-                        width: '50%',
+                        className: 'linkedWorksCell',
                         template: (row) => <WorkLabels works={byMaterial.get(row)} />,
                     },
                 ]}

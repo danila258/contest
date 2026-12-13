@@ -1220,8 +1220,47 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     margin-top: 16px;
 }
 
+.taskBank {
+    container: task-bank / inline-size;
+}
+
+.linkedWorksCell {
+    width: 68%;
+    max-width: 0;
+}
+
+@container task-bank (width < 900px) {
+    .linkedWorksCell {
+        width: 60%;
+    }
+}
+
+@container task-bank (width < 600px) {
+    .linkedWorksCell {
+        width: 50%;
+    }
+}
+
+.workSeparator {
+    padding-inline: var(--g-spacing-2);
+    color: var(--g-color-text-hint);
+}
+
 .workLabels {
     contain: inline-size;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.workLabels > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.workOverflow {
+    flex: none;
+    padding-inline-start: var(--g-spacing-2);
 }
 
 .submissionReview pre {
