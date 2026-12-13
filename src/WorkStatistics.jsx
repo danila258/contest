@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Avatar, Card, Icon, Label, Select, Table, Text, TextInput} from '@gravity-ui/uikit';
-import {Code, ListUl, Magnifier} from '@gravity-ui/icons';
+import {ListCheck, Magnifier, Terminal} from '@gravity-ui/icons';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {ReviewHeader, ReviewMetric} from './ReviewLayout';
 import {OptionWidthSelect} from './OptionWidthSelect';
@@ -142,7 +142,7 @@ export function WorkStatistics({
                                 name: () => (
                                     <span className="resultColumn">
                                         <Icon
-                                            data={item.kind === 'quiz' ? ListUl : Code}
+                                            data={item.kind === 'quiz' ? ListCheck : Terminal}
                                             size={14}
                                         />
                                         {item.title}
