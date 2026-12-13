@@ -2,6 +2,7 @@ import {SearchInput} from './SearchInput';
 import React, {useState} from 'react';
 import {Avatar, Card, Icon, Label, Select, Table, Text} from '@gravity-ui/uikit';
 import {ListCheck, Terminal} from '@gravity-ui/icons';
+import {formatWorkPeriod} from './workPeriod';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {ReviewHeader, ReviewMetric} from './ReviewLayout';
 import {OptionWidthSelect} from './OptionWidthSelect';
@@ -26,6 +27,7 @@ function activityResult(activity) {
 }
 
 export function WorkStatistics({
+    work,
     rows,
     breadcrumbs,
     onSelect,
@@ -37,6 +39,7 @@ export function WorkStatistics({
     const [query, setQuery] = useState('');
     const [group, setGroup] = useState('');
     const [progress, setProgress] = useState('');
+    const period = formatWorkPeriod(work);
     const submitted = rows.filter((row) => row.attempts > 0);
     const reviewed = submitted.filter((row) => row.decision);
     const items = new Map(rows.flatMap((row) => row.activities.map(({item}) => [item.id, item])));
@@ -58,12 +61,20 @@ export function WorkStatistics({
             </ReviewHeader>
             <article className="resultsBody">
                 <section className="resultTotals" aria-label="Сводка по студентам">
-                    <ReviewMetric name="Отправили решения" value={submitted.length} />
-                    <ReviewMetric name="Проверено" value={reviewed.length} color="positive" />
+                    <ReviewMetric
+                        name="Период проведения"
+                        value={period.dates}
+                        variant="subheader-2"
+                        detail={period.times}
+                    />
+                    <ReviewMetric
+                        name="Отправили решения"
+                        value={`${submitted.length} из ${rows.length}`}
+                    />
+                    <ReviewMetric name="Проверено" value={reviewed.length} />
                     <ReviewMetric
                         name="Ожидают проверки"
                         value={submitted.length - reviewed.length}
-                        color="warning"
                     />
                 </section>
                 <div className="resultsToolbar">

@@ -1351,7 +1351,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 .resultTotals {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .resultTotals .reviewMetric {
@@ -1461,6 +1461,12 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 .workBreadcrumbs {
     flex: 1 1 0;
     min-width: 0;
+}
+
+@media (max-width: 960px) {
+    .resultTotals {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 640px) {

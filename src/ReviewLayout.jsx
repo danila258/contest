@@ -16,15 +16,18 @@ export function ReviewHeader({back, breadcrumbs, title, children}) {
     );
 }
 
-export function ReviewMetric({name, value, color}) {
+export function ReviewMetric({name, value, variant = 'header-2', detail}) {
     return (
         <Card view="outlined" className="reviewMetric">
             <Text variant="body-1" color="secondary">
                 {name}
             </Text>
-            <Text variant="header-2" color={color}>
-                {value}
-            </Text>
+            <Text variant={variant}>{value}</Text>
+            {detail && (
+                <Text variant="caption-2" color="secondary">
+                    {detail}
+                </Text>
+            )}
         </Card>
     );
 }

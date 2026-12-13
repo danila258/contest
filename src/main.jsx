@@ -737,6 +737,7 @@ function Workspace({onLogout}) {
                         <WorkStatistics
                             key={active.id}
                             breadcrumbs={workBreadcrumbs}
+                            work={active}
                             rows={roster}
                             onSelect={setReviewStudent}
                             onEdit={editWork}
