@@ -1135,10 +1135,10 @@ function Workspace({onLogout}) {
                         <div className="sectionTitle">
                             <h2>Предметы</h2>
                             <Button view="flat" onClick={() => go('Предметы')}>
+                                Все предметы
                                 <Button.Icon>
                                     <Icon data={ChevronRight} />
                                 </Button.Icon>
-                                Все предметы
                             </Button>
                         </div>
                     )}
@@ -1156,10 +1156,10 @@ function Workspace({onLogout}) {
                             <div className="sectionTitle">
                                 <h2>Зачёты и экзамены</h2>
                                 <Button view="flat" onClick={() => go(assessmentPage)}>
+                                    Все зачёты и экзамены
                                     <Button.Icon>
                                         <Icon data={ChevronRight} />
                                     </Button.Icon>
-                                    Все зачёты и экзамены
                                 </Button>
                             </div>
                             <Card className="workList">
@@ -1195,10 +1195,10 @@ function Workspace({onLogout}) {
                                 {!teacher && !overview && filters}
                                 {overview && (
                                     <Button view="flat" onClick={() => go('Практические работы')}>
+                                        Все практические работы
                                         <Button.Icon>
                                             <Icon data={ChevronRight} />
                                         </Button.Icon>
-                                        Все практические работы
                                     </Button>
                                 )}
                                 {teacher && selected && (
