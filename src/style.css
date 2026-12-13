@@ -1357,6 +1357,8 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 .resultStudentCell:not(:last-child) {
+    width: 16rem;
+    min-width: 16rem;
     border-inline-end: 1px solid var(--g-color-line-generic);
 }
 
@@ -1367,6 +1369,8 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 
 .resultPerson {
     position: relative;
+    white-space: normal;
+    overflow-wrap: anywhere;
     display: grid;
     justify-items: start;
     padding-inline-start: var(--g-spacing-2);
