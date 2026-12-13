@@ -1,35 +1,16 @@
 import React from 'react';
-import {Button, Card, Icon, Text} from '@gravity-ui/uikit';
-import {ArrowLeft, ChevronRight} from '@gravity-ui/icons';
+import {Card, Text} from '@gravity-ui/uikit';
+import {HeaderBackButton} from './HeaderBackButton';
 
-export function ReviewHeader({back, context, onContextClick, title, children}) {
+export function ReviewHeader({back, breadcrumbs, title, children}) {
     return (
         <header className="resultsHeader">
-            {back && (
-                <Button
-                    view="flat"
-                    onClick={back.onClick}
-                    aria-label={back.label}
-                    title={back.label}
-                >
-                    <Button.Icon>
-                        <Icon data={ArrowLeft} />
-                    </Button.Icon>
-                    {back.label}
-                </Button>
+            {back && <HeaderBackButton action={back} />}
+            {breadcrumbs || (
+                <Text as="h1" variant="subheader-3">
+                    {title}
+                </Text>
             )}
-            {context &&
-                (onContextClick ? (
-                    <Button view="flat" onClick={onContextClick}>
-                        {context}
-                    </Button>
-                ) : (
-                    <Text color="secondary">{context}</Text>
-                ))}
-            {context && <Icon data={ChevronRight} size={14} />}
-            <Text as="h1" variant="subheader-3">
-                {title}
-            </Text>
             {children && <div className="resultsActions">{children}</div>}
         </header>
     );

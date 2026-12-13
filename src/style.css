@@ -588,6 +588,17 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     background: var(--g-color-base-background);
 }
 
+.headerBack {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--g-spacing-3);
+}
+
+.headerBackDivider {
+    height: 24px;
+}
+
 .workspacePageHeader,
 .workspacePageActions {
     padding: 12px var(--page-gutter);
@@ -1275,6 +1286,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 .resultsHeader {
+    column-gap: var(--g-spacing-3);
     flex-wrap: wrap;
     min-height: 58px;
     padding: var(--g-spacing-3) var(--g-spacing-6);
@@ -1428,10 +1440,23 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     overflow-wrap: anywhere;
 }
 
-@media (max-width: 760px) {
-    .resultsHeader:has(.workHeaderActions) h1 {
-        flex: 1 1 55%;
-    }
+.subjectBreadcrumb {
+    --subject-link-highlight: var(--g-color-base-brand);
+}
+
+.g-root_theme_light .subjectBreadcrumb {
+    --subject-link-highlight: color-mix(in sRGB, var(--g-color-base-brand) 54%, #000);
+}
+
+.subjectBreadcrumb:not([aria-disabled]):is(:hover, :focus-visible) {
+    color: var(--subject-link-highlight);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.workBreadcrumbs {
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 @media (max-width: 640px) {

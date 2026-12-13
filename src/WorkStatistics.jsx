@@ -3,7 +3,6 @@ import {Avatar, Card, Icon, Label, Select, Table, Text, TextInput} from '@gravit
 import {Code, ListUl, Magnifier} from '@gravity-ui/icons';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {ReviewHeader, ReviewMetric} from './ReviewLayout';
-import {subjectSelectLabel} from './semester';
 import {OptionWidthSelect} from './OptionWidthSelect';
 
 function activityResult(activity) {
@@ -27,10 +26,7 @@ function activityResult(activity) {
 
 export function WorkStatistics({
     rows,
-    work,
-    subject,
-    back,
-    onOpenSubject,
+    breadcrumbs,
     onSelect,
     onEdit,
     onCopy,
@@ -56,12 +52,7 @@ export function WorkStatistics({
     );
     return (
         <>
-            <ReviewHeader
-                back={back}
-                context={subjectSelectLabel(subject)}
-                onContextClick={onOpenSubject}
-                title={work.title}
-            >
+            <ReviewHeader breadcrumbs={breadcrumbs}>
                 <WorkHeaderActions onEdit={onEdit} onCopy={onCopy} editBlocked={editBlocked} />
             </ReviewHeader>
             <article className="resultsBody">

@@ -1,10 +1,11 @@
 import React from 'react';
-import {Button, Icon, Text} from '@gravity-ui/uikit';
-import {ArrowLeft} from '@gravity-ui/icons';
+import {Text} from '@gravity-ui/uikit';
+import {HeaderBackButton} from './HeaderBackButton';
 
 export function WorkspacePage({
     title,
     returnAction,
+    breadcrumbs,
     headerActions,
     actions,
     wide = false,
@@ -23,17 +24,12 @@ export function WorkspacePage({
             aria-labelledby="workspace-page-title"
         >
             <header className="workspacePageHeader">
-                {returnAction && (
-                    <Button view="flat" size="l" onClick={returnAction.onClick}>
-                        <Button.Icon>
-                            <Icon data={ArrowLeft} />
-                        </Button.Icon>
-                        {returnAction.label}
-                    </Button>
+                {!breadcrumbs && returnAction && <HeaderBackButton action={returnAction} />}
+                {breadcrumbs || (
+                    <Text as="h1" variant="header-2" id="workspace-page-title">
+                        {title}
+                    </Text>
                 )}
-                <Text as="h1" variant="header-2" id="workspace-page-title">
-                    {title}
-                </Text>
                 {headerActions}
             </header>
             <div className="workspacePageBody">{children}</div>

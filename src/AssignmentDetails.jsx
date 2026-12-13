@@ -22,6 +22,7 @@ export function AssignmentDetails({
     onEdit,
     onCopy,
     returnAction,
+    breadcrumbs,
 }) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [query, setQuery] = useState('');
@@ -53,6 +54,7 @@ export function AssignmentDetails({
             scrollHeader={!teacher}
             title={work.title}
             returnAction={returnAction}
+            breadcrumbs={breadcrumbs}
             headerActions={
                 teacher && (
                     <WorkHeaderActions onEdit={onEdit} onCopy={onCopy} editBlocked={editBlocked} />
@@ -79,7 +81,7 @@ export function AssignmentDetails({
             }
         >
             <div className={teacher ? 'subjectInfo' : 'studentWorkBody'}>
-                <WorkSubject subject={subject} />
+                {!breadcrumbs && <WorkSubject subject={subject} />}
                 {teacher && (work.awaitingOpening || work.plannedStart) && (
                     <p>
                         Плановое начало — {formatWorkDate(work.plannedStart ?? work.opensAt)}.

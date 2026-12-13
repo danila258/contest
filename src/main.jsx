@@ -50,6 +50,7 @@ import {WorkStart} from './WorkStart';
 import {AssignmentDetails} from './AssignmentDetails';
 import {AppearanceProvider} from './Appearance';
 import {assessmentPage, numberRetakes, openAssessment} from './assessment';
+import {WorkBreadcrumbs} from './WorkBreadcrumbs';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {WorkspacePage} from './WorkspacePage';
 import {demoGroup, demoStudent, demoTeacher, studentHasAccess} from './subjectOptions';
@@ -406,6 +407,18 @@ function Workspace({onLogout}) {
                 : 'К работам',
         onClick: () => open(null),
     };
+    const workBreadcrumbs = teacher && active && (
+        <WorkBreadcrumbs
+            work={active}
+            subject={subjectsById.get(active.subject)}
+            back={selected ? undefined : returnAction}
+            onOpenSubject={
+                selected
+                    ? returnAction.onClick
+                    : () => go('Предметы', subjectsById.get(active.subject))
+            }
+        />
+    );
     function submit() {
         const submittedAt = Date.now();
         if (submittedAt >= deadlineOf(active)) {
@@ -716,14 +729,7 @@ function Workspace({onLogout}) {
                     <div hidden={Boolean(reviewing)}>
                         <WorkStatistics
                             key={active.id}
-                            work={active}
-                            subject={subject(active.subject)}
-                            back={selected ? undefined : returnAction}
-                            onOpenSubject={
-                                selected
-                                    ? returnAction.onClick
-                                    : () => go('Предметы', subject(active.subject))
-                            }
+                            breadcrumbs={workBreadcrumbs}
                             rows={roster}
                             onSelect={setReviewStudent}
                             onEdit={editWork}
@@ -756,6 +762,7 @@ function Workspace({onLogout}) {
         }
         return (
             <AssignmentDetails
+                breadcrumbs={workBreadcrumbs}
                 renderActivityWorks={renderActivityWorks}
                 work={active}
                 subject={subject(active.subject)}
