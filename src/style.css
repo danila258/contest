@@ -220,6 +220,23 @@ h2 {
     margin-top: 32px;
 }
 
+.emptyOverview {
+    --g-card-border-radius: 12px;
+    --g-card-background-color: var(--g-color-base-background);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--g-spacing-2);
+    min-height: 96px;
+    padding: var(--g-spacing-3);
+    font-size: 15px;
+    line-height: 20px;
+    text-align: center;
+    color: var(--g-color-text-secondary);
+}
+
 .workList {
     overflow: auto;
 }

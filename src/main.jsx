@@ -15,7 +15,17 @@ import {
     ToasterProvider,
     ToasterComponent,
 } from '@gravity-ui/uikit';
-import {ArrowLeft, BookOpen, ChevronRight, Code, FileCheck, GraduationCap, ListUl} from '@gravity-ui/icons';
+import {
+    ArrowLeft,
+    BookOpen,
+    ChevronRight,
+    Code,
+    FileCheck,
+    GraduationCap,
+    ListUl,
+    Medal,
+    PencilToSquare,
+} from '@gravity-ui/icons';
 import '@gravity-ui/uikit/styles/fonts.css';
 import '@gravity-ui/uikit/styles/styles.css';
 import './style.css';
@@ -153,6 +163,15 @@ function App() {
                 setSignedIn(false);
             }}
         />
+    );
+}
+
+function EmptyOverview({icon, children}) {
+    return (
+        <Card view="outlined" className="emptyOverview">
+            <Icon data={icon} size={32} />
+            {children}
+        </Card>
     );
 }
 
@@ -935,9 +954,7 @@ function Workspace({onLogout}) {
                     assessmentTypeFilter ||
                     filter !== 'Все статусы')
                     ? 'По выбранным условиям работ нет.'
-                    : overview
-                      ? 'Сейчас нет работ, доступных для сдачи.'
-                      : 'Работ пока нет.'
+                    : 'Работ пока нет.'
             }
             columns={[
                 ...(assessments
@@ -1162,30 +1179,36 @@ function Workspace({onLogout}) {
                                     </Button.Icon>
                                 </Button>
                             </div>
-                            <Card className="workList">
-                                <CatalogueTable
-                                    label="Зачёты и экзамены"
-                                    rows={upcomingAssessments}
-                                    icon={workIcon}
-                                    onOpen={open}
-                                    canOpen={(work) =>
-                                        teacher ||
-                                        (!work.awaitingOpening && Date.parse(work.opensAt) <= now)
-                                    }
-                                    emptyMessage="Предстоящих и текущих аттестаций нет."
-                                    columns={[
-                                        {
-                                            id: 'start',
-                                            name: 'Начало',
-                                            template: (work) =>
-                                                new Date(work.opensAt).toLocaleString('ru-RU', {
-                                                    dateStyle: 'short',
-                                                    timeStyle: 'short',
-                                                }),
-                                        },
-                                    ]}
-                                />
-                            </Card>
+                            {upcomingAssessments.length ? (
+                                <Card className="workList">
+                                    <CatalogueTable
+                                        label="Зачёты и экзамены"
+                                        rows={upcomingAssessments}
+                                        icon={workIcon}
+                                        onOpen={open}
+                                        canOpen={(work) =>
+                                            teacher ||
+                                            (!work.awaitingOpening &&
+                                                Date.parse(work.opensAt) <= now)
+                                        }
+                                        columns={[
+                                            {
+                                                id: 'start',
+                                                name: 'Начало',
+                                                template: (work) =>
+                                                    new Date(work.opensAt).toLocaleString('ru-RU', {
+                                                        dateStyle: 'short',
+                                                        timeStyle: 'short',
+                                                    }),
+                                            },
+                                        ]}
+                                    />
+                                </Card>
+                            ) : (
+                                <EmptyOverview icon={Medal}>
+                                    Нет предстоящих зачётов и экзаменов
+                                </EmptyOverview>
+                            )}
                         </section>
                     )}
                     <section>
@@ -1211,7 +1234,13 @@ function Workspace({onLogout}) {
                                 )}
                             </div>
                         </div>
-                        <Card className="workList">{table}</Card>
+                        {overview && !displayWorks.length ? (
+                            <EmptyOverview icon={PencilToSquare}>
+                                Нет текущих практических работ
+                            </EmptyOverview>
+                        ) : (
+                            <Card className="workList">{table}</Card>
+                        )}
                     </section>
                 </div>
             )}
