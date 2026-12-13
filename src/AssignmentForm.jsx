@@ -1,3 +1,4 @@
+import {CreateButton} from './CreateButton';
 import {contentError, integerError} from './formValidation';
 import {ValidatedTextInput} from './ValidatedTextInput';
 import {OptionWidthSelect} from './OptionWidthSelect';
@@ -291,14 +292,15 @@ export function AssignmentForm({
                     <Button size="xl" onClick={onClose}>
                         Отмена
                     </Button>
-                    <Button
+                    <CreateButton
+                        creating={copying || !initialWork}
                         size="xl"
                         view="action"
                         type="submit"
                         extraProps={{form: 'assignment-form'}}
                     >
                         {copying ? 'Создать копию' : initialWork ? 'Сохранить' : 'Создать'}
-                    </Button>
+                    </CreateButton>
                 </>
             }
         >
@@ -556,13 +558,13 @@ export function AssignmentForm({
                                 ['quiz', 'Добавить тест'],
                                 ['program', 'Добавить задачу'],
                             ].map(([kind, label]) => (
-                                <Button
+                                <CreateButton
                                     key={kind}
                                     size="l"
                                     onClick={() => setItems([...items, newActivity(kind)])}
                                 >
                                     {label}
-                                </Button>
+                                </CreateButton>
                             ))}
                         </div>
                     </>

@@ -1,3 +1,4 @@
+import {CreateButton} from './CreateButton';
 import {ValidatedTextInput} from './ValidatedTextInput';
 import {OptionWidthSelect} from './OptionWidthSelect';
 import React, {lazy, Suspense, useId, useState} from 'react';
@@ -190,9 +191,11 @@ function Quiz({item, update, submitted}) {
                             </Text>
                         )}
                     <div className="assignmentControls">
-                        <Button onClick={() => change(q, {answers: [...q.answers, answer()]})}>
+                        <CreateButton
+                            onClick={() => change(q, {answers: [...q.answers, answer()]})}
+                        >
                             Добавить вариант
-                        </Button>
+                        </CreateButton>
                         <Button
                             disabled={item.questions.length === 1}
                             onClick={() =>
@@ -204,9 +207,9 @@ function Quiz({item, update, submitted}) {
                     </div>
                 </fieldset>
             ))}
-            <Button onClick={() => update({questions: [...item.questions, question()]})}>
+            <CreateButton onClick={() => update({questions: [...item.questions, question()]})}>
                 Добавить вопрос
-            </Button>
+            </CreateButton>
         </>
     );
 }
@@ -332,9 +335,11 @@ function Program({item, update, submitted}) {
                             </fieldset>
                         ))}
                         <div className="assignmentControls">
-                            <Button onClick={() => update({cases: [...item.cases, testCase()]})}>
+                            <CreateButton
+                                onClick={() => update({cases: [...item.cases, testCase()]})}
+                            >
                                 Добавить тест
-                            </Button>
+                            </CreateButton>
                         </div>
                     </div>
                 )}

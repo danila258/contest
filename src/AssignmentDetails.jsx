@@ -226,10 +226,10 @@ export function AssignmentDetails({
                                                 disabled={nextOption.disabled}
                                                 onClick={() => setSelectedIndex(selectedIndex + 1)}
                                             >
-                                                Следующее задание
-                                                <Button.Icon side="end">
+                                                <Button.Icon>
                                                     <Icon data={ChevronRight} />
                                                 </Button.Icon>
+                                                Следующее задание
                                             </Button>
                                         )}
                                     </nav>

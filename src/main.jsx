@@ -1,3 +1,4 @@
+import {CreateButton} from './CreateButton';
 import {OptionWidthSelect} from './OptionWidthSelect';
 import {newId} from './newId.js';
 import React, {useState} from 'react';
@@ -1001,7 +1002,7 @@ function Workspace({onLogout}) {
                     )}
                     {!teacher && filters}
                     {teacher && (
-                        <Button
+                        <CreateButton
                             view="action"
                             disabled={!all.length}
                             onClick={() => setCreatingWork(true)}
@@ -1009,7 +1010,7 @@ function Workspace({onLogout}) {
                             {assessments
                                 ? 'Создать зачёт или экзамен'
                                 : 'Создать практическую работу'}
-                        </Button>
+                        </CreateButton>
                     )}
                 </div>
                 <TextInput
@@ -1069,9 +1070,9 @@ function Workspace({onLogout}) {
                         onUpdate={([semester]) => setSubjectSemester(semester)}
                     />
                     {teacher && (
-                        <Button view="action" onClick={() => showSettings(true)}>
+                        <CreateButton view="action" onClick={() => showSettings(true)}>
                             Создать предмет
-                        </Button>
+                        </CreateButton>
                     )}
                 </div>
                 <TextInput
@@ -1120,8 +1121,10 @@ function Workspace({onLogout}) {
                         <div className="sectionTitle">
                             <h2>Предметы</h2>
                             <Button view="flat" onClick={() => go('Предметы')}>
+                                <Button.Icon>
+                                    <Icon data={ChevronRight} />
+                                </Button.Icon>
                                 Все предметы
-                                <Icon data={ChevronRight} />
                             </Button>
                         </div>
                     )}
@@ -1139,8 +1142,10 @@ function Workspace({onLogout}) {
                             <div className="sectionTitle">
                                 <h2>Зачёты и экзамены</h2>
                                 <Button view="flat" onClick={() => go(assessmentPage)}>
+                                    <Button.Icon>
+                                        <Icon data={ChevronRight} />
+                                    </Button.Icon>
                                     Все зачёты и экзамены
-                                    <Icon data={ChevronRight} />
                                 </Button>
                             </div>
                             <Card className="workList">
@@ -1176,14 +1181,19 @@ function Workspace({onLogout}) {
                                 {!teacher && !overview && filters}
                                 {overview && (
                                     <Button view="flat" onClick={() => go('Практические работы')}>
+                                        <Button.Icon>
+                                            <Icon data={ChevronRight} />
+                                        </Button.Icon>
                                         Все практические работы
-                                        <Icon data={ChevronRight} />
                                     </Button>
                                 )}
                                 {teacher && selected && (
-                                    <Button view="action" onClick={() => setCreatingWork(true)}>
+                                    <CreateButton
+                                        view="action"
+                                        onClick={() => setCreatingWork(true)}
+                                    >
                                         Создать практическую работу
-                                    </Button>
+                                    </CreateButton>
                                 )}
                             </div>
                         </div>

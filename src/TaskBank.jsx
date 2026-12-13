@@ -1,5 +1,6 @@
+import {CreateButton} from './CreateButton';
 import {OptionWidthSelect} from './OptionWidthSelect';
-import {Code, ListUl} from '@gravity-ui/icons';
+import {Code, ListUl, Plus} from '@gravity-ui/icons';
 import {CatalogueTable} from './CatalogueTable';
 import {SubjectFilter} from './SubjectFilter';
 import {subjectSelectLabel} from './semester';
@@ -8,7 +9,7 @@ import {savedActivity} from './activityData';
 import {YamlImport} from './YamlImport';
 import {readActivityDrafts} from './importData';
 import React, {lazy, Suspense, useState} from 'react';
-import {Button, DropdownMenu, Select, TextInput} from '@gravity-ui/uikit';
+import {Button, DropdownMenu, Icon, Select, TextInput} from '@gravity-ui/uikit';
 import {ActivityFields, Input, newActivity} from './AssignmentActivities';
 import {contentError} from './formValidation';
 import MarkdownContent from './MarkdownContent';
@@ -90,14 +91,15 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                 canSubmit && (
                     <>
                         {error && <span role="alert">{error}</span>}
-                        <Button
+                        <CreateButton
+                            creating={!initial.existing}
                             size="xl"
                             view="action"
                             type="submit"
                             extraProps={{form: 'bank-editor'}}
                         >
                             {initial.existing ? 'Сохранить изменения' : 'Создать'}
-                        </Button>
+                        </CreateButton>
                     </>
                 )
             }
@@ -275,13 +277,21 @@ export function TaskBank({
                 />
                 <DropdownMenu
                     renderSwitcher={(props) => (
-                        <Button {...props} view="action" aria-haspopup="menu">
+                        <CreateButton {...props} view="action" aria-haspopup="menu">
                             Создать задачу или тест
-                        </Button>
+                        </CreateButton>
                     )}
                     items={[
-                        {text: 'Задачу', action: () => edit(newActivity('program'))},
-                        {text: 'Тест', action: () => edit({...newActivity('quiz'), taskIds: []})},
+                        {
+                            text: 'Задачу',
+                            iconStart: <Icon data={Plus} />,
+                            action: () => edit(newActivity('program')),
+                        },
+                        {
+                            text: 'Тест',
+                            iconStart: <Icon data={Plus} />,
+                            action: () => edit({...newActivity('quiz'), taskIds: []}),
+                        },
                     ]}
                 />
             </div>

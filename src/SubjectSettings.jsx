@@ -1,3 +1,4 @@
+import {CreateButton} from './CreateButton';
 import {ValidatedTextInput} from './ValidatedTextInput';
 import {integerError} from './formValidation';
 import React, {useState} from 'react';
@@ -80,14 +81,15 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                     <Button size="xl" onClick={onClose}>
                         Отмена
                     </Button>
-                    <Button
+                    <CreateButton
+                        creating={copying || !subject}
                         size="xl"
                         view="action"
                         type="submit"
                         extraProps={{form: 'subject-settings'}}
                     >
                         {copying ? 'Создать копию' : subject ? 'Сохранить' : 'Создать'}
-                    </Button>
+                    </CreateButton>
                 </>
             }
         >
