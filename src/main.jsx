@@ -913,8 +913,7 @@ function Workspace({onLogout}) {
                         {teacher && <SubjectGroups groups={s.groups ?? [demoGroup]} />}
                         <div className="cardFoot">
                             <span>
-                                {ico(BookOpen, 15)} Работы:{' '}
-                                {visibleWorks.filter((w) => w.subject === s.id).length}
+                                Работы: {visibleWorks.filter((w) => w.subject === s.id).length}
                             </span>
                             {ico(ChevronRight, 16)}
                         </div>

@@ -184,12 +184,6 @@ h2 {
     padding-top: 12px;
 }
 
-.cardFoot span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
 .overviewWorks {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
