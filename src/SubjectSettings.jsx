@@ -1,3 +1,4 @@
+import {SearchableSelect} from './SearchInput';
 import {CreateButton} from './CreateButton';
 import {ValidatedTextInput} from './ValidatedTextInput';
 import {integerError} from './formValidation';
@@ -159,12 +160,11 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                 <div className="subjectAccess">
                     <fieldset>
                         <legend>Доступ для групп</legend>
-                        <Select
+                        <SearchableSelect
                             aria-label="Доступ для групп"
                             size="l"
                             width="max"
                             multiple
-                            filterable
                             hasCounter
                             placeholder="Выберите группы"
                             filterPlaceholder="Введите название группы"
@@ -178,12 +178,11 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                     </fieldset>
                     <fieldset>
                         <legend>Студенты с доступом</legend>
-                        <Select
+                        <SearchableSelect
                             aria-label="Студенты с доступом"
                             size="l"
                             width="max"
                             multiple
-                            filterable
                             hasCounter
                             placeholder="Выберите студентов"
                             filterPlaceholder="Введите ФИО"
@@ -206,12 +205,11 @@ export function SubjectSettings({existingSubjects, subject, copying = false, onS
                     </fieldset>
                     <fieldset className="teacherAccess">
                         <legend>Преподаватели с доступом</legend>
-                        <Select
+                        <SearchableSelect
                             aria-label="Преподаватели с доступом"
                             size="l"
                             width="max"
                             multiple
-                            filterable
                             hasCounter
                             filterPlaceholder="Введите имя или фамилию"
                             renderEmptyOptions={() => <span>Преподаватели не найдены</span>}

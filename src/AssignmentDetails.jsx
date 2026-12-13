@@ -1,5 +1,6 @@
+import {SearchInput, SearchableSelect} from './SearchInput';
 import React, {useState} from 'react';
-import {Button, Card, Icon, Menu, Select, Text, TextInput} from '@gravity-ui/uikit';
+import {Button, Card, Icon, Menu, Text} from '@gravity-ui/uikit';
 import {ChevronLeft, ChevronRight} from '@gravity-ui/icons';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {WorkspacePage} from './WorkspacePage';
@@ -125,7 +126,7 @@ export function AssignmentDetails({
                             <Card className="assignmentSidebar">
                                 <Text variant="subheader-2">Задания</Text>
                                 {options.length > 6 && (
-                                    <TextInput
+                                    <SearchInput
                                         placeholder="Найти задание"
                                         aria-label="Найти задание"
                                         value={query}
@@ -160,13 +161,12 @@ export function AssignmentDetails({
                                     <Text color="secondary">Заданий не найдено</Text>
                                 )}
                             </Card>
-                            <Select
+                            <SearchableSelect
                                 className="assignmentMobilePicker"
                                 label="Задание"
                                 aria-label="Выбрать задание"
                                 width="max"
                                 size="l"
-                                filterable
                                 value={[String(selectedIndex)]}
                                 onUpdate={([value]) => setSelectedIndex(Number(value))}
                                 options={options}

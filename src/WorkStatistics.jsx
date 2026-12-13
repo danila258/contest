@@ -1,6 +1,7 @@
+import {SearchInput} from './SearchInput';
 import React, {useState} from 'react';
-import {Avatar, Card, Icon, Label, Select, Table, Text, TextInput} from '@gravity-ui/uikit';
-import {ListCheck, Magnifier, Terminal} from '@gravity-ui/icons';
+import {Avatar, Card, Icon, Label, Select, Table, Text} from '@gravity-ui/uikit';
+import {ListCheck, Terminal} from '@gravity-ui/icons';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {ReviewHeader, ReviewMetric} from './ReviewLayout';
 import {OptionWidthSelect} from './OptionWidthSelect';
@@ -66,18 +67,13 @@ export function WorkStatistics({
                     />
                 </section>
                 <div className="resultsToolbar">
-                    <TextInput
+                    <SearchInput
                         className="resultsSearch"
                         value={query}
                         onUpdate={setQuery}
                         hasClear
                         placeholder="Найти студента"
                         controlProps={{'aria-label': 'Найти студента'}}
-                        startContent={
-                            <span aria-hidden="true" className="resultsSearchIcon">
-                                <Icon data={Magnifier} size={16} />
-                            </span>
-                        }
                     />
                     <Select
                         aria-label="Группа"

@@ -1,3 +1,4 @@
+import {SearchableSelect} from './SearchInput';
 import {CreateButton} from './CreateButton';
 import {contentError, integerError} from './formValidation';
 import {ValidatedTextInput} from './ValidatedTextInput';
@@ -12,7 +13,7 @@ import {
     scheduledMinutes,
 } from './assessment';
 import React, {useState} from 'react';
-import {Button, Checkbox, Disclosure, Select} from '@gravity-ui/uikit';
+import {Button, Checkbox, Disclosure} from '@gravity-ui/uikit';
 import {DateField, DatePicker} from '@gravity-ui/date-components';
 import {
     academicYearOf,
@@ -342,10 +343,9 @@ export function AssignmentForm({
                         <span>{subjectSelectLabel(subject)}</span>
                     ) : (
                         <>
-                            <Select
+                            <SearchableSelect
                                 width="max"
                                 aria-label="Предмет работы"
-                                filterable
                                 value={[subjectId]}
                                 options={subjects.map((s) => ({
                                     value: s.id,
@@ -516,11 +516,10 @@ export function AssignmentForm({
                             </fieldset>
                         ))}
                         <div className="assignmentPair">
-                            <Select
+                            <SearchableSelect
                                 width="max"
                                 aria-label="Прикрепить задачу из банка"
                                 placeholder="Прикрепить задачу из банка"
-                                filterable
                                 value={[]}
                                 options={bankTasks.map((task) => ({
                                     value: task.id,
@@ -533,11 +532,10 @@ export function AssignmentForm({
                                         setItems([...items, {...task, taskId: id, id: newId()}]);
                                 }}
                             />
-                            <Select
+                            <SearchableSelect
                                 width="max"
                                 aria-label="Прикрепить тест из банка"
                                 placeholder="Прикрепить тест из банка"
-                                filterable
                                 value={[]}
                                 options={bankQuizzes
                                     .filter((quiz) => quiz.kind === 'quiz')

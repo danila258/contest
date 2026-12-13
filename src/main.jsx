@@ -1,3 +1,4 @@
+import {SearchInput} from './SearchInput';
 import {CreateButton} from './CreateButton';
 import {OptionWidthSelect} from './OptionWidthSelect';
 import {newId} from './newId.js';
@@ -8,7 +9,6 @@ import {
     Button,
     Card,
     Text,
-    TextInput,
     Icon,
     Select,
     Toaster,
@@ -1020,7 +1020,7 @@ function Workspace({onLogout}) {
                         </CreateButton>
                     )}
                 </div>
-                <TextInput
+                <SearchInput
                     controlProps={{
                         'aria-label': assessments
                             ? 'Поиск по зачётам и экзаменам'
@@ -1082,7 +1082,7 @@ function Workspace({onLogout}) {
                         </CreateButton>
                     )}
                 </div>
-                <TextInput
+                <SearchInput
                     controlProps={{'aria-label': 'Поиск по предметам'}}
                     placeholder="Найти по названию предмета"
                     value={subjectQuery}

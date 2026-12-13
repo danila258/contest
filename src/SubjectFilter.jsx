@@ -1,12 +1,12 @@
+import {SearchableSelect} from './SearchInput';
 import React from 'react';
-import {Select} from '@gravity-ui/uikit';
 
 import {subjectSelectLabel} from './semester';
 
 export function SubjectFilter({subjects, value, onChange}) {
     const selected = subjects.find((subject) => subject.id === value);
     return (
-        <Select
+        <SearchableSelect
             className="subjectFilter"
             aria-label="Фильтр по предмету"
             title={selected ? subjectSelectLabel(selected) : undefined}
@@ -14,7 +14,6 @@ export function SubjectFilter({subjects, value, onChange}) {
             renderSelectedOption={({content}) => (
                 <span className="subjectFilterLabel">{content}</span>
             )}
-            filterable
             value={[value]}
             options={[
                 {value: '', content: 'Все предметы'},

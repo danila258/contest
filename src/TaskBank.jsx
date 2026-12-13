@@ -1,3 +1,4 @@
+import {SearchInput, SearchableSelect} from './SearchInput';
 import {CreateButton} from './CreateButton';
 import {OptionWidthSelect} from './OptionWidthSelect';
 import {Code, ListUl, Plus} from '@gravity-ui/icons';
@@ -9,7 +10,7 @@ import {savedActivity} from './activityData';
 import {YamlImport} from './YamlImport';
 import {readActivityDrafts} from './importData';
 import React, {lazy, Suspense, useState} from 'react';
-import {Button, DropdownMenu, Icon, Select, TextInput} from '@gravity-ui/uikit';
+import {Button, DropdownMenu, Icon} from '@gravity-ui/uikit';
 import {ActivityFields, Input, newActivity} from './AssignmentActivities';
 import {contentError} from './formValidation';
 import MarkdownContent from './MarkdownContent';
@@ -151,11 +152,10 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                 {!isTask && (
                     <fieldset>
                         <legend>Связанные задачи</legend>
-                        <Select
+                        <SearchableSelect
                             width="max"
                             aria-label="Связанные задачи"
                             multiple
-                            filterable
                             placeholder="Без привязки к задачам"
                             value={item.taskIds}
                             options={options(tasks)}
@@ -295,7 +295,7 @@ export function TaskBank({
                     ]}
                 />
             </div>
-            <TextInput
+            <SearchInput
                 controlProps={{'aria-label': 'Поиск по банку'}}
                 placeholder="Найти по названию или условию"
                 value={query}
