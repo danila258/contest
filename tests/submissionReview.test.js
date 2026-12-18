@@ -3,6 +3,8 @@ import test from 'node:test';
 import {
     activityStatus,
     invalidReviewText,
+    legacyAttempt,
+    legacyItem,
     studentFeedback,
     matchesProgress,
     passedActivity,
@@ -12,6 +14,20 @@ import {
     reviewVersion,
     summarize,
 } from '../src/submissionReview.js';
+
+test('student and teacher views reuse legacy snapshots without exposing hidden cases as examples', () => {
+    const task = {id: 'custom', task: 'Print a number', cases: [{input: 'hidden'}]};
+    assert.equal(legacyItem(task).example, undefined);
+    const entry = {answer: 'int main() {}', time: 123};
+    assert.deepEqual(legacyAttempt(task, entry).draft.sources, {'main.cpp': entry.answer});
+    assert.equal(entry.draft, undefined);
+    const quiz = {question: 'Choose', answers: ['0', '1'], correct: '0'};
+    const item = legacyItem(quiz);
+    const attempt = legacyAttempt(quiz, {answer: '0'});
+    assert.deepEqual(attempt.draft.answers[item.questions[0].id], ['0']);
+    assert.equal(attempt.score, 1);
+    assert.equal(legacyAttempt(quiz, {answer: '1'}).score, 0);
+});
 
 test('optional feedback accepts empty and multiline text but not whitespace alone', () => {
     assert.equal(invalidReviewText(''), false);

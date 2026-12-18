@@ -1,7 +1,8 @@
 import {exampleActivities} from './submissionReviewFixtures.js';
+import {works as demoWorks} from './data.js';
 import {demoStudent, studentHasAccess, students} from './subjectOptions.js';
 
-function legacyItem(work) {
+export function legacyItem(work) {
     return work.question
         ? {
               id: work.id,
@@ -19,10 +20,18 @@ function legacyItem(work) {
                   },
               ],
           }
-        : {id: work.id, title: work.title, kind: 'program'};
+        : {
+              id: work.id,
+              title: work.title,
+              kind: 'program',
+              prompt: work.task,
+              example:
+                  work.example ??
+                  demoWorks.find((demo) => demo.id === work.id && demo.task === work.task)?.example,
+          };
 }
 
-function legacyAttempt(work, attempt) {
+export function legacyAttempt(work, attempt) {
     const {answer} = attempt;
     if (answer == null) return attempt;
     return work.question

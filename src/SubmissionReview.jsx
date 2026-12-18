@@ -1,7 +1,7 @@
 import React, {useId, useRef, useState} from 'react';
 import {Button, Card, Dialog, Icon, Label, Select, Text, TextArea} from '@gravity-ui/uikit';
 import {ChevronDown, CircleCheck, Comment, ListCheck, Pencil, Terminal} from '@gravity-ui/icons';
-import {ReviewHeader, ReviewPanel} from './ReviewLayout';
+import {ActivityTab, ReviewHeader, ReviewPanel} from './ReviewLayout';
 import {ProgramReview} from './ProgramReview';
 import MarkdownContent from './MarkdownContent';
 import {correctSelection} from './studentAttempt';
@@ -293,27 +293,17 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                             ' · Отправок: ' +
                             history.length;
                         return (
-                            <Button
+                            <ActivityTab
                                 key={item.id}
-                                view="outlined"
+                                item={item}
                                 selected={index === i}
-                                title={item.title + ' · ' + description}
-                                aria-description={description}
+                                credited={status === 'Зачтено'}
+                                description={description}
                                 onClick={() => {
                                     setIndex(i);
                                     setVersion(null);
                                 }}
-                            >
-                                <Button.Icon>
-                                    <Icon
-                                        className={
-                                            status === 'Зачтено' ? 'reviewCredited' : undefined
-                                        }
-                                        data={item.kind === 'quiz' ? ListCheck : Terminal}
-                                    />
-                                </Button.Icon>
-                                {item.title}
-                            </Button>
+                            />
                         );
                     })}
                 </nav>

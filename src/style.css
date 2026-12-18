@@ -300,47 +300,12 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     padding: 16px;
 }
 
-.activity {
-    display: grid;
-    gap: 15px;
-    width: 100%;
-}
-
 .code-editor {
     width: 100%;
     height: clamp(220px, 48vh, 620px);
     margin-top: 6px;
     overflow: hidden;
     border-radius: 8px;
-}
-
-.activity > div {
-    min-width: 0;
-}
-
-.activity pre:not(.markdownContent pre) {
-    display: block;
-    width: 100%;
-    min-height: 150px;
-    margin-top: 6px;
-    padding: 13px;
-    background: var(--g-color-base-generic);
-    color: var(--g-color-text-primary);
-    border: none;
-    border-radius: 8px;
-    font: 14px/1.6 monospace;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.activity .note {
-    padding: 0;
-    font-size: 12px;
-}
-
-.activity label {
-    display: grid;
-    gap: 5px;
 }
 
 .subjectForm {
@@ -410,11 +375,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     --page-gutter: clamp(16px, 2vw, 36px);
 }
 
-.studentWorkBody {
-    display: grid;
-    gap: 8px;
-}
-
 .workSubject {
     overflow-wrap: anywhere;
 }
@@ -443,110 +403,9 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     margin-top: 16px;
 }
 
-.studentDates {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
-}
-
-.studentWorkBody > .studentAssignment {
-    margin-top: 12px;
-}
-
-.studentAssignment {
-    --rail-width: clamp(160px, 18vw, 300px);
-    grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--rail-width);
-    grid-template-areas: 'progress activity tasks';
-}
-
-@media (min-width: 761px) {
-    .studentAssignment:not(:has(> nav, > .singleAssignmentTask)) {
-        grid-template-columns: var(--rail-width) minmax(0, 1fr);
-        grid-template-areas: 'progress activity';
-    }
-}
-
-.studentAssignment > nav,
-.singleAssignmentTask {
-    grid-area: tasks;
-}
-
-.studentAssignment > .studentActivityPanel {
-    grid-area: activity;
-}
-
-.quizProgress {
-    grid-area: progress;
-    min-width: 0;
-    position: sticky;
-    top: 0;
-}
-
-.quizProgressCard {
-    display: grid;
-    gap: 12px;
-    padding: 12px;
-}
-
-.questionNumbers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    max-height: 45dvh;
-    overflow: auto;
-}
-
 .assignmentLayout > .g-card {
     padding: 16px;
     overflow-wrap: anywhere;
-}
-
-.assignmentLayout > nav {
-    min-width: 0;
-    position: sticky;
-    top: 0;
-}
-
-.assignmentSidebar {
-    display: grid;
-    gap: 8px;
-    padding: 12px;
-    max-height: 65dvh;
-    overflow-y: auto;
-}
-
-.assignmentSidebar .g-menu__item-content {
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-.assignmentLayout .assignmentMobilePicker {
-    display: none;
-}
-
-@media (max-width: 760px) {
-    .studentAssignment {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: 'tasks' 'progress' 'activity';
-    }
-    .studentAssignment:not(:has(> nav, > .singleAssignmentTask)) {
-        grid-template-areas: 'progress' 'activity';
-    }
-    .quizProgress {
-        position: static;
-    }
-    .questionNumbers {
-        max-height: 16dvh;
-    }
-    .assignmentLayout > nav {
-        position: static;
-    }
-    .assignmentLayout .assignmentSidebar {
-        display: none;
-    }
-    .assignmentLayout .assignmentMobilePicker {
-        display: inline-flex;
-    }
 }
 
 .markdownContent {
@@ -622,19 +481,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     overflow: visible;
 }
 
-.attemptContext {
-    position: sticky;
-    z-index: 1;
-    top: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--g-spacing-1) var(--g-spacing-2);
-    padding-block: var(--g-spacing-1);
-    background: var(--g-color-base-background);
-}
-
 .headerBack {
     display: flex;
     align-items: center;
@@ -673,10 +519,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 .workspacePageActions {
     justify-content: flex-end;
     border-top: 1px solid var(--g-color-line-generic);
-}
-
-.activity > .g-button {
-    justify-self: start;
 }
 
 .subjectAccess {
@@ -1144,62 +986,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     border-radius: 6px;
 }
 
-.studentActivity,
-.quizChoices {
-    display: grid;
-    gap: var(--g-spacing-3);
-    min-width: 0;
-}
-
-.studentActivityPanel {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.studentActivity {
-    padding: var(--g-spacing-4);
-}
-
-.activityToolbar {
-    justify-content: space-between;
-    margin-bottom: var(--g-spacing-3);
-}
-
-.activityToolbar h2 {
-    margin: 4px 0 0;
-}
-
-.studentActivity > .g-button,
-.studentActivity > .g-select {
-    justify-self: start;
-}
-
-.activityToolbar,
-.quizTimer,
-.activitySteps {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--g-spacing-2);
-}
-
-.studentActivity h3 {
-    margin: 0;
-}
-
-.quizTimer {
-    justify-content: flex-start;
-    font-variant-numeric: tabular-nums;
-}
-
-.activitySteps {
-    margin-top: var(--g-spacing-3);
-}
-
-.activitySteps .g-button_view_action {
-    margin-inline-start: auto;
-}
-
 .loginPage {
     min-height: 100dvh;
     display: grid;
@@ -1530,7 +1316,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     transform: rotate(180deg);
 }
 
-.reviewPanelHeading:hover {
+summary.reviewPanelHeading:hover {
     background: var(--g-color-base-simple-hover);
 }
 
@@ -1770,5 +1556,124 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 
     .reviewVersion {
         width: 100%;
+    }
+}
+
+.studentWorkspace .attemptContext,
+.studentEditorBar,
+.studentQuestionHeading,
+.studentQuestionFooter,
+.quizTimer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--g-spacing-2);
+}
+
+.studentWorkspace .attemptContext {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: var(--g-spacing-2) var(--g-spacing-4);
+    border-block-end: 1px solid var(--g-color-line-generic);
+    background: var(--g-color-base-background);
+}
+
+.quizTimer,
+.studentQuestionFooter .g-button_view_action,
+.studentWorkspace .reviewPanelHeading .g-button_view_flat {
+    margin-inline-start: auto;
+}
+
+.studentEditorBar > .g-text {
+    margin-inline: 0 auto;
+}
+
+.quizTimer {
+    font-variant-numeric: tabular-nums;
+}
+
+.studentEditorBar,
+.studentQuestionHeading,
+.studentQuestionFooter {
+    padding: var(--g-spacing-3) var(--g-spacing-4);
+}
+
+.studentEditorBar {
+    border-bottom: 1px solid var(--g-color-line-generic);
+}
+
+.reviewSource:has(.studentEditorBar) .code-editor {
+    height: clamp(280px, 42vh, 580px);
+}
+
+.studentQuestionFooter {
+    border-top: 1px solid var(--g-color-line-generic);
+}
+
+.studentWorkspace .studentQuestion {
+    padding: var(--g-spacing-6);
+    gap: var(--g-spacing-4);
+}
+
+.studentQuestion .markdownContent {
+    font-size: var(--g-text-body-2-font-size);
+}
+
+.studentQuestion .markdownContent > :first-child {
+    margin-top: 0;
+}
+
+.questionNumbers {
+    max-height: 18vh;
+    overflow: auto;
+}
+
+.quizChoices,
+.studentConsole,
+.studentConsole > div,
+.submissionHistory,
+.submissionSnapshot,
+.submissionList {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--g-spacing-3);
+    align-content: start;
+}
+
+.studentQuestion :is(.g-checkbox, .g-radio) {
+    padding: var(--g-spacing-3);
+    border: 1px solid var(--g-color-line-generic);
+    border-radius: var(--g-border-radius-m);
+    width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+}
+
+.studentQuestion :is(.g-checkbox, .g-radio):has(input:checked) {
+    border-color: var(--g-color-base-brand);
+    background: var(--g-color-base-generic-ultralight);
+}
+
+.studentConsole {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.submissionHistory {
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr);
+}
+
+.submissionList {
+    max-height: 45vh;
+    overflow: auto;
+}
+
+@container submission (max-width: 760px) {
+    .studentConsole,
+    .submissionHistory {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .studentWorkspace .studentQuestion {
+        padding: var(--g-spacing-4);
     }
 }

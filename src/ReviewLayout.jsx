@@ -1,6 +1,6 @@
 import React from 'react';
-import {ChevronDown} from '@gravity-ui/icons';
-import {Card, Icon, Text} from '@gravity-ui/uikit';
+import {ChevronDown, ListCheck, Terminal} from '@gravity-ui/icons';
+import {Button, Card, Icon, Text} from '@gravity-ui/uikit';
 import {HeaderBackButton} from './HeaderBackButton';
 
 export function ReviewHeader({back, breadcrumbs, title, children}) {
@@ -45,5 +45,26 @@ export function ReviewPanel({title, badge, children}) {
                 <div className="reviewPanelBody">{children}</div>
             </details>
         </Card>
+    );
+}
+
+export function ActivityTab({item, selected, disabled, credited, description, onClick}) {
+    return (
+        <Button
+            view="outlined"
+            selected={selected}
+            disabled={disabled}
+            title={description ? item.title + ' · ' + description : item.title}
+            aria-description={description}
+            onClick={onClick}
+        >
+            <Button.Icon>
+                <Icon
+                    data={item.kind === 'quiz' ? ListCheck : Terminal}
+                    className={credited ? 'reviewCredited' : undefined}
+                />
+            </Button.Icon>
+            {item.title}
+        </Button>
     );
 }

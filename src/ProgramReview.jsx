@@ -18,7 +18,7 @@ function ExampleValue({label, value}) {
     );
 }
 
-function SourceViewer({sources = {}}) {
+export function SourceViewer({sources = {}, onEdit, toolbar}) {
     const codeId = useId();
     const [expanded, setExpanded] = useState(false);
     const files = Object.keys(sources);
@@ -35,12 +35,14 @@ function SourceViewer({sources = {}}) {
                 key={openFile}
                 initialValue={sources[openFile]}
                 filename={openFile}
-                readOnly
+                readOnly={!onEdit}
+                onChange={onEdit && ((value) => onEdit(openFile, value))}
             />
         </Suspense>
     );
     return (
         <Card view="outlined" className="reviewSource">
+            {toolbar}
             <div className="reviewFileBar">
                 <div className="reviewFiles" role="group" aria-label="Исходные файлы">
                     {files.map((name) => (
@@ -128,7 +130,7 @@ function TestReport({cases, mode}) {
     );
 }
 
-function Verification({item, attempt}) {
+export function Verification({item, attempt, showCases = true}) {
     const {stages, cases, initialStage} = programChecks(item, attempt);
     const [stageId, setStageId] = useState(initialStage.id);
     const stage = stages.find((s) => s.id === stageId);
@@ -171,12 +173,32 @@ function Verification({item, attempt}) {
                     {diagnostic || 'Сообщения компилятора не сохранены.'}
                 </pre>
             )}
-            {stage.id === 'tests' && stage.status === 'Ошибка' && (
-                <TestReport cases={cases} mode={item.mode} />
-            )}
+            {stage.id === 'tests' &&
+                stage.status === 'Ошибка' &&
+                (showCases ? (
+                    <TestReport cases={cases} mode={item.mode} />
+                ) : (
+                    <Text color="secondary">Подробности проверки скрыты.</Text>
+                ))}
             {stage.status === 'Нет данных' && (
                 <Text color="secondary">Для этой посылки отчёт не сохранён.</Text>
             )}
+        </ReviewPanel>
+    );
+}
+
+export function ProgramStatement({item, example}) {
+    return (
+        <ReviewPanel title={item.title}>
+            <div className="reviewStatement">
+                <MarkdownContent source={item.prompt || 'Условие не сохранено.'} />
+                {example && (
+                    <div className="reviewExample">
+                        <ExampleValue label="Пример ввода" value={example.input} />
+                        <ExampleValue label="Ожидаемый вывод" value={example.output} />
+                    </div>
+                )}
+            </div>
         </ReviewPanel>
     );
 }
@@ -185,17 +207,7 @@ export function ProgramReview({item, attempt}) {
     const example = item.mode !== 'unit' && item.mode !== 'none' && item.cases?.[0];
     return (
         <>
-            <ReviewPanel title={item.title}>
-                <div className="reviewStatement">
-                    <MarkdownContent source={item.prompt || 'Условие не сохранено.'} />
-                    {example && (
-                        <div className="reviewExample">
-                            <ExampleValue label="Пример ввода" value={example.input} />
-                            <ExampleValue label="Ожидаемый вывод" value={example.output} />
-                        </div>
-                    )}
-                </div>
-            </ReviewPanel>
+            <ProgramStatement item={item} example={example} />
             <SourceViewer sources={attempt.draft?.sources} />
             <Verification item={item} attempt={attempt} />
         </>

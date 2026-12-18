@@ -10,7 +10,6 @@ import {
     Card,
     Text,
     Icon,
-    Select,
     Toaster,
     ToasterProvider,
     ToasterComponent,
@@ -55,14 +54,13 @@ import imported from './imported-data.json';
 import {CatalogueTable} from './CatalogueTable';
 import {TaskBank} from './TaskBank';
 import {editInProgress, withWorkAccess, useWorkBusy} from './workAccess';
-import {WorkSubject} from './WorkSummary';
 import {WorkStart} from './WorkStart';
 import {AssignmentDetails} from './AssignmentDetails';
 import {AppearanceProvider} from './Appearance';
 import {assessmentPage, numberRetakes, openAssessment} from './assessment';
 import {WorkBreadcrumbs} from './WorkBreadcrumbs';
 import {WorkHeaderActions} from './WorkHeaderActions';
-import {WorkspacePage} from './WorkspacePage';
+import {StudentWorkspace} from './StudentWorkspace';
 import {demoGroup, demoStudent, demoTeacher, studentHasAccess} from './subjectOptions';
 import {
     bankIdOf,
@@ -96,7 +94,6 @@ function withImportedData(local) {
 
 const overviewSubjectLimit = 8;
 const overviewWorkLimit = 4;
-const CodeEditor = React.lazy(() => import('./CodeEditor'));
 
 const deadlineOf = (work) => Date.parse(work.dueAt);
 const workDate = (work) =>
@@ -435,7 +432,7 @@ function Workspace({onLogout}) {
                 : 'К работам',
         onClick: () => open(null),
     };
-    const workBreadcrumbs = teacher && active && (
+    const workBreadcrumbs = active && (
         <WorkBreadcrumbs
             work={active}
             subject={subjectsById.get(active.subject)}
@@ -722,6 +719,28 @@ function Workspace({onLogout}) {
             />
         );
     }
+    if (active && !teacher) {
+        return renderWorkspace(
+            <StudentWorkspace
+                key={active.id}
+                work={active}
+                breadcrumbs={workBreadcrumbs}
+                feedback={studentDecision(active)}
+                attempts={activityAttempts[active.id] ?? {}}
+                update={(id, transform) => updateActivity(active.id, id, transform)}
+                legacy={
+                    active.activities
+                        ? null
+                        : {
+                              answer: drafts[active.id],
+                              attempts: attempts[active.id] ?? [],
+                              save: (answer) => saveDrafts({...drafts, [active.id]: answer}),
+                              submit,
+                          }
+                }
+            />,
+        );
+    }
     if (active?.activities) {
         const start = starts[active.id];
         const demo =
@@ -798,12 +817,8 @@ function Workspace({onLogout}) {
                 renderActivityWorks={renderActivityWorks}
                 work={active}
                 subject={subject(active.subject)}
-                teacher={teacher}
                 onEdit={editWork}
                 onCopy={() => setCreatingWork('copy')}
-                activityAttempts={activityAttempts[active.id] ?? {}}
-                onActivityUpdate={(id, transform) => updateActivity(active.id, id, transform)}
-                reviewDecision={!teacher && studentDecision(active)}
                 onOpenAccess={async () => {
                     try {
                         setEditFailure(null);
@@ -836,91 +851,6 @@ function Workspace({onLogout}) {
                 onSave={saveSubject}
                 onClose={() => showSettings(false)}
             />
-        );
-    }
-    if (active) {
-        const latestAttempt = attempts[active.id]?.at(-1);
-        const showTasks =
-            !active.question || (latestAttempt && latestAttempt.answer === drafts[active.id]);
-        return (
-            <WorkspacePage
-                wide
-                scrollHeader={!teacher}
-                title={active.title}
-                returnAction={returnAction}
-            >
-                <div className="assignmentLayout studentAssignment">
-                    {active.question && (
-                        <aside className="quizProgress">
-                            <Card className="quizProgressCard">
-                                <Text variant="subheader-2">Вопрос 1 из 1</Text>
-                            </Card>
-                        </aside>
-                    )}
-                    {showTasks && (
-                        <aside className="singleAssignmentTask">
-                            <Card className="quizProgressCard">
-                                <Text variant="subheader-2">Задания</Text>
-                                <Text>1. {active.title}</Text>
-                            </Card>
-                        </aside>
-                    )}
-                    <div className="activity studentActivityPanel">
-                        {!teacher && <div className="attemptContext">Задание 1 из 1</div>}
-                        <WorkSubject subject={subject(active.subject)} />
-                        {renderActivityWorks(
-                            {kind: active.question ? 'quiz' : 'program', id: active.id},
-                            active.id,
-                        )}
-                        <small>Срок сдачи — {workDate(active)}</small>
-                        {studentDecision(active)?.comment && (
-                            <p>Комментарий преподавателя: {studentDecision(active).comment}</p>
-                        )}
-                        <MarkdownContent source={active.question || active.task} />
-                        {active.question ? (
-                            <Select
-                                width="max"
-                                aria-label="Ответ"
-                                placeholder="Выберите ответ"
-                                value={drafts[active.id] ? [drafts[active.id]] : []}
-                                options={opts(active.answers)}
-                                onUpdate={(v) => saveDrafts({...drafts, [active.id]: v[0]})}
-                            />
-                        ) : (
-                            <div>
-                                <div>main.cpp</div>
-                                <React.Suspense fallback={<p role="status">Загрузка редактора…</p>}>
-                                    <CodeEditor
-                                        key={active.id}
-                                        initialValue={drafts[active.id] ?? starter}
-                                        onChange={(value) =>
-                                            saveDrafts({...drafts, [active.id]: value})
-                                        }
-                                    />
-                                </React.Suspense>
-                            </div>
-                        )}
-                        <p className="note">
-                            Демо · ответы сохраняются в этом браузере.
-                            {!active.question && ' Проверка C++ недоступна.'}
-                        </p>
-                        {attempts[active.id]?.length > 0 && (
-                            <p role="status">Последняя попытка: {state(active)}</p>
-                        )}
-                        {now >= deadlineOf(active) ? (
-                            <p role="status">Срок сдачи истёк.</p>
-                        ) : (
-                            <Button
-                                view="action"
-                                disabled={active.question && !drafts[active.id]}
-                                onClick={submit}
-                            >
-                                {active.question ? 'Проверить ответ' : 'Сохранить демо-отправку'}
-                            </Button>
-                        )}
-                    </div>
-                </div>
-            </WorkspacePage>
         );
     }
     const renderCards = (items) => (

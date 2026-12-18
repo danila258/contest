@@ -33,6 +33,7 @@ export const works = [
         title: 'Массивы и строки',
         day: 1,
         state: 'В работе',
+        example: {input: 'contest', output: '7'},
         task: 'Считайте строку и выведите её длину.',
     },
     {
@@ -41,6 +42,7 @@ export const works = [
         title: 'Алгоритмы сортировки',
         day: 3,
         state: 'Доступна',
+        example: {input: '5 2 4 1 3', output: '1 2 3 4 5'},
         task: 'Считайте пять целых чисел и выведите их в порядке возрастания.',
     },
     {
