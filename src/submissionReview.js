@@ -30,6 +30,15 @@ function legacyAttempt(work, attempt) {
         : {...attempt, draft: {sources: {'main.cpp': answer}}};
 }
 
+export function invalidReviewText(value) {
+    return value !== '' && !value.trim();
+}
+
+export function studentFeedback(decision, version) {
+    if (!decision || decision.version !== version) return null;
+    return {approved: decision.approved, comment: decision.comment};
+}
+
 // A decision belongs to the submitted versions the teacher actually reviewed.
 export function reviewVersion(activities) {
     return JSON.stringify(

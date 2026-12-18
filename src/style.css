@@ -1446,10 +1446,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     }
 }
 
-.reviewReturn {
-    display: inline-flex;
-}
-
 .resultsActions:has(.reviewReturn) {
     max-width: 100%;
     flex-wrap: wrap;
@@ -1509,8 +1505,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 .submissionReview summary,
-.reviewNoteTitle,
-.reviewNoteActions {
+.reviewNoteTitle {
     display: flex;
     align-items: center;
     gap: var(--g-spacing-2);
@@ -1556,6 +1551,26 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     border-top: 1px solid var(--g-color-line-generic);
 }
 
+.reviewFeedback,
+.reviewField {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--g-spacing-2);
+    overflow-wrap: anywhere;
+}
+
+.reviewFeedback {
+    gap: var(--g-spacing-5);
+}
+
+.reviewFieldHeading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--g-spacing-1);
+    flex-wrap: wrap;
+}
+
 .reviewNoteTitle {
     flex-wrap: wrap;
     font-weight: 500;
@@ -1567,11 +1582,6 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 
 .reviewNote p {
     white-space: pre-wrap;
-}
-
-.reviewNoteActions {
-    justify-content: flex-end;
-    flex-wrap: wrap;
 }
 
 .reviewStatement:has(.reviewExample) {

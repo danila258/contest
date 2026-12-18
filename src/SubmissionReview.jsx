@@ -1,20 +1,11 @@
-import React, {useId, useState} from 'react';
-import {Button, Card, Icon, Label, Select, Text, TextArea} from '@gravity-ui/uikit';
-import {
-    ChevronDown,
-    ChevronUp,
-    CircleCheck,
-    CircleXmark,
-    Comment,
-    ListCheck,
-    Pencil,
-    Terminal,
-} from '@gravity-ui/icons';
+import React, {useId, useRef, useState} from 'react';
+import {Button, Card, Dialog, Icon, Label, Select, Text, TextArea} from '@gravity-ui/uikit';
+import {ChevronDown, CircleCheck, Comment, ListCheck, Pencil, Terminal} from '@gravity-ui/icons';
 import {ReviewHeader, ReviewPanel} from './ReviewLayout';
 import {ProgramReview} from './ProgramReview';
 import MarkdownContent from './MarkdownContent';
 import {correctSelection} from './studentAttempt';
-import {activityStatus} from './submissionReview';
+import {activityStatus, invalidReviewText} from './submissionReview';
 
 function dateLabel(time) {
     const date = new Date(time);
@@ -78,54 +69,96 @@ function QuizEvidence({item, attempt}) {
     );
 }
 
-function ReviewComment({saved, comment, setComment, onSubmit}) {
-    const commentId = useId();
-    if (comment === null) {
-        return (
-            saved && (
-                <Card view="outlined" className="reviewNote">
-                    <div className="reviewNoteTitle">
-                        <Icon data={Comment} />
-                        <Text variant="subheader-1">Комментарий преподавателя</Text>
-                        <Button
-                            view="outlined"
-                            title="Редактировать комментарий"
-                            aria-label="Редактировать комментарий"
-                            onClick={() => setComment(saved)}
-                        >
-                            <Button.Icon>
-                                <Icon data={Pencil} />
-                            </Button.Icon>
-                        </Button>
-                    </div>
-                    <p>{saved}</p>
-                </Card>
-            )
-        );
-    }
+function ReviewField({label, value, onUpdate, input, privateNote = false}) {
+    const id = useId();
+    const invalid = invalidReviewText(value);
     return (
-        <Card view="outlined" className="reviewNote">
-            <div className="reviewNoteTitle">
-                <label htmlFor={commentId}>Причина доработки</label>
-                <Text color="secondary">Студент увидит комментарий</Text>
+        <div className="reviewField">
+            <div className="reviewFieldHeading">
+                <label htmlFor={id}>
+                    <Text variant="subheader-2">{label}</Text>
+                </label>
+                {privateNote && <Text color="secondary">Необязательно</Text>}
             </div>
             <TextArea
-                id={commentId}
-                autoFocus
-                value={comment}
-                onUpdate={setComment}
-                minRows={2}
-                placeholder="Что студенту нужно исправить?"
+                id={id}
+                controlRef={input}
+                controlProps={privateNote ? {'aria-describedby': id + '-hint'} : undefined}
+                autoFocus={!privateNote}
+                size="l"
+                value={value}
+                onUpdate={onUpdate}
+                minRows={privateNote ? 3 : 4}
+                maxRows={10}
+                placeholder={
+                    privateNote
+                        ? 'На что обратить внимание при повторной проверке?'
+                        : 'Что студенту нужно исправить?'
+                }
+                validationState={invalid ? 'invalid' : undefined}
+                errorMessage={invalid ? 'Введите текст или очистите поле.' : undefined}
             />
-            <div className="reviewNoteActions">
-                <Button view="outlined" onClick={() => setComment(null)}>
-                    Отмена
-                </Button>
-                <Button view="action" disabled={!comment.trim()} onClick={onSubmit}>
-                    Отправить на доработку
-                </Button>
-            </div>
-        </Card>
+            {privateNote && (
+                <Text id={id + '-hint'} color="secondary">
+                    Студент не увидит эту заметку.
+                </Text>
+            )}
+        </div>
+    );
+}
+
+function ReturnDialog({context, initialComment, initialNote, onClose, onSubmit, error}) {
+    const [comment, setComment] = useState(initialComment);
+    const [teacherNote, setTeacherNote] = useState(initialNote);
+    const commentInput = useRef(null);
+    const noteInput = useRef(null);
+    const title = 'Вернуть на доработку';
+    function submit() {
+        if (invalidReviewText(comment)) return commentInput.current?.focus();
+        if (invalidReviewText(teacherNote)) return noteInput.current?.focus();
+        onSubmit({approved: false, comment: comment.trim(), teacherNote: teacherNote.trim()});
+    }
+    return (
+        <Dialog
+            open
+            onClose={onClose}
+            aria-label={title}
+            maxWidth="s"
+            fullWidth
+            hasCloseButton={false}
+        >
+            <Dialog.Header caption={title} />
+            <Dialog.Body>
+                <div className="reviewFeedback">
+                    <Text color="secondary">{context}</Text>
+                    <ReviewField
+                        label="Комментарий студенту"
+                        input={commentInput}
+                        value={comment}
+                        onUpdate={setComment}
+                    />
+                    <ReviewField
+                        privateNote
+                        label="Заметка преподавателя"
+                        input={noteInput}
+                        value={teacherNote}
+                        onUpdate={setTeacherNote}
+                    />
+                    {error && (
+                        <Text role="alert" color="danger">
+                            {error}
+                        </Text>
+                    )}
+                </div>
+            </Dialog.Body>
+            <Dialog.Footer
+                textButtonCancel="Отмена"
+                propsButtonCancel={{view: 'normal'}}
+                textButtonApply="На доработку"
+                onClickButtonCancel={onClose}
+                onClickButtonApply={submit}
+            />
+        </Dialog>
     );
 }
 
@@ -137,31 +170,35 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
         ),
     );
     const [version, setVersion] = useState(null);
-    const [comment, setComment] = useState(null);
+    const [returning, setReturning] = useState(false);
     const [error, setError] = useState('');
+    function toggleDialog(open) {
+        setError('');
+        setReturning(open);
+    }
+    const comment = row.decision?.comment ?? '';
+    const teacherNote = row.teacherNote ?? '';
     const activity = row.activities[index];
     const n = version ?? activity?.history.length ?? 0;
     const attempt = activity?.history[n - 1];
     const approved = row.decision?.approved;
-    function decide(approved, reason = '') {
+    function decide(decision) {
         try {
-            onDecision({approved, comment: reason.trim()});
-            setComment(null);
-            setError('');
+            onDecision(decision);
+            toggleDialog(false);
         } catch {
             setError('Не удалось сохранить результат проверки.');
         }
     }
     const [surname, ...names] = row.name.trim().split(/\s+/);
     const initials = names.map((name) => name[0] + '.').join('');
+    const student = [surname, initials].filter(Boolean).join(' ');
     const Evidence = activity?.item.kind === 'quiz' ? QuizEvidence : ProgramReview;
     return (
         <>
             <ReviewHeader
                 back={{label: 'К результатам', onClick: onBack}}
-                title={
-                    <span title={row.name}>{[surname, initials].filter(Boolean).join(' ')}</span>
-                }
+                title={<span title={row.name}>{student}</span>}
             >
                 {n > 0 && (
                     <Select
@@ -179,58 +216,74 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                     />
                 )}
                 <Button
+                    className="reviewReturn"
+                    view="normal"
+                    selected={approved === false}
+                    disabled={!row.attempts}
+                    aria-haspopup="dialog"
+                    onClick={() => toggleDialog(true)}
+                >
+                    <Button.Icon>
+                        <Icon data={Comment} />
+                    </Button.Icon>
+                    На доработку
+                </Button>
+                <Button
                     view={approved ? 'outlined-success' : 'action'}
                     selected={approved === true}
                     disabled={!row.attempts}
-                    onClick={() => decide(true)}
+                    onClick={() => decide({approved: true, comment: '', teacherNote})}
                 >
                     <Button.Icon>
                         <Icon data={CircleCheck} />
                     </Button.Icon>
                     {approved ? 'Зачтено' : 'Зачесть'}
                 </Button>
-                <div className="reviewReturn" role="group" aria-label="Доработка">
-                    <Button
-                        view="outlined-danger"
-                        pin="round-brick"
-                        selected={approved === false}
-                        disabled={!row.attempts}
-                        onClick={() => decide(false, row.decision?.comment)}
-                    >
-                        <Button.Icon>
-                            <Icon data={CircleXmark} />
-                        </Button.Icon>
-                        На доработку
-                    </Button>
-                    <Button
-                        view="outlined-danger"
-                        pin="clear-round"
-                        disabled={!row.attempts}
-                        aria-label="Комментарий к доработке"
-                        title="Комментарий к доработке"
-                        aria-expanded={comment !== null}
-                        onClick={() =>
-                            setComment(comment === null ? (row.decision?.comment ?? '') : null)
-                        }
-                    >
-                        <Button.Icon>
-                            <Icon data={comment === null ? ChevronDown : ChevronUp} />
-                        </Button.Icon>
-                    </Button>
-                </div>
             </ReviewHeader>
             <article className="resultsBody submissionReview">
-                {error && (
+                {error && !returning && (
                     <Text role="alert" color="danger">
                         {error}
                     </Text>
                 )}
-                <ReviewComment
-                    saved={row.decision?.comment}
-                    comment={comment}
-                    setComment={setComment}
-                    onSubmit={() => decide(false, comment)}
-                />
+                {returning && (
+                    <ReturnDialog
+                        context={[student, work.title, n > 0 && 'Попытка №' + n]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        initialComment={comment}
+                        initialNote={teacherNote}
+                        onClose={() => toggleDialog(false)}
+                        onSubmit={decide}
+                        error={error}
+                    />
+                )}
+                {(comment || teacherNote) && (
+                    <Card view="outlined" className="reviewNote">
+                        <div className="reviewNoteTitle">
+                            <Icon data={Comment} />
+                            <Text variant="subheader-1">
+                                {comment ? 'Комментарий студенту' : 'Заметка преподавателя'}
+                            </Text>
+                            {approved === false && (
+                                <Button
+                                    view="outlined"
+                                    aria-label="Редактировать комментарий и заметку"
+                                    onClick={() => toggleDialog(true)}
+                                >
+                                    <Button.Icon>
+                                        <Icon data={Pencil} />
+                                    </Button.Icon>
+                                </Button>
+                            )}
+                        </div>
+                        {comment && <p>{comment}</p>}
+                        {teacherNote && comment && (
+                            <Text variant="subheader-1">Заметка преподавателя</Text>
+                        )}
+                        {teacherNote && <p>{teacherNote}</p>}
+                    </Card>
+                )}
                 <nav className="reviewTaskTabs" aria-label="Задания работы">
                     {row.activities.map((entry, i) => {
                         const {item, history} = entry;

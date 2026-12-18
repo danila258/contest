@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     activityStatus,
+    invalidReviewText,
+    studentFeedback,
     matchesProgress,
     passedActivity,
     passedAllAutotests,
@@ -10,6 +12,21 @@ import {
     reviewVersion,
     summarize,
 } from '../src/submissionReview.js';
+
+test('optional feedback accepts empty and multiline text but not whitespace alone', () => {
+    assert.equal(invalidReviewText(''), false);
+    assert.equal(invalidReviewText(' \n\t'), true);
+    assert.equal(invalidReviewText(' first\nsecond '), false);
+});
+
+test('student feedback excludes private notes and stale decisions', () => {
+    const feedback = {approved: false, comment: 'Try again'};
+    const legacy = {...feedback, version: 'v1'};
+    const decision = {...legacy, teacherNote: 'Private'};
+    assert.deepEqual(studentFeedback(legacy, 'v1'), feedback);
+    assert.deepEqual(studentFeedback(decision, 'v1'), feedback);
+    assert.equal(studentFeedback(decision, 'v2'), null);
+});
 
 const program = {id: 'p', kind: 'program'};
 const quiz = {id: 'q', kind: 'quiz', questions: [{prompt: 'original'}]};

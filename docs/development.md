@@ -63,6 +63,8 @@ Both roles use the assessment catalogue. Students see assessments for accessible
 
 ## Components and interaction patterns
 
+When a Gravity UI `Dialog` includes an “Отмена” button, set `hasCloseButton={false}` to hide the corner close icon. Set `propsButtonCancel={{view: 'normal'}}` on `Dialog.Footer` for the standard neutral background. Otherwise, the footer defaults to a transparent cancel button when a primary action is present. Make sure “Отмена” and Escape both dismiss the dialog without saving.
+
 The teacher roster and submission detail follow the two teacher screens in the [Stitch project](https://stitch.google.com/projects/11103199678251213798). Open an available assignment and select a student row to inspect saved submissions. The built-in «Массивы и строки» roster includes two passing submissions, a failed test case and a compile error. Two students have no submissions in a fresh browser profile. The matrix uses the latest submitted version for each activity. In the detail, select an activity and version, inspect its read-only Monaco files and verification stages, or compare quiz answers. A review decision applies to the whole set of current submissions. New submissions require a fresh decision.
 
 | Workflow | Implementation | Code |
@@ -102,7 +104,7 @@ At viewport widths of 390 px and 1280 px, open a long form and scroll to its las
 
 ## Reviewing student submissions
 
-Use [SubmissionReview](../src/SubmissionReview.jsx) for the teacher decision and activity navigation. The main “На доработку” button saves immediately. Its trailing chevron opens the comment form. Keep whitespace-only comments unsavable and restore the saved comment on cancellation.
+Use [SubmissionReview](../src/SubmissionReview.jsx) for the teacher decision and activity navigation. Place “На доработку” before “Зачесть”. Show the student, assignment and selected attempt above two optional text areas. Save both only on confirmation and reject whitespace-only values. Keep the teacher note across submissions, but expose only the current decision and public comment to student views. Browser storage does not provide access control.
 
 In [ProgramReview](../src/ProgramReview.jsx), open the failed verification stage first. Expand failed cases to compare expected and actual output. Show only a status for successful stages. Distinguish missing reports from skipped and disabled checks. Switching versions resets the file and stage selection. Keep the roster and its filters intact on return.
 

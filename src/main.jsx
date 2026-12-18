@@ -79,7 +79,7 @@ import {WorkspaceNavigation} from './WorkspaceNavigation';
 import MarkdownContent from './MarkdownContent';
 import {WorkStatistics} from './WorkStatistics';
 import {StatusLabel} from './StatusLabel';
-import {reviewRows, reviewVersion} from './submissionReview';
+import {reviewRows, reviewVersion, studentFeedback} from './submissionReview';
 import {SubmissionReview} from './SubmissionReview.jsx';
 
 const subjects = [...demoSubjects, ...imported.subjects];
@@ -265,7 +265,7 @@ function Workspace({onLogout}) {
             item,
             history: activityAttempts[work.id]?.[item.id]?.history ?? [],
         })) ?? [{item: work, history: attempts[work.id] ?? []}];
-        return decision.version === reviewVersion(activities) ? decision : null;
+        return studentFeedback(decision, reviewVersion(activities));
     }
     React.useEffect(() => setReviewStudent(null), [active?.id, role]);
     const publishedWorks = React.useMemo(
@@ -749,6 +749,7 @@ function Workspace({onLogout}) {
                 const decision = decisions[decisionKey(active.id, row.id)];
                 return {
                     ...row,
+                    teacherNote: decision?.teacherNote,
                     decision: decision?.version === reviewVersion(row.activities) ? decision : null,
                 };
             });

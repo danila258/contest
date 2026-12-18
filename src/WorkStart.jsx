@@ -144,6 +144,7 @@ export function WorkStart({work, subject, now, busy, returnAction, onStart}) {
                 <Dialog.Header caption="Начать практическую работу?" />
                 <Dialog.Footer
                     textButtonCancel="Отмена"
+                    propsButtonCancel={{view: 'normal'}}
                     textButtonApply="Начать"
                     onClickButtonCancel={() => setConfirming(false)}
                     onClickButtonApply={confirm}
