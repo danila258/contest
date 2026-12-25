@@ -75,6 +75,7 @@ def subject(db, sid, right="view", lock=False, administrative=False):
     if administrative and db.user["role"] == "admin":
         return row
     require(right in rights(db, row))
+    db.subject_checks.add((sid, right))
     return row
 
 

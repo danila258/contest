@@ -136,6 +136,8 @@ def create_account(body, db):
     returning id,name,login,role,active""",
         **(body.model_dump() | {"password": hasher.hash(body.password)}),
     )
+    if row["role"] == "student":
+        db.query("insert into student_aliases(student) values(:u)", u=row["id"])
     if not hasattr(db, "user"):
         db.user = row
     db.audit("account", row["id"], role=body.role)
@@ -166,6 +168,10 @@ def reset(uid: UUID, body: Password, db: Admin):
         u=uid,
     )
     db.query("delete from sessions where uid=:u", u=uid)
+    db.query(
+        "update agent_keys set revoked=now() where teacher=:u and revoked is null",
+        u=uid,
+    )
     db.audit("reset", uid)
 
 
@@ -182,6 +188,10 @@ def status(uid: UUID, body: Status, db: Admin):
     db.one("update users set active=:a where id=:u returning id", a=body.active, u=uid)
     if not body.active:
         db.query("delete from sessions where uid=:u", u=uid)
+        db.query(
+            "update agent_keys set revoked=now() where teacher=:u and revoked is null",
+            u=uid,
+        )
     db.audit("active", uid, active=body.active)
 
 

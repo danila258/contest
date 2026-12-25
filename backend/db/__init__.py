@@ -22,6 +22,7 @@ def require(condition, message="Нет доступа", status=403):
 class DB:
     def __init__(self, conn):
         self.conn = conn
+        self.subject_checks = set()
 
     def query(self, sql, **params):
         values = {
@@ -43,7 +44,8 @@ class DB:
 
     def audit(self, action, target, **details):
         self.query(
-            "insert into audit(actor,action,target,details) values(:a,:b,:c,:d)",
+            "insert into audit(actor,action,target,details,agent) values(:a,:b,:c,:d,:agent)",
+            agent=self.user.get("agent"),
             a=self.user["id"],
             b=action,
             c=target,
