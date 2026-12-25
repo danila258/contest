@@ -36,6 +36,8 @@ The tests use the Node.js test runner. Vite writes the production build to `dist
 
 ## Standalone backend
 
+See the [teacher REST API for agents](docs/agent-api.md) for delegated credentials, OpenAPI, examples and workflow coverage.
+
 From the repository root with Docker Compose installed, generate a URL-safe database password once and keep it for the life of the database volume. Keep the environment file private. The following commands assume a fresh checkout without an existing `.env`.
 
 ```sh
