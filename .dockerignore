@@ -1,0 +1,5 @@
+**
+!backend/
+!backend/**
+!alembic.ini
+**/__pycache__

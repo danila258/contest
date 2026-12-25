@@ -1,0 +1,35 @@
+x-app: &app
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment:
+    DATABASE_URL: postgresql+psycopg://contest:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db/contest
+services:
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: contest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [contest-data:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:${DB_PORT:-55432}:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "contest"]
+      interval: 2s
+      retries: 20
+  migrate:
+    <<: *app
+    depends_on:
+      db: {condition: service_healthy}
+    command: alembic upgrade head
+  api:
+    <<: *app
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8000:8000"]
+  expiry:
+    <<: *app
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: python -m backend.worker.expiry
+volumes:
+  contest-data:
