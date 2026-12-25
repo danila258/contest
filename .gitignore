@@ -4,3 +4,9 @@ dist/
 
 # Local Codex MCP credentials
 /.codex/config.toml
+
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
