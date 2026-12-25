@@ -103,17 +103,22 @@ class Theory(Input):
     taskIds: list[UUID] = []
 
 
+def require_editor(db, m):
+    uid = db.user["id"]
+    require(
+        m["creator"] == uid
+        or db.first(
+            "select 1 from collaborators where material=:m and uid=:u", m=m["id"], u=uid
+        )
+    )
+
+
 def save(db, body, mid=None, revision=None):
     role(db, "teacher")
     uid = db.user["id"]
     if mid:
         m = db.one("select * from materials where id=:m for update", m=mid)
-        require(
-            m["creator"] == uid
-            or db.first(
-                "select 1 from collaborators where material=:m and uid=:u", m=mid, u=uid
-            )
-        )
+        require_editor(db, m)
         require(
             m["revision"] == revision and m["kind"] == body.kind,
             "Материал изменён",
@@ -176,6 +181,39 @@ def collaborators(mid: UUID, teachers: set[UUID], db: Auth):
     db.audit("collaborators", mid, teachers=list(map(str, teachers)))
 
 
+def list_materials(db, kind, q="", subject=None, mid=None):
+    role(db, "teacher")
+    rows = db.all(
+        """select m.*,v.data from materials m join versions v on v.material=m.id and v.revision=m.revision
+    where m.kind=:k and (v.data->>'title' ilike :q or v.data->>'prompt' ilike :q
+        or exists (select 1 from quiz_questions qq where qq.material=m.id and qq.revision=m.revision and qq.prompt ilike :q))
+        and (cast(:mid as uuid) is null or m.id=:mid) order by m.id""",
+        k=kind,
+        mid=mid,
+        q=f"%{q}%",
+    )
+    result = []
+    for m in rows:
+        links = db.all(
+            """select w.id,w.subject,w.data->>'title' title,s.data->>'title' course from activities a
+        join works w on a.work=w.id join subjects s on s.id=w.subject
+        where a.material=:m and (s.owner=:u or exists(select 1 from permissions p where p.subject=s.id and p.uid=:u))
+        order by course""",
+            u=db.user["id"],
+            m=m["id"],
+        )
+        if not subject or any(w["subject"] == subject for w in links):
+            result.append(m | {"works": links})
+    return sorted(
+        result,
+        key=lambda m: (
+            not m["works"],
+            m["works"][0]["course"] if m["works"] else "",
+            m["data"]["title"],
+        ),
+    )
+
+
 def routes(path, model, kind):
     @router.post(path)
     def create(body: model, db: Auth):
@@ -189,35 +227,7 @@ def routes(path, model, kind):
     def bank(
         db: Auth, q: str = "", subject: UUID | None = None, mid: UUID | None = None
     ):
-        role(db, "teacher")
-        rows = db.all(
-            """select m.*,v.data from materials m join versions v on v.material=m.id and v.revision=m.revision
-        where m.kind=:k and v.data->>'title' ilike :q""",
-            k=kind,
-            q=f"%{q}%",
-        )
-        result = []
-        for m in rows:
-            if mid and mid != m["id"]:
-                continue
-            links = db.all(
-                """select w.id,w.subject,w.data->>'title' title,s.data->>'title' course from activities a
-            join works w on a.work=w.id join subjects s on s.id=w.subject
-            where a.material=:m and (s.owner=:u or exists(select 1 from permissions p where p.subject=s.id and p.uid=:u))
-            order by course""",
-                u=db.user["id"],
-                m=m["id"],
-            )
-            if not subject or any(w["subject"] == subject for w in links):
-                result.append(m | {"works": links})
-        return sorted(
-            result,
-            key=lambda m: (
-                not m["works"],
-                m["works"][0]["course"] if m["works"] else "",
-                m["data"]["title"],
-            ),
-        )
+        return list_materials(db, kind, q, subject, mid)
 
     @router.get(path + "/{mid}")
     def detail(mid: UUID, db: Auth):

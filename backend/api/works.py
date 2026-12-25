@@ -105,6 +105,8 @@ def persist(db, b, old=None):
             "Выберите время начала пары",
             422,
         )
+        end = b.opensAt + timedelta(minutes=b.durationMinutes)
+        require(end.year - int(end.month < 9) == y, "Дата вне учебного года", 422)
         require(not b.dueAt, "Срок определяется при открытии", 422)
         b.title = (
             ("Экзамен" if b.assessmentType == "exam" else "Зачёт") + " · " + s["title"]

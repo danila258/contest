@@ -34,6 +34,10 @@ class Loader(yaml.SafeLoader):
 
 @router.post("/imports")
 def upload(body: Upload, db: Auth):
+    return import_batch(body, db)
+
+
+def import_batch(body, db, preview=None):
     role(db, "teacher")
     try:
         data = yaml.load(body.yaml, Loader=Loader)
@@ -75,6 +79,10 @@ def upload(body: Upload, db: Auth):
                         else Program
                     )
                     row = save(db, model(**item))
+                if preview is not None:
+                    preview.append(
+                        {"section": kind, "title": row["data"]["title"], "alias": alias}
+                    )
                 if alias:
                     links[alias] = row["id"]
                 result.append(row["id"])

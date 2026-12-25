@@ -111,12 +111,22 @@ def summary(db, start, teacher):
 
 @router.get("/reviews")
 def statistics(work: UUID, db: Auth):
+    return roster_statistics(work, db, pseudonymous=False)
+
+
+def roster_statistics(work, db, *, pseudonymous):
     w = read(db, work)
     subject(db, w["subject"], "review")
+    identity = (
+        "a.alias, array(select gid from members where uid=u.id order by gid) as groups"
+        if pseudonymous
+        else "u.id,u.name"
+    )
     rows = db.all(
-        """select u.id,u.name,s.id as start_id from users u left join starts s on s.uid=u.id and s.work=:w
+        f"""select {identity},s.id as start_id from users u join student_aliases a on a.student=u.id
+        left join starts s on s.uid=u.id and s.work=:w
     where s.id is not null or u.id in (select uid from students where subject=:c union
-    select uid from cohorts join members using(gid) where subject=:c) order by u.name""",
+    select uid from cohorts join members using(gid) where subject=:c) order by {"a.alias" if pseudonymous else "u.name"}""",
         w=work,
         c=w["subject"],
     )

@@ -12,7 +12,7 @@ from backend.bootstrap import bootstrap
 from backend.db import DB, engine, now
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def schema():
     # Keep tests isolated even when the database already contains records.
     name = "test_" + uuid4().hex
