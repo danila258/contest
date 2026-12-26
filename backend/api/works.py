@@ -321,9 +321,14 @@ def endpoints(path, assessment):
         return persist(db, body, row)
 
     @router.post(path + "/{wid}/copy")
-    def copy(wid: UUID, db: Auth):
+    def copy(wid: UUID, db: Auth, revision: int | None = None, body: Work | None = None):
         row = read(db, wid, True)
         check(row["data"])
+        require(revision is None or revision == row["revision"], "Работа изменена", 409)
+        if body:
+            check(body.model_dump())
+            require(body.subject == row["subject"], "Выберите исходный предмет", 422)
+            return persist(db, body)
         return duplicate(db, row, row["subject"])
 
 

@@ -89,6 +89,10 @@ def summary(db, start, teacher):
         ),
     }
     info["serverTime"] = t = now()
+    checking_ids = {row["attempt"] for row in db.all(
+        """select attempt from submissions x join attempts a on x.attempt=a.id
+        where a.start_id=:s and mode='grade' and x.passed is null""", s=start["id"]
+    )}
     info["availability"] = []
     for pos, item in enumerate(snap["activities"]):
         attempts = [a for a in info["attempts"] if a["pos"] == pos]
@@ -101,9 +105,9 @@ def summary(db, start, teacher):
         blocked = snap["sequential"] and not all(
             results.get(i, {}).get("passed") for i in range(pos)
         )
-        checking = bool(attempts and pending(db, attempts[-1]["id"]))
+        checking = bool(attempts and attempts[-1]["id"] in checking_ids)
         info["availability"].append({
-            "remaining": remaining + len(grants), "extensions": grants,
+            "checking": checking, "remaining": remaining + len(grants), "extensions": grants,
             "active": active and active["id"], "blocked": blocked,
             "canBegin": bool(not blocked and (active or (not checking and (remaining or grants)))),
         })

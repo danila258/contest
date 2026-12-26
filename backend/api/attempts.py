@@ -325,16 +325,27 @@ def submit(db, start, a):
     return row
 
 
+def check_revision(db, attempt, revision):
+    if revision is not None:
+        require(draft(db, attempt)["revision"] == revision, "Черновик изменён в другой вкладке. Обновите страницу.", 409)
+
+
 @router.post("/submissions")
-def send(attempt: UUID, db: Auth):
+def send(attempt: UUID, db: Auth, revision: int | None = None):
     start, a, _ = context(db, attempt)
+    check_revision(db, attempt, revision)
     return submit(db, start, a)
 
 
 @router.post("/runs")
-def run(attempt: UUID, db: Auth, stdin: str = Body("", embed=True, max_length=1048576)):
+def run(
+    attempt: UUID, db: Auth,
+    stdin: str = Body("", embed=True, max_length=1048576),
+    revision: int | None = None,
+):
     start, _, item = context(db, attempt)
     require(item["kind"] == "program")
+    check_revision(db, attempt, revision)
     return queue(
         db, start["uid"], item, draft(db, attempt)["data"], "run", attempt, stdin
     )
