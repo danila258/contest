@@ -132,7 +132,7 @@ export function WorkStatistics({
                                             {row.name}
                                         </button>
                                         <Text variant="caption-2" color="secondary">
-                                            {row.group} · Отправок: {row.attempts}
+                                            {row.group && row.group + ' · '}Отправок: {row.attempts}
                                         </Text>
                                     </div>
                                 ),

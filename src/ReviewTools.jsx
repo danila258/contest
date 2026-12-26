@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {Button, Dialog, Text, TextInput} from '@gravity-ui/uikit';
 import {api} from './api';
 import {formatWorkDate} from './WorkSummary';
-export function ReviewTools({row, index, events, reload}) {
+export function ReviewTools({row, index, events, reload, onComment}) {
     const [dialog, setDialog] = useState(''),
         [value, setValue] = useState(''),
         [error, setError] = useState('');
@@ -30,7 +30,7 @@ export function ReviewTools({row, index, events, reload}) {
         }
     }
     return (
-        <div>
+        <div className="reviewFeedback">
             <p>
                 {row.submittedAt
                     ? 'Последняя отправка · ' + formatWorkDate(row.submittedAt)
@@ -45,6 +45,9 @@ export function ReviewTools({row, index, events, reload}) {
                 <div className="assignmentControls">
                     <Button onClick={() => setDialog('events')}>События ({events.length})</Button>
                     <Button onClick={() => setDialog('extra')}>Дать дополнительную попытку</Button>
+                    <Button disabled={row.state === 'checking'} onClick={onComment}>
+                        Оставить комментарий
+                    </Button>
                 </div>
             )}
             {row.grants

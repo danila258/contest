@@ -93,7 +93,9 @@ export function JudgeResult({id, children}) {
                     )}
                 </details>
             ))}
-            <Button onClick={download}>Скачать журнал</Button>
+            <div>
+                <Button onClick={download}>Скачать журнал</Button>
+            </div>
         </div>
     );
 }

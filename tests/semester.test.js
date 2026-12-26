@@ -11,7 +11,7 @@ test('the overview switches from odd to even semesters at midnight on February 5
         ['2027-02-05T00:00:00', 'spring'],
         ['2027-08-31T23:59:59.999', 'spring'],
     ]) {
-        const current = currentSemester(new Date(input));
+        const current = currentSemester(new Date(input + '+03:00'));
         assert.deepEqual(current, {season, academicYear});
         assert.equal(
             inCurrentSemester({semesterNumber: 3, academicYear}, current),
@@ -22,7 +22,7 @@ test('the overview switches from odd to even semesters at midnight on February 5
             season === 'spring',
         );
     }
-    assert.deepEqual(currentSemester(new Date('2027-09-01T00:00:00')), {
+    assert.deepEqual(currentSemester(new Date('2027-09-01T00:00:00+03:00')), {
         season: 'autumn',
         academicYear: '2027/2028',
     });
@@ -30,8 +30,8 @@ test('the overview switches from odd to even semesters at midnight on February 5
 
 test('new practice deadlines use fourteen calendar days within the subject year', () => {
     const range = {start: '2026-09-01', end: '2027-08-31'};
-    assert.equal(defaultPracticeDeadline(range, new Date(2026, 11, 7)), '2026-12-21');
-    assert.equal(defaultPracticeDeadline(range, new Date(2026, 11, 25)), '2027-01-08');
+    assert.equal(defaultPracticeDeadline(range, new Date('2026-12-07T00:00+03:00')), '2026-12-21');
+    assert.equal(defaultPracticeDeadline(range, new Date('2026-12-25T00:00+03:00')), '2027-01-08');
     assert.equal(defaultPracticeDeadline(range, new Date(2027, 7, 25)), range.end);
     assert.equal(defaultPracticeDeadline(range, new Date(2026, 5, 1)), range.start);
 });

@@ -1362,7 +1362,7 @@ summary.reviewPanelHeading:hover {
     font-weight: 500;
 }
 
-.reviewNoteTitle > :last-child {
+.reviewNoteTitle > button:last-child {
     margin-inline-start: auto;
 }
 

@@ -146,7 +146,7 @@ test('retake imports derive a subject title and deadline across midnight', () =>
         ).works[0];
     const exam = load({});
     assert.equal(exam.title, 'Экзамен · Алгоритмы · Пересдача №1');
-    assert.equal(exam.dueAt, new Date('2027-11-11T01:00').toISOString());
+    assert.equal(exam.dueAt, new Date('2027-11-11T01:00+03:00').toISOString());
     assert.throws(() => load({durationMinutes: 0}));
     assert.throws(() => load({opensAt: '2028-08-31T23:30'}));
 });

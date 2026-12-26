@@ -264,18 +264,19 @@ export function SubmissionReview({work, row, onBack, onDecision, events, reload}
                 </Button>
             </ReviewHeader>
             <article className="resultsBody submissionReview">
-                <ReviewTools row={row} index={index} events={events} reload={reload} />
-                {row.start && (
-                    <Button
-                        disabled={row.state === 'checking'}
-                        onClick={() => toggleDialog('comment')}
-                    >
-                        Оставить комментарий
-                    </Button>
-                )}
+                <ReviewTools
+                    row={row}
+                    index={index}
+                    events={events}
+                    reload={reload}
+                    onComment={() => toggleDialog('comment')}
+                />
                 {row.reviews?.length > 1 && (
                     <details>
-                        <summary>История проверки</summary>
+                        <summary>
+                            <Text variant="subheader-1">История проверки</Text>
+                            <Icon data={ChevronDown} />
+                        </summary>
                         {row.reviews.map((r, i) => (
                             <p key={i}>
                                 {dateLabel(r.created)} ·{' '}
