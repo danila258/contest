@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -80,13 +81,42 @@ def summary(db, start, teacher):
             if r["comment"]
         ],
         "attempts": db.all(
-            "select id,pos,created,deadline,closed from attempts where start_id=:s order by created",
+            "select id,pos,created,deadline,closed,extra from attempts where start_id=:s order by created",
             s=start["id"],
         ),
         "grants": db.all(
             "select pos,deadline,used from grants where start_id=:s", s=start["id"]
         ),
     }
+    info["serverTime"] = t = now()
+    info["availability"] = []
+    for pos, item in enumerate(snap["activities"]):
+        attempts = [a for a in info["attempts"] if a["pos"] == pos]
+        active = next((a for a in attempts if not a["closed"]), None)
+        grants = sorted(g["deadline"] for g in info["grants"]
+                        if g["pos"] == pos and not g["used"] and g["deadline"] > t)
+        remaining = item.get("attempts", 1) - sum(a["extra"] is None for a in attempts)
+        if results.get(pos, {}).get("passed") or t >= datetime.fromisoformat(snap["dueAt"]):
+            remaining = 0
+        blocked = snap["sequential"] and not all(
+            results.get(i, {}).get("passed") for i in range(pos)
+        )
+        checking = bool(attempts and pending(db, attempts[-1]["id"]))
+        info["availability"].append({
+            "remaining": remaining + len(grants), "extensions": grants,
+            "active": active and active["id"], "blocked": blocked,
+            "canBegin": bool(not blocked and (active or (not checking and (remaining or grants)))),
+        })
+    if teacher:
+        info["successful"] = [r["pos"] for r in db.all(
+            """select distinct pos from submissions x join attempts a on x.attempt=a.id
+            where start_id=:s and mode='grade' and x.passed""", s=start["id"]
+        )]
+        info["history"] = db.all(
+            """select a.pos,x.id,x.created,x.passed,x.score,j.status from submissions x
+            join attempts a on x.attempt=a.id left join jobs j on j.submission=x.id
+            where start_id=:s and mode='grade' order by x.created""", s=start["id"]
+        )
     sent = db.one(
         """select count(distinct a.pos) total,max(x.created) last_sent from submissions x
     join attempts a on x.attempt=a.id where a.start_id=:s and x.mode='grade'""",
@@ -120,7 +150,7 @@ def roster_statistics(work, db, *, pseudonymous):
     identity = (
         "a.alias, array(select gid from members where uid=u.id order by gid) as groups"
         if pseudonymous
-        else "u.id,u.name"
+        else "u.id,u.name,array(select name from groups join members on groups.id=gid where uid=u.id order by name) as groups"
     )
     rows = db.all(
         f"""select {identity},s.id as start_id from users u join student_aliases a on a.student=u.id

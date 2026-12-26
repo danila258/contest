@@ -3,12 +3,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError, IntegrityError
 
-from . import accounts, attempts, bank, imports, reviews, subjects, works
+from . import accounts, attempts, bank, imports, reviews, subjects, works, workspace
 from .agent import app as agent_api
 from .agent.security import keys
 
 app = FastAPI(title="Contest", version="1.0")
-for module in (accounts, subjects, bank, works, imports, attempts, reviews):
+for module in (accounts, subjects, bank, works, imports, attempts, reviews, workspace):
     app.include_router(module.router, prefix="/api/v1")
 
 

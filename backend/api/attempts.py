@@ -59,7 +59,7 @@ def unlocked(db, start, pos):
 
 
 @router.post("/attempts/start/{wid}")
-def start_work(wid: UUID, db: Auth):
+def start_work(wid: UUID, db: Auth, revision: int | None = None):
     role(db, "student")
     row = read(db, wid, True)
     subject(db, row["subject"])
@@ -69,6 +69,7 @@ def start_work(wid: UUID, db: Auth):
     if not existing:
         require(not active_lock(db, wid), "Работу редактируют", 409)
         snap = snapshot(db, row)
+        require(revision is None or revision == row["revision"], "Условия изменились. Обновите страницу.", 409)
         require(
             snap["activities"]
             and snap["dueAt"]
@@ -97,15 +98,16 @@ def present(db, start, a):
     result = {
         k: a[k] for k in ("id", "deadline", "closed", "cursor", "question_end", "pos")
     }
-    result.update(revision=d["revision"], pending=bool(pending(db, a["id"])))
+    result.update(serverTime=now(), revision=d["revision"], pending=bool(pending(db, a["id"])))
     if item["kind"] == "program":
-        return result | {"files": d["data"], "prompt": item["prompt"]}
+        return result | {"files": d["data"], "starter": item["sources"], "prompt": item["prompt"]}
     i = a["cursor"]
     q = item["questions"][i]
     options = [q["answers"][j]["text"] for j in a["ordering"][i]]
     return result | {
         "prompt": q["prompt"],
         "answers": options,
+        "multiple": sum(answer["correct"] for answer in q["answers"]) > 1,
         "selected": d["data"].get(str(i), []),
     }
 

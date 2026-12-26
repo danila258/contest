@@ -184,11 +184,12 @@ def collaborators(mid: UUID, teachers: set[UUID], db: Auth):
 def list_materials(db, kind, q="", subject=None, mid=None):
     role(db, "teacher")
     rows = db.all(
-        """select m.*,v.data from materials m join versions v on v.material=m.id and v.revision=m.revision
+        """select m.*,v.data,(m.creator=:viewer or exists(select 1 from collaborators where material=m.id and uid=:viewer)) as editable from materials m join versions v on v.material=m.id and v.revision=m.revision
     where m.kind=:k and (v.data->>'title' ilike :q or v.data->>'prompt' ilike :q
         or exists (select 1 from quiz_questions qq where qq.material=m.id and qq.revision=m.revision and qq.prompt ilike :q))
         and (cast(:mid as uuid) is null or m.id=:mid) order by m.id""",
         k=kind,
+        viewer=db.user["id"],
         mid=mid,
         q=f"%{q}%",
     )
