@@ -5,6 +5,16 @@ x-app: &app
   environment:
     DATABASE_URL: postgresql+psycopg://contest:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db/contest
 services:
+  web:
+    build: .
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/v1/health/ready"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:80"]
   db:
     image: postgres:17.6-alpine
     environment:
@@ -23,6 +33,11 @@ services:
     command: alembic upgrade head
   api:
     <<: *app
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
     depends_on:
       migrate: {condition: service_completed_successfully}
     ports: ["127.0.0.1:8000:8000"]

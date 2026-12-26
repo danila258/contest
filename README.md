@@ -2,9 +2,11 @@
 
 Contest is a teaching platform for programming assignments. Teachers assemble assignments from a shared bank of C++ tasks and quizzes. Students open an assignment, answer questions and submit solutions.
 
-The current prototype runs in the browser. It uses React, Vite, Gravity UI and Monaco. Subjects, assignments and attempts created through the interface are saved in the current browser profile. The standalone backend below provides PostgreSQL storage and queued C++ judging. The React demo does not call it or migrate browser data.
+React, Gravity UI and Monaco use the same FastAPI and PostgreSQL records as external teacher agents. Start with [Docker Compose](#docker-compose) and provision teacher and student accounts using the administrator API. Open [Contest](http://localhost:8080). The profile menu offers appearance settings, sign-out and «Ключи API» for teachers.
 
-## Run locally
+The browser keeps the user session token in `sessionStorage` and the theme in `localStorage`. Old local academic records are left untouched. Student code runs only on a [dedicated judge](#dedicated-linux-judge-host). Without it, jobs stay queued.
+
+## Frontend development
 
 Use Node.js 22.12 or later in the 22.x line and npm. If you use nvm, run `nvm install` from the repository root to select the version in [.nvmrc](.nvmrc). Then start the development server from the same directory.
 
@@ -14,7 +16,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed next to `Local`, usually [localhost:5173](http://localhost:5173). Enter `mirea` in both the username and password fields for demo access. After signing in, you can switch between the student and teacher roles.
+Open the URL printed next to `Local`, usually [localhost:5173](http://localhost:5173). Vite and its preview server proxy `/api` to the loopback API on port 8000. Sign in with an account created through the administrator API. Use separate browser contexts to verify each role.
 
 ## Verify a change
 
@@ -34,7 +36,7 @@ The tests use the Node.js test runner. Vite writes the production build to `dist
 | Find a UI component, verify a screen or import YAML | [Frontend development guide](docs/development.md) |
 | Set up an AI assistant for this repository | [Agent instructions](AGENTS.md) |
 
-## Standalone backend
+## Docker Compose
 
 See the [teacher REST API for agents](docs/agent-api.md) for delegated credentials, OpenAPI, examples and workflow coverage.
 
@@ -42,12 +44,14 @@ From the repository root with Docker Compose installed, generate a URL-safe data
 
 ```sh
 (umask 077; set -C; echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env)
-docker compose up --build -d
+docker compose up --build --wait
 docker compose exec api python -m backend.bootstrap administrator
-curl -f http://localhost:8000/api/v1/health/ready
+curl -f http://localhost:8080/api/v1/health/ready
 ```
 
-The bootstrap command prompts for a password of 8–256 characters and works only before the first administrator exists. Compose starts PostgreSQL, applies Alembic migrations, then starts the API and the deadline service. Use `docker compose logs migrate api expiry` to investigate startup failures. Use `docker compose run --rm migrate` to apply migrations separately after rebuilding. Back up the volume before upgrading. Migrations are forward-only. `docker compose down` retains data. Database and API ports bind to loopback. Change the database port with `DB_PORT` (default 55432).
+The bootstrap command prompts for a password of 8–256 characters and works only before the first administrator exists. Compose starts PostgreSQL, applies Alembic migrations, then starts the API, deadline service and Nginx web server. The web image builds React using Node 22. Nginx proxies requests under `/api` to the API service. External clients can still reach the API at `http://localhost:8000`. Use `docker compose logs migrate api expiry` to investigate startup failures. Use `docker compose run --rm migrate` to apply migrations separately after rebuilding. Back up the volume before upgrading. Migrations are forward-only. `docker compose down` retains data. Database and API ports bind to loopback. Change the database port with `DB_PORT` (default 55432).
+
+For a batch import, export a teacher session token as `CONTEST_TOKEN`. Run `npm run import:yaml -- subjects.yaml tasks.yaml works.yaml`. The CLI sends a single transaction to `$CONTEST_API/imports` (default base URL `http://127.0.0.1:8000/api/v1`). Use UUIDs for existing records and unique aliases for links within a batch. Keep credentials out of files and shell history.
 
 Open [Swagger UI](http://localhost:8000/docs) for request schemas. The API prefix is `/api/v1`. Log in with `POST /auth/login` and enter the returned token in Authorize. Sessions expire after 24 hours. Use `POST /auth/logout` to revoke the current session. Use TLS outside local development.
 

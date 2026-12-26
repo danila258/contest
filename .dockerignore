@@ -3,3 +3,10 @@
 !backend/**
 !alembic.ini
 **/__pycache__
+!src/
+!src/**
+!index.html
+!package*.json
+!.npmrc
+!nginx.conf
+!vite.config.js

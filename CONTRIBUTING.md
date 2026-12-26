@@ -29,8 +29,8 @@ Cap the field at 32rem and wrap the label on narrow screens so both remain visib
 | --- | --- | --- |
 | Navigation, roles and browser storage | [main.jsx](src/main.jsx) | [Sign-in](src/LoginPage.jsx), [navigation](src/WorkspaceNavigation.jsx) |
 | Create an assignment and select activities | [AssignmentForm.jsx](src/AssignmentForm.jsx) | [Activity fields](src/AssignmentActivities.jsx), [shared bank](src/TaskBank.jsx), [activity data](src/activityData.js) |
-| Manage subjects, semesters and copies | [SubjectSettings.jsx](src/SubjectSettings.jsx) | [Semester rules](src/semester.js), [copy logic](src/subjectCopy.js) |
-| Complete an assignment | [StudentActivity.jsx](src/StudentActivity.jsx) | [Student attempts](src/studentAttempt.js), [statistics](src/WorkStatistics.jsx) |
+| Manage subjects, semesters and copies | [SubjectSettings.jsx](src/SubjectSettings.jsx) | [Semester rules](src/semester.js), [copy logic](backend/api/works.py) |
+| Complete an assignment | [StudentActivity.jsx](src/StudentActivity.jsx) | [Student attempts](backend/api/attempts.py), [statistics](src/WorkStatistics.jsx) |
 | Import data | [YAML validation](src/importData.js) | [Schema downloads](src/importSchemaDownload.js), [CLI](scripts/import-yaml.js), [tests](tests/import-data.test.js) |
 
 ## Working with AI
@@ -47,7 +47,7 @@ Pin direct dependencies to exact versions. For a manual upgrade, run `npm instal
 
 ## Prepare a change for review
 
-Inspect `git diff` and `git status`. For application changes, run `npm test` and `npm run build`. To check one workflow during development, run its test file directly, for example `node --test tests/subject-copy.test.js`. Exercise UI changes in the affected role. For layout changes, check viewport widths of 390 and 1280 px. For storage changes, open records from the previous version, save an edit and reload in the same browser profile.
+Inspect `git diff` and `git status`. For application changes, run `npm test` and `npm run build`. To check one workflow during development, run its test file directly, for example `node --test tests/subject-copy.test.js`. Exercise UI changes in the affected role. For layout changes, check viewport widths of 390 and 1280 px. For persistence changes, verify edits after reload and service restart. Confirm legacy browser data stays untouched.
 
 Include the following in the review handoff:
 

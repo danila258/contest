@@ -1,6 +1,6 @@
 # Teacher REST API for agents
 
-A teacher can give an external client a revocable API key. The client can act directly on that teacher's behalf, including changing access, opening exams and approving work. Use a dedicated test database for the walkthrough. The React demo stores its own data in the browser. Changes on either side stay separate.
+A teacher can give an external client a revocable API key. The client can act directly on that teacher's behalf, including changing access, opening exams and approving work. Use a dedicated test database for the walkthrough. React and agent clients share records. Teachers can issue and revoke keys under «Ключи API» in the web profile menu. Copy the secret when it appears. Only metadata remains available afterwards.
 
 Follow the [backend setup](../README.md#standalone-backend), including migration 0003. The migration assigns a random persistent pseudonym to each existing student. Back up the database before upgrading. No model provider or MCP server is needed.
 
