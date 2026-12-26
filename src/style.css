@@ -1677,3 +1677,24 @@ summary.reviewPanelHeading:hover {
         padding: var(--g-spacing-4);
     }
 }
+
+.apiKeys {
+    max-width: 56rem;
+    overflow-wrap: anywhere;
+}
+
+.apiKeys .assignmentControls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem auto;
+    align-items: start;
+}
+
+.apiKeys .reviewPanelBody {
+    justify-items: start;
+}
+
+@media (width <= 900px) {
+    .apiKeys .assignmentControls {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

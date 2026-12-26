@@ -1,11 +1,15 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Button, Card, Dialog, Icon, Text, TextArea} from '@gravity-ui/uikit';
-import {beginAttempt} from './studentAttempt';
+import {JudgeResult, verdict} from './JudgeResult';
 import {ArrowRotateLeft, ChevronDown, ChevronUp, Play, Terminal} from '@gravity-ui/icons';
-import {ProgramStatement, SourceViewer, Verification} from './ProgramReview';
+import {ProgramStatement, SourceViewer} from './ProgramReview';
 
 function attemptTime(time) {
-    return new Date(time).toLocaleString('ru-RU', {dateStyle: 'short', timeStyle: 'short'});
+    return new Date(time).toLocaleString('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        dateStyle: 'short',
+        timeStyle: 'short',
+    });
 }
 
 function Submissions({item, history}) {
@@ -22,23 +26,24 @@ function Submissions({item, history}) {
                             selected={selected === i}
                             onClick={() => select(i)}
                         >
-                            №{i + 1} · {attemptTime(entry.time)} · {entry.status}
+                            №{i + 1} · {attemptTime(entry.created)} · {verdict(entry)}
                         </Button>
                     ))
                     .reverse()}
             </div>
             <div className="submissionSnapshot" key={selected}>
-                <Verification item={item} attempt={attempt} showCases={Boolean(item.logs)} />
-                <SourceViewer sources={attempt.draft?.sources} />
+                <JudgeResult id={attempt.id}>
+                    {(row) => <SourceViewer sources={row.payload.files} />}
+                </JudgeResult>
             </div>
         </div>
     );
 }
 
-export function StudentProgram({item, draft, history, edit, submit}) {
+export function StudentProgram({item, draft, history, edit, submit, run, execute, busy}) {
     const [panel, setPanel] = useState(history.length ? 'history' : 'console');
     const [stdin, setStdin] = useState('');
-    const [runRequested, setRunRequested] = useState(false);
+
     const consolePanel = useRef(null);
     const [collapsed, setCollapsed] = useState(false);
     function showPanel(name) {
@@ -69,7 +74,7 @@ export function StudentProgram({item, draft, history, edit, submit}) {
             <Button
                 onClick={() => {
                     showPanel('console');
-                    setRunRequested(true);
+                    execute(stdin);
                     requestAnimationFrame(() =>
                         consolePanel.current?.scrollIntoView({block: 'nearest'}),
                     );
@@ -80,14 +85,14 @@ export function StudentProgram({item, draft, history, edit, submit}) {
                 </Button.Icon>
                 Запустить
             </Button>
-            <Button view="action" onClick={submit}>
+            <Button disabled={busy} view="action" onClick={submit}>
                 Отправить на проверку
             </Button>
         </div>
     );
     return (
         <>
-            <ProgramStatement item={item} example={item.example} />
+            {item.prompt && <ProgramStatement item={item} />}
             {draft && (
                 <SourceViewer
                     key={revision}
@@ -119,7 +124,7 @@ export function StudentProgram({item, draft, history, edit, submit}) {
                         textButtonApply="Восстановить"
                         onClickButtonCancel={() => setResetting(false)}
                         onClickButtonApply={() => {
-                            edit((d) => ({...d, sources: beginAttempt(item, d.started).sources}));
+                            edit((d) => ({...d, sources: d.starter}));
                             setRevision(revision + 1);
                             setResetting(false);
                         }}
@@ -171,11 +176,13 @@ export function StudentProgram({item, draft, history, edit, submit}) {
                                     </div>
                                     <div>
                                         <Text variant="subheader-1">Вывод программы</Text>
-                                        <Text role="status" color="secondary">
-                                            {runRequested
-                                                ? 'Запуск C++ недоступен в демоверсии. Решение не отправлено.'
-                                                : 'Здесь появится результат запуска.'}
-                                        </Text>
+                                        {run ? (
+                                            <JudgeResult id={run} />
+                                        ) : (
+                                            <Text color="secondary">
+                                                Здесь появится результат запуска.
+                                            </Text>
+                                        )}
                                     </div>
                                 </div>
                             ) : history.length ? (

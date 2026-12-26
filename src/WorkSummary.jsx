@@ -24,7 +24,11 @@ export function WorkDescription({description}) {
 }
 
 export const formatWorkDate = (value) =>
-    new Date(value).toLocaleString('ru-RU', {dateStyle: 'long', timeStyle: 'short'});
+    new Date(value).toLocaleString('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        dateStyle: 'long',
+        timeStyle: 'short',
+    });
 
 export function WorkSummary({opensAt, dueAt, conditions}) {
     return (

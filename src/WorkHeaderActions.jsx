@@ -12,7 +12,8 @@ export function WorkHeaderActions({onEdit, onCopy, editBlocked, menuLabel = 'Д�
             disabled: Boolean(editBlocked),
         },
         {text: 'Копировать', iconStart: <Icon data={Copy} size={16} />, action: onCopy},
-    ];
+    ].filter((item) => item.action);
+    if (!actions.length) return null;
     return (
         <div className="workHeaderActions">
             {width <= 760 ? (

@@ -2,15 +2,21 @@ import React, {useId, useRef, useState} from 'react';
 import {Button, Card, Dialog, Icon, Label, Select, Text, TextArea} from '@gravity-ui/uikit';
 import {ChevronDown, CircleCheck, Comment, ListCheck, Pencil, Terminal} from '@gravity-ui/icons';
 import {ActivityTab, ReviewHeader, ReviewPanel} from './ReviewLayout';
-import {ProgramReview} from './ProgramReview';
+import {ProgramStatement, SourceViewer} from './ProgramReview';
+import {ReviewTools} from './ReviewTools';
+import {JudgeResult} from './JudgeResult';
 import MarkdownContent from './MarkdownContent';
-import {correctSelection} from './studentAttempt';
+
 import {activityStatus, invalidReviewText} from './submissionReview';
 
 function dateLabel(time) {
     const date = new Date(time);
     return time != null && Number.isFinite(date.getTime())
-        ? date.toLocaleString('ru-RU', {dateStyle: 'short', timeStyle: 'short'})
+        ? date.toLocaleString('ru-RU', {
+              timeZone: 'Europe/Moscow',
+              dateStyle: 'short',
+              timeStyle: 'short',
+          })
         : 'Нет данных';
 }
 
@@ -24,7 +30,7 @@ function QuizEvidence({item, attempt}) {
         <ReviewPanel title={item.title} badge={<Label theme="unknown">Общий балл: {score}</Label>}>
             {item.questions?.map((q, i) => {
                 const selected = answers?.[q.id] ?? [];
-                const correct = answers ? correctSelection(q, selected) : null;
+                const correct = attempt.marks[i];
                 const theme = correct === null ? 'unknown' : correct ? 'success' : 'danger';
                 return (
                     <Card key={q.id} view="outlined" theme={theme} className="reviewQuestion">
@@ -107,16 +113,29 @@ function ReviewField({label, value, onUpdate, input, privateNote = false}) {
     );
 }
 
-function ReturnDialog({context, initialComment, initialNote, onClose, onSubmit, error}) {
+function ReturnDialog({
+    commentOnly,
+    context,
+    initialComment,
+    initialNote,
+    onClose,
+    onSubmit,
+    error,
+}) {
     const [comment, setComment] = useState(initialComment);
     const [teacherNote, setTeacherNote] = useState(initialNote);
     const commentInput = useRef(null);
     const noteInput = useRef(null);
-    const title = 'Вернуть на доработку';
+    const title = commentOnly ? 'Оставить комментарий' : 'Вернуть на доработку';
     function submit() {
         if (invalidReviewText(comment)) return commentInput.current?.focus();
         if (invalidReviewText(teacherNote)) return noteInput.current?.focus();
-        onSubmit({approved: false, comment: comment.trim(), teacherNote: teacherNote.trim()});
+        onSubmit({
+            commentOnly,
+            approved: false,
+            comment: comment.trim(),
+            teacherNote: teacherNote.trim(),
+        });
     }
     return (
         <Dialog
@@ -154,7 +173,7 @@ function ReturnDialog({context, initialComment, initialNote, onClose, onSubmit, 
             <Dialog.Footer
                 textButtonCancel="Отмена"
                 propsButtonCancel={{view: 'normal'}}
-                textButtonApply="На доработку"
+                textButtonApply={commentOnly ? 'Сохранить' : 'На доработку'}
                 onClickButtonCancel={onClose}
                 onClickButtonApply={submit}
             />
@@ -162,7 +181,7 @@ function ReturnDialog({context, initialComment, initialNote, onClose, onSubmit, 
     );
 }
 
-export function SubmissionReview({work, row, onBack, onDecision}) {
+export function SubmissionReview({work, row, onBack, onDecision, events, reload}) {
     const [index, setIndex] = useState(
         Math.max(
             0,
@@ -174,7 +193,7 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
     const [error, setError] = useState('');
     function toggleDialog(open) {
         setError('');
-        setReturning(open);
+        setReturning(open ? {generation: row.generation, commentOnly: open === 'comment'} : false);
     }
     const comment = row.decision?.comment ?? '';
     const teacherNote = row.teacherNote ?? '';
@@ -182,18 +201,18 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
     const n = version ?? activity?.history.length ?? 0;
     const attempt = activity?.history[n - 1];
     const approved = row.decision?.approved;
-    function decide(decision) {
+    async function decide(decision) {
         try {
-            onDecision(decision);
+            await onDecision({...decision, generation: returning?.generation});
             toggleDialog(false);
-        } catch {
-            setError('Не удалось сохранить результат проверки.');
+        } catch (e) {
+            setError(e.message);
         }
     }
     const [surname, ...names] = row.name.trim().split(/\s+/);
     const initials = names.map((name) => name[0] + '.').join('');
     const student = [surname, initials].filter(Boolean).join(' ');
-    const Evidence = activity?.item.kind === 'quiz' ? QuizEvidence : ProgramReview;
+
     return (
         <>
             <ReviewHeader
@@ -219,7 +238,7 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                     className="reviewReturn"
                     view="normal"
                     selected={approved === false}
-                    disabled={!row.attempts}
+                    disabled={!row.start || row.state === 'checking'}
                     aria-haspopup="dialog"
                     onClick={() => toggleDialog(true)}
                 >
@@ -231,7 +250,11 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                 <Button
                     view={approved ? 'outlined-success' : 'action'}
                     selected={approved === true}
-                    disabled={!row.attempts}
+                    disabled={
+                        !row.start ||
+                        row.state === 'checking' ||
+                        !row.activities.every((a) => a.passed)
+                    }
                     onClick={() => decide({approved: true, comment: '', teacherNote})}
                 >
                     <Button.Icon>
@@ -241,6 +264,33 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                 </Button>
             </ReviewHeader>
             <article className="resultsBody submissionReview">
+                <ReviewTools row={row} index={index} events={events} reload={reload} />
+                {row.start && (
+                    <Button
+                        disabled={row.state === 'checking'}
+                        onClick={() => toggleDialog('comment')}
+                    >
+                        Оставить комментарий
+                    </Button>
+                )}
+                {row.reviews?.length > 1 && (
+                    <details>
+                        <summary>История проверки</summary>
+                        {row.reviews.map((r, i) => (
+                            <p key={i}>
+                                {dateLabel(r.created)} ·{' '}
+                                {
+                                    {
+                                        approve: 'Зачтено',
+                                        revise: 'На доработку',
+                                        comment: 'Комментарий',
+                                    }[r.decision]
+                                }{' '}
+                                · {r.comment} {r.note && ' · Личная заметка: ' + r.note}
+                            </p>
+                        ))}
+                    </details>
+                )}
                 {error && !returning && (
                     <Text role="alert" color="danger">
                         {error}
@@ -248,6 +298,7 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                 )}
                 {returning && (
                     <ReturnDialog
+                        commentOnly={returning.commentOnly}
                         context={[student, work.title, n > 0 && 'Попытка №' + n]
                             .filter(Boolean)
                             .join(' · ')}
@@ -308,11 +359,30 @@ export function SubmissionReview({work, row, onBack, onDecision}) {
                     })}
                 </nav>
                 {attempt ? (
-                    <Evidence
-                        key={activity.item.id + ':' + n}
-                        item={activity.item}
-                        attempt={attempt}
-                    />
+                    <JudgeResult key={attempt.id} id={attempt.id}>
+                        {(result) => {
+                            if (activity.item.kind === 'program')
+                                return (
+                                    <>
+                                        <ProgramStatement item={activity.item} />
+                                        <SourceViewer sources={result.payload.files} />
+                                    </>
+                                );
+                            const {answers, ordering, marks} = result.payload;
+                            const mapped = Object.fromEntries(
+                                Object.entries(answers).map(([q, values]) => [
+                                    q,
+                                    values.map((v) => String(ordering[q][v])),
+                                ]),
+                            );
+                            return (
+                                <QuizEvidence
+                                    item={activity.item}
+                                    attempt={{...attempt, marks, draft: {answers: mapped}}}
+                                />
+                            );
+                        }}
+                    </JudgeResult>
                 ) : (
                     <Card view="outlined" className="reviewEmpty">
                         <Icon

@@ -8,7 +8,8 @@ import {subjectSelectLabel} from './semester';
 import {WorkLabels} from './WorkLabels';
 import {savedActivity} from './activityData';
 import {YamlImport} from './YamlImport';
-import {readActivityDrafts} from './importData';
+import {ReferenceCheck} from './JudgeResult';
+import {readBank, readActivityDrafts} from './importData';
 import React, {lazy, Suspense, useState} from 'react';
 import {Button, DropdownMenu, Icon} from '@gravity-ui/uikit';
 import {ActivityFields, Input, newActivity} from './AssignmentActivities';
@@ -41,6 +42,7 @@ const bankSections = [
     {value: 'all', content: 'Все задачи и тесты'},
     {value: 'tasks', content: 'Задачи'},
     {value: 'questions', content: 'Тесты'},
+    {value: 'theory', content: 'Теоретические вопросы'},
 ];
 
 const options = (items) => items.map(({id, title}) => ({value: id, content: title}));
@@ -59,7 +61,8 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
             ? (!item.title.trim() && 'Введите название.') ||
               (!item.prompt.trim() && 'Введите теоретический вопрос.')
             : contentError([item], {standalone: true});
-    function submit(event) {
+    const [saving, setSaving] = useState(false);
+    async function submit(event) {
         event.preventDefault();
         setSubmitted(true);
         if (problem) {
@@ -70,9 +73,13 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
             return;
         }
         try {
-            onSave(savedActivity({...item, title: item.title.trim()}));
-        } catch {
-            setError('Не удалось сохранить изменения в этом браузере.');
+            if (saving) return;
+            setSaving(true);
+            await onSave(savedActivity({...item, title: item.title.trim()}));
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setSaving(false);
         }
     }
     const canSubmit = !initial.existing || item !== initial;
@@ -115,6 +122,13 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                     <YamlImport
                         schema={initial.kind}
                         onImport={(data) => {
+                            if (initial.kind === 'theory') {
+                                const rows = readBank(data, {tasks, questions: []});
+                                if (rows.tasks.length || rows.questions.length !== 1)
+                                    throw Error('Выберите один теоретический вопрос.');
+                                setItem(rows.questions[0]);
+                                return;
+                            }
                             const [draft] = readActivityDrafts(data, initial.kind);
                             setSubmitted(false);
                             setItem(isTask ? draft : {...draft, taskIds: item.taskIds});
@@ -149,7 +163,7 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
                         </Suspense>
                     </>
                 )}
-                {!isTask && (
+                {item.kind === 'theory' && (
                     <fieldset>
                         <legend>Связанные задачи</legend>
                         <SearchableSelect
@@ -180,14 +194,20 @@ export function TaskBank({
     const [subject, setSubject] = useState('');
     const [query, setQuery] = useState('');
     const [section, setSection] = useState('all');
-    const [preview, setPreview] = useState(null);
+    const [previewId, setPreviewId] = useState(null);
+    const preview = [...tasks, ...bank.questions, ...bank.theory].find(
+        (row) => row.id === previewId,
+    );
+    const setPreview = (row) => setPreviewId(row?.id);
     const [editor, setEditor] = useState(null);
     const materials =
         section === 'all'
             ? [...tasks, ...bank.questions]
             : section === 'tasks'
               ? tasks
-              : bank.questions;
+              : section === 'theory'
+                ? bank.theory
+                : bank.questions;
     const byMaterial = new Map(materials.map((row) => [row, linkedWorks(row)]));
     const compare = new Intl.Collator('ru', {numeric: true}).compare;
     const orderedSubjects = [...subjects].sort((a, b) =>
@@ -223,15 +243,39 @@ export function TaskBank({
                 title={preview.title}
                 returnAction={{label: 'К банку', onClick: () => setPreview(null)}}
                 actions={
-                    <Button size="l" view="action" onClick={() => editExisting(preview)}>
-                        {preview.kind === 'quiz' ? 'Редактировать тест' : 'Редактировать задачу'}
-                    </Button>
+                    <>
+                        {preview.editable && (
+                            <Button size="l" view="action" onClick={() => editExisting(preview)}>
+                                {preview.kind === 'theory'
+                                    ? 'Редактировать вопрос'
+                                    : preview.kind === 'quiz'
+                                      ? 'Редактировать тест'
+                                      : 'Редактировать задачу'}
+                            </Button>
+                        )}
+                    </>
                 }
             >
                 <div className="subjectInfo">
                     {renderActivityWorks(preview)}
+                    {preview.kind === 'program' && preview.reference && (
+                        <ReferenceCheck id={preview.id} />
+                    )}
+
                     <section className="assignmentLayout">
-                        <TeacherActivityPreview item={preview} />
+                        {preview.kind === 'theory' ? (
+                            <>
+                                <MarkdownContent source={preview.prompt} />
+                                <p>
+                                    {tasks
+                                        .filter((t) => preview.taskIds.includes(t.id))
+                                        .map((t) => t.title)
+                                        .join(', ')}
+                                </p>
+                            </>
+                        ) : (
+                            <TeacherActivityPreview item={preview} />
+                        )}
                     </section>
                 </div>
             </WorkspacePage>
@@ -247,16 +291,12 @@ export function TaskBank({
                 initial={editor}
                 tasks={tasks}
                 onClose={() => setEditor(null)}
-                onSave={({existing, ...record}) => {
-                    const destination = record.kind === 'program' ? 'tasks' : 'questions';
-                    save((current) => ({
-                        ...current,
-                        [destination]: [
-                            ...current[destination].filter((row) => row.id !== record.id),
-                            record,
-                        ],
-                    }));
-                    if (section !== 'all') setSection(destination);
+                onSave={async (record) => {
+                    await save(record);
+                    if (section !== 'all' || record.kind === 'theory')
+                        setSection(
+                            {program: 'tasks', quiz: 'questions', theory: 'theory'}[record.kind],
+                        );
                     setEditor(null);
                 }}
             />
@@ -283,6 +323,12 @@ export function TaskBank({
                     )}
                     items={[
                         {
+                            text: 'Теоретический вопрос',
+                            iconStart: <Icon data={Plus} />,
+                            action: () =>
+                                edit({kind: 'theory', title: '', prompt: '', taskIds: []}),
+                        },
+                        {
                             text: 'Задачу',
                             iconStart: <Icon data={Plus} />,
                             action: () => edit(newActivity('program')),
@@ -306,9 +352,7 @@ export function TaskBank({
                 label={bankSections.find((option) => option.value === section).content}
                 rowId={(row) => `${row.kind ?? 'theory'}:${row.id}`}
                 rows={rows}
-                onOpen={(row) =>
-                    row.kind === 'theory' || !row.kind ? editExisting(row) : setPreview(row)
-                }
+                onOpen={(row) => setPreview(row)}
                 icon={(row) => (row.kind === 'program' ? Terminal : ListCheck)}
                 details={(row) =>
                     (row.kind === 'theory' || !row.kind) && <PromptPreview source={row.prompt} />

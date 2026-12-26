@@ -46,9 +46,7 @@ export function CatalogueTable({
                     template: (row) => (
                         <div className="workName">
                             {canOpen && !canOpen(row) ? (
-                                <span className="catalogueTitle">
-                                    {title(row)}
-                                </span>
+                                <span className="catalogueTitle">{title(row)}</span>
                             ) : (
                                 <button type="button" className="catalogueTitle">
                                     {title(row)}

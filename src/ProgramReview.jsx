@@ -1,9 +1,8 @@
 import React, {lazy, Suspense, useId, useState} from 'react';
-import {Button, Card, Dialog, Icon, Label, Text} from '@gravity-ui/uikit';
-import {ArrowsExpand, ChevronDown, Code} from '@gravity-ui/icons';
+import {Button, Card, Dialog, Icon, Text} from '@gravity-ui/uikit';
+import {ArrowsExpand, Code} from '@gravity-ui/icons';
 import MarkdownContent from './MarkdownContent';
 import {ReviewPanel} from './ReviewLayout';
-import {programChecks} from './submissionReview';
 
 const CodeEditor = lazy(() => import('./CodeEditor'));
 
@@ -89,104 +88,6 @@ export function SourceViewer({sources = {}, onEdit, toolbar}) {
     );
 }
 
-function TestReport({cases, mode}) {
-    const passed = cases.filter((test) => test.passed).length;
-    return (
-        <div className="reviewCases">
-            <Text variant="subheader-1">
-                Пройдено тест-кейсов: {passed} из {cases.length}
-            </Text>
-            {cases.map((test, i) => (
-                <details key={test.id} className="reviewCase" open={test.passed === false}>
-                    <summary>
-                        <Text variant="subheader-1">Тест-кейс {i + 1}</Text>
-                        <Label
-                            theme={
-                                test.passed == null ? 'unknown' : test.passed ? 'success' : 'danger'
-                            }
-                        >
-                            {test.passed == null
-                                ? 'Нет данных'
-                                : test.passed
-                                  ? 'Пройден'
-                                  : 'Не пройден'}
-                        </Label>
-                        <Icon data={ChevronDown} />
-                    </summary>
-                    <div className="reviewExample">
-                        {mode === 'unit' ? (
-                            <ExampleValue label="Код проверки" value={test.code} />
-                        ) : (
-                            <>
-                                <ExampleValue label="Входные данные" value={test.input} />
-                                <ExampleValue label="Ожидаемый вывод" value={test.output} />
-                            </>
-                        )}
-                        <ExampleValue label="Фактический результат" value={test.actual} />
-                    </div>
-                </details>
-            ))}
-        </div>
-    );
-}
-
-export function Verification({item, attempt, showCases = true}) {
-    const {stages, cases, initialStage} = programChecks(item, attempt);
-    const [stageId, setStageId] = useState(initialStage.id);
-    const stage = stages.find((s) => s.id === stageId);
-    const diagnostic = attempt.commands
-        ?.filter((c) => /^(g\+\+|clang\+\+|cmake|make)(\s|$)/.test(c.command))
-        .map((c) => c.result)
-        .filter(Boolean)
-        .join('\n');
-    return (
-        <ReviewPanel title="Цепочка проверки">
-            <div className="reviewStages" role="group" aria-label="Этапы проверки">
-                {stages.map(({id, title, status}, i) => (
-                    <Button
-                        view="outlined"
-                        key={id}
-                        selected={stageId === id}
-                        onClick={() => setStageId(id)}
-                    >
-                        <span className="reviewStageContent">
-                            <Text variant="body-1">
-                                {i + 1}. {title}
-                            </Text>
-                            <Label
-                                theme={
-                                    status === 'Ошибка'
-                                        ? 'danger'
-                                        : status === 'Успешно'
-                                          ? 'success'
-                                          : 'unknown'
-                                }
-                            >
-                                {status}
-                            </Label>
-                        </span>
-                    </Button>
-                ))}
-            </div>
-            {stage.id === 'compile' && stage.status === 'Ошибка' && (
-                <pre className="reviewDiagnostic">
-                    {diagnostic || 'Сообщения компилятора не сохранены.'}
-                </pre>
-            )}
-            {stage.id === 'tests' &&
-                stage.status === 'Ошибка' &&
-                (showCases ? (
-                    <TestReport cases={cases} mode={item.mode} />
-                ) : (
-                    <Text color="secondary">Подробности проверки скрыты.</Text>
-                ))}
-            {stage.status === 'Нет данных' && (
-                <Text color="secondary">Для этой посылки отчёт не сохранён.</Text>
-            )}
-        </ReviewPanel>
-    );
-}
-
 export function ProgramStatement({item, example}) {
     return (
         <ReviewPanel title={item.title}>
@@ -200,16 +101,5 @@ export function ProgramStatement({item, example}) {
                 )}
             </div>
         </ReviewPanel>
-    );
-}
-
-export function ProgramReview({item, attempt}) {
-    const example = item.mode !== 'unit' && item.mode !== 'none' && item.cases?.[0];
-    return (
-        <>
-            <ProgramStatement item={item} example={example} />
-            <SourceViewer sources={attempt.draft?.sources} />
-            <Verification item={item} attempt={attempt} />
-        </>
     );
 }

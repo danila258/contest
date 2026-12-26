@@ -1,4 +1,4 @@
-// getRandomValues also works when the demo is served over HTTP.
+// Temporary React form keys only. PostgreSQL assigns persistent IDs.
 export function newId() {
     if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
     const bytes = crypto.getRandomValues(new Uint8Array(16));

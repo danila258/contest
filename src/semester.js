@@ -23,7 +23,7 @@ function yearPair(start) {
 }
 
 export function currentSemester(input = new Date()) {
-    const date = dateTime({input});
+    const date = dateTime({input, timeZone: 'Europe/Moscow'});
     const month = date.month() + 1;
     const spring = (month === 2 && date.date() >= 5) || (month >= 3 && month <= 8);
     return {
@@ -60,7 +60,9 @@ export function academicYearOf(subject) {
 }
 
 export function defaultPracticeDeadline(range, today = new Date()) {
-    const date = dateTime({input: today}).add(14, 'days').format('YYYY-MM-DD');
+    const date = dateTime({input: today, timeZone: 'Europe/Moscow'})
+        .add(14, 'days')
+        .format('YYYY-MM-DD');
     if (date < range.start) return range.start;
     if (date > range.end) return range.end;
     return date;

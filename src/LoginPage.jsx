@@ -3,20 +3,24 @@ import React, {useState} from 'react';
 import {FormRow} from '@gravity-ui/components';
 import {Button, Card, Text} from '@gravity-ui/uikit';
 
-export function LoginPage({onLogin}) {
+export function LoginPage({onLogin, message}) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState(false);
 
-    function submit(event) {
-        event.preventDefault();
-        if (username !== 'mirea' || password !== 'mirea') {
-            setError(true);
-            return;
+    const [saving, setSaving] = useState(false);
+    async function submit(e) {
+        e.preventDefault();
+        if (saving) return;
+        setSaving(true);
+        try {
+            await onLogin(username.trim(), password);
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setSaving(false);
         }
-        onLogin();
     }
-
     return (
         <main className="loginPage">
             <Card className="loginCard" view="raised">
@@ -47,12 +51,12 @@ export function LoginPage({onLogin}) {
                             size="l"
                         />
                     </FormRow>
-                    {error && (
+                    {(error || message) && (
                         <div role="alert">
-                            <Text color="danger">Неверный логин или пароль.</Text>
+                            <Text color="danger">{error || message}</Text>
                         </div>
                     )}
-                    <Button type="submit" view="action" size="l">
+                    <Button loading={saving} type="submit" view="action" size="l">
                         Войти
                     </Button>
                 </form>

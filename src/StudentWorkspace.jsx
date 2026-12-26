@@ -3,37 +3,32 @@ import {Text} from '@gravity-ui/uikit';
 import {SearchableSelect} from './SearchInput';
 import {ActivityTab, ReviewHeader} from './ReviewLayout';
 import {WorkDescription, formatWorkDate} from './WorkSummary';
-import {legacyAttempt, legacyItem} from './submissionReview';
-import {beginAttempt} from './studentAttempt';
 import StudentActivity from './StudentActivity';
-
-function singleTaskState(item, work, legacy) {
-    const draft = beginAttempt(item, 0);
-    if (legacy.answer != null) {
-        if (work.question) draft.answers.answer = [legacy.answer];
-        else draft.sources['main.cpp'] = legacy.answer;
-    }
-    return {draft, history: legacy.attempts.map((entry) => legacyAttempt(work, entry))};
-}
-
-export function StudentWorkspace({
-    work,
-    attempts,
-    update,
-    legacy,
-    breadcrumbs,
-    feedback,
-}) {
-    const [index, setIndex] = useState(0);
-    const items = work.activities ?? [legacyItem(work)];
-    const item = items[index];
-    const firstUnpassed = items.findIndex(
-        (entry) => attempts[entry.id]?.history.at(-1)?.status !== 'Зачтено',
+export function StudentWorkspace({work, breadcrumbs, flush, refresh, status}) {
+    const {availability, latest, reviews} = work.progress;
+    const [chosen, setChosen] = useState(() =>
+        Math.max(
+            0,
+            availability.findIndex((a) => a.active && !a.blocked),
+        ),
     );
+    const [error, setError] = useState('');
+    const index = availability[chosen]?.blocked ? 0 : chosen;
+    async function setIndex(i) {
+        try {
+            await flush.current?.();
+            setError('');
+            setChosen(i);
+        } catch (e) {
+            setError(e.message);
+        }
+    }
+    const items = work.activities,
+        item = items[index];
     const options = items.map((entry, i) => ({
         value: String(i),
         content: entry.title,
-        disabled: Boolean(work.sequential && firstUnpassed >= 0 && i > firstUnpassed),
+        disabled: availability[i].blocked,
     }));
     const navigation = items.length > 1 && (
         <nav className="reviewTaskTabs" aria-label="Задания работы">
@@ -52,7 +47,7 @@ export function StudentWorkspace({
                         key={entry.id}
                         item={entry}
                         selected={index === i}
-                        credited={attempts[entry.id]?.history.at(-1)?.status === 'Зачтено'}
+                        credited={latest[i]?.passed}
                         disabled={options[i].disabled}
                         onClick={() => setIndex(i)}
                     />
@@ -67,22 +62,21 @@ export function StudentWorkspace({
             </ReviewHeader>
             <article className="resultsBody submissionReview studentWorkspace">
                 <WorkDescription description={work.description} />
-                {feedback && (
-                    <Text role="status">
-                        Проверка преподавателя: {feedback.approved ? 'Зачтено' : 'На доработке'}
-                        {feedback.comment && ' · ' + feedback.comment}
-                    </Text>
-                )}
+                <Text role="status">{status}</Text>
+                {error && <Text role="alert">{error}</Text>}
+                {reviews.map((r, i) => (
+                    <Text key={i}>Комментарий преподавателя · {r.comment}</Text>
+                ))}
                 {item ? (
                     <StudentActivity
                         key={item.id}
                         item={item}
                         position={'Задание ' + (index + 1) + ' из ' + items.length}
                         navigation={navigation}
-                        state={legacy ? singleTaskState(item, work, legacy) : attempts[item.id]}
-                        legacy={legacy}
-                        due={Date.parse(work.dueAt)}
-                        update={(transform) => update(item.id, transform)}
+                        work={work}
+                        index={index}
+                        flush={flush}
+                        refresh={refresh}
                     />
                 ) : (
                     <Text>В этой работе пока нет заданий.</Text>

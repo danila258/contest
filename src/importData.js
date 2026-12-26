@@ -10,14 +10,14 @@ import {
 } from './semester.js';
 import {defaultChecks, programModes, savedActivity} from './activityData.js';
 import {starter} from './data.js';
-import {colors, iconNames, demoTeacher} from './subjectOptions.js';
+import {colors, iconNames} from './subjectOptions.js';
 
 const object = z.strictObject;
 const text = z.string();
 const nonblank = text
     .refine((value) => value.trim().length > 0, 'Введите непустую строку.')
     .meta({pattern: '\\S'});
-const title = text.trim().min(1).meta({pattern: '\\S'});
+const title = text.trim().min(1).max(250).meta({pattern: '\\S'});
 const id = title
     .refine((value) => !Object.hasOwn(Object.prototype, value), 'Недопустимый идентификатор.')
     .meta({
@@ -36,7 +36,7 @@ const comment = text
     .describe('Optional note for the author of the import file. The application ignores it.');
 const positive = z
     .union([z.int().positive(), text.regex(/^[1-9]\d*$/).transform(Number)])
-    .pipe(z.int().positive());
+    .pipe(z.int().positive().max(525600));
 const minutes = positive.transform(String);
 const flag = z.boolean().default(false);
 
@@ -130,9 +130,9 @@ export function readSubjects(data, existing, single = false) {
             throw Error(`subjects.${i}.academicYear — доступные годы: ${years.join(', ')}.`);
         return {
             ...s,
-            teacher: demoTeacher,
+
             studentIds: [],
-            teachers: [demoTeacher],
+            teachers: [],
             groups: [],
         };
     });
@@ -365,12 +365,9 @@ const quiz = object({
 const localDate = text
     .regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/, 'Ожидается локальная дата ГГГГ-ММ-ДДTЧЧ:ММ.')
     .refine((value) => {
-        const d = new Date(value);
+        const d = new Date(value + 'Z');
         if (!Number.isFinite(d.getTime())) return false;
-        return (
-            new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) ===
-            value
-        );
+        return d.toISOString().slice(0, 16) === value;
     }, 'Несуществующая дата или время.');
 const inlineProgram = object({
     kind: z.literal('program').describe('Selects the C++ programming task format.'),
@@ -496,6 +493,9 @@ const assessmentRow = workSchema.meta({
 });
 
 export const importFileSchemas = {
+    theory: bankSchema
+        .pick({questions: true, _comment: true})
+        .extend({questions: bankSchema.shape.questions.unwrap().length(1)}),
     subject: subjectFile,
     subjects: subjectsFile,
     tasks: bankSchema.meta({
@@ -537,9 +537,9 @@ export const importFileSchemas = {
     ),
 };
 
-export function readWorks(data, subjects, fallback, current, demoWorks, assessments) {
+export function readWorks(data, subjects, fallback, current, reservedWorks, assessments) {
     const rows = parse(worksFile, data).works;
-    const ids = new Set([...demoWorks, ...current.works].map((w) => w.id));
+    const ids = new Set([...reservedWorks, ...current.works].map((w) => w.id));
     const tasks = [];
     const questions = [];
     const works = rows.map((w, i) => {
@@ -552,7 +552,7 @@ export function readWorks(data, subjects, fallback, current, demoWorks, assessme
         const [first, last] = (academicYearOf(subject) ?? currentSemester().academicYear).split(
             '/',
         );
-        const start = new Date(w.opensAt);
+        const start = new Date(w.opensAt + '+03:00');
         const {durationMinutes, ...record} = w;
         if (
             !w.assessmentType &&
@@ -560,13 +560,15 @@ export function readWorks(data, subjects, fallback, current, demoWorks, assessme
         ) {
             throw Error(path + ' — для практической работы укажите название и срок сдачи.');
         }
-        const end = durationMinutes ? assessmentEnd(start, durationMinutes) : new Date(w.dueAt);
-        if (durationMinutes && w.dueAt && end.getTime() !== Date.parse(w.dueAt))
+        const end = durationMinutes
+            ? assessmentEnd(start, durationMinutes)
+            : new Date(w.dueAt + '+03:00');
+        if (durationMinutes && w.dueAt && end.getTime() !== Date.parse(w.dueAt + '+03:00'))
             throw Error(path + ' — длительность не соответствует сроку.');
         if (
             !(end > start) ||
-            start < new Date(first + '-09-01T00:00') ||
-            end > new Date(last + '-08-31T23:59')
+            start < new Date(first + '-09-01T00:00+03:00') ||
+            end > new Date(last + '-08-31T23:59+03:00')
         ) {
             throw Error(
                 `${path} — даты должны входить в учебный год предмета, а сдача должна быть позже открытия.`,
@@ -610,7 +612,7 @@ export function readWorks(data, subjects, fallback, current, demoWorks, assessme
     return {works: numberRetakes(works, numberRetakes(current.works)), tasks, questions};
 }
 
-export function readWorkDraft(data, subjects, fallback, current, demoWorks, assessments) {
+export function readWorkDraft(data, subjects, fallback, current, reservedWorks, assessments) {
     if (Array.isArray(data?.works) && data.works.length !== 1) {
         throw new ImportFieldError(
             'works',
@@ -621,7 +623,7 @@ export function readWorkDraft(data, subjects, fallback, current, demoWorks, asse
         works: [work],
         tasks,
         questions,
-    } = readWorks(data, subjects, fallback, current, demoWorks, assessments);
+    } = readWorks(data, subjects, fallback, current, reservedWorks, assessments);
     const inline = new Map([...tasks, ...questions].map((item) => [item.id, item]));
     return {
         ...work,

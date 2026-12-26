@@ -40,7 +40,7 @@ export function WorkStatistics({
         .filter(
             (row) =>
                 row.name.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')) &&
-                (!group || row.group === group) &&
+                (!group || row.groups.includes(group)) &&
                 matchesProgress(work, row, progress),
         )
         .sort((a, b) => studentNames.compare(a.name, b.name));
@@ -76,7 +76,7 @@ export function WorkStatistics({
                         onUpdate={([v]) => setGroup(v)}
                         options={[
                             {value: '', content: 'Все группы'},
-                            ...[...new Set(rows.map((r) => r.group))]
+                            ...[...new Set(rows.flatMap((r) => r.groups))]
                                 .sort()
                                 .map((v) => ({value: v, content: v})),
                         ]}
@@ -132,7 +132,7 @@ export function WorkStatistics({
                                             {row.name}
                                         </button>
                                         <Text variant="caption-2" color="secondary">
-                                            {row.group}
+                                            {row.group} · Отправок: {row.attempts}
                                         </Text>
                                     </div>
                                 ),

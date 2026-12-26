@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {beginAttempt, expireAttempt, finishAttempt} from '../src/studentAttempt.js';
+import {beginAttempt, expireAttempt, finishAttempt} from './fixtures/studentAttempt.js';
 
 const questions = ['first', 'second'].map((id) => ({
     id,

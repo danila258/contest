@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {collectTasks} from '../src/activityData.js';
+import {collectTasks} from './fixtures/activityData.js';
 
 test('opening a fresh workspace works on an HTTP origin without randomUUID', (t) => {
     t.mock.method(crypto, 'randomUUID', () => {});

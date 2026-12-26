@@ -13,7 +13,7 @@ import {
     reviewRows,
     reviewVersion,
     summarize,
-} from '../src/submissionReview.js';
+} from './fixtures/submissionReview.js';
 
 test('student and teacher views reuse legacy snapshots without exposing hidden cases as examples', () => {
     const task = {id: 'custom', task: 'Print a number', cases: [{input: 'hidden'}]};

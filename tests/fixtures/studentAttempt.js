@@ -1,5 +1,5 @@
-import {files} from './activityData.js';
-import {starter} from './data.js';
+import {files} from '../../src/activityData.js';
+import {starter} from '../../src/data.js';
 
 export function sourceFiles(item) {
     return item.mode === 'unit' ? files : ['main.cpp'];

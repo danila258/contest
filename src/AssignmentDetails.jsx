@@ -36,7 +36,7 @@ export function AssignmentDetails({
                         {(editBlocked || editError) && (
                             <Text role="status">{editBlocked || editError}</Text>
                         )}
-                        {work.awaitingOpening && (
+                        {onOpenAccess && work.awaitingOpening && (
                             <Button
                                 view="action"
                                 size="l"

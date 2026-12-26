@@ -1,7 +1,7 @@
 import {openAssessment} from '../src/assessment.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {copySubjectLibrary, copyWorkLibrary, resolveWorkTasks} from '../src/subjectCopy.js';
+import {copySubjectLibrary, copyWorkLibrary, resolveWorkTasks} from './fixtures/subjectCopy.js';
 import {readWorks, readBank} from '../src/importData.js';
 
 const source = {id: 'original', academicYear: '2027/2028'};

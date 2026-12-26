@@ -27,7 +27,7 @@ export function WorkspaceNavigation({
     page,
     go,
     teacher,
-    onSwitchRole,
+    user,
     onLogout,
     compact,
     onChangeCompact,
@@ -48,9 +48,9 @@ export function WorkspaceNavigation({
         current: id === page,
         onItemClick: () => go(id),
     }));
-    const name = teacher ? 'Ирина Волкова' : 'Анна Смирнова';
+    const name = user.name;
     const avatar = {text: name};
-    const description = teacher ? 'Преподаватель' : 'Студент · ИВТ-24';
+    const description = teacher ? 'Преподаватель' : 'Студент';
     const profileLabel = `Меню профиля: ${name}`;
     const profile = (
         <DropdownMenu
@@ -99,11 +99,15 @@ export function WorkspaceNavigation({
                     iconStart: <Icon data={Sun} />,
                     items: themeItems,
                 },
-                {
-                    text: teacher ? 'Войти как студент' : 'Войти как преподаватель',
-                    iconStart: <Icon data={Person} />,
-                    action: onSwitchRole,
-                },
+                ...(teacher
+                    ? [
+                          {
+                              text: 'Ключи API',
+                              iconStart: <Icon data={Person} />,
+                              action: () => go('Ключи API'),
+                          },
+                      ]
+                    : []),
                 [
                     {
                         text: 'Выйти',

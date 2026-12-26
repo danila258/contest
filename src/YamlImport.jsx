@@ -5,6 +5,7 @@ import {parseImportYaml} from './importYaml.js';
 import {importSchemaDownload} from './importSchemaDownload.js';
 
 const importHelp = {
+    theory: 'Можно загрузить один теоретический вопрос',
     subject: 'Можно заполнить форму одного предмета из YAML-файла',
     work: 'Можно заполнить форму одной практической работы из YAML-файла',
     assessment: 'Можно заполнить форму одного зачёта или экзамена из YAML-файла',

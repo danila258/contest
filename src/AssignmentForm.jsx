@@ -38,7 +38,7 @@ function scheduleRange(subject) {
 }
 
 function openingDate(range) {
-    const today = dateTime().format('YYYY-MM-DD');
+    const today = dateTime({timeZone: 'Europe/Moscow'}).format('YYYY-MM-DD');
     return today >= range.start && today <= range.end ? today : range.start;
 }
 
@@ -102,11 +102,12 @@ function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, 
 }
 
 function localSchedule(instant) {
-    const local = dateTime({input: instant});
+    const local = dateTime({input: instant, timeZone: 'Europe/Moscow'});
     return {date: local.format('YYYY-MM-DD'), time: local.format('HH:mm')};
 }
 
 export function AssignmentForm({
+    lockError,
     assessments,
     renderActivityWorks,
     copying,
@@ -126,7 +127,6 @@ export function AssignmentForm({
     const [duration, setDuration] = useState(() =>
         initialWork ? scheduledMinutes(initialWork) : '90',
     );
-    const [importedId, setImportedId] = useState(null);
     const [subjectId, setSubjectId] = useState(subject?.id || initialSubjectId || subjects[0]?.id);
     const chosenSubject = subjects.find((s) => s.id === subjectId);
     const range = scheduleRange(chosenSubject);
@@ -153,13 +153,12 @@ export function AssignmentForm({
     const [saveError, setSaveError] = useState('');
     const [segmentError, setSegmentError] = useState('');
     const [submitted, setSubmitted] = useState(false);
-    const opensAt = new Date(`${opens.date}T${opens.time}`);
+    const opensAt = new Date(`${opens.date}T${opens.time}+03:00`);
     const dueAt = assessments
         ? assessmentEnd(opensAt, duration)
-        : new Date(`${due.date}T${due.time}`);
+        : new Date(`${due.date}T${due.time}+03:00`);
     function importDraft(data) {
         const draft = onImport(data, subjectId);
-        setImportedId(draft.id);
         if (draft.assessmentType) setAssessmentType(draft.assessmentType);
         setRetake(Boolean(draft.retake));
         setDuration(scheduledMinutes(draft));
@@ -215,7 +214,8 @@ export function AssignmentForm({
         [next[index], next[index + offset]] = [next[index + offset], next[index]];
         setItems(next);
     }
-    function submit(e) {
+    const [saving, setSaving] = useState(false);
+    async function submit(e) {
         e.preventDefault();
         setSubmitted(true);
         setSegmentError('');
@@ -252,14 +252,15 @@ export function AssignmentForm({
             return;
         }
         try {
-            onSave({
+            if (saving) return;
+            setSaving(true);
+            await onSave({
                 ...(assessments && {
                     assessmentType,
                     retake,
                     awaitingOpening:
                         copying || !initialWork || Boolean(initialWork.awaitingOpening),
                 }),
-                id: initialWork?.id ?? importedId ?? newId(),
                 subject: subjectId,
                 title: assessments
                     ? assessmentTitle(assessmentType, chosenSubject.title, retake)
@@ -271,12 +272,10 @@ export function AssignmentForm({
                 review,
                 activities: items.map(savedActivity),
             });
-        } catch (failure) {
-            setSaveError(
-                failure instanceof DOMException
-                    ? 'Браузер не смог сохранить работу. Проверьте свободное место и разрешение на хранение данных.'
-                    : failure.message,
-            );
+        } catch (e) {
+            setSaveError(e.message);
+        } finally {
+            setSaving(false);
         }
     }
     let formTitle = assessments
@@ -289,7 +288,7 @@ export function AssignmentForm({
             title={formTitle}
             actions={
                 <>
-                    {saveError && <span role="alert">{saveError}</span>}
+                    {(saveError || lockError) && <span role="alert">{saveError || lockError}</span>}
                     <Button size="xl" onClick={onClose}>
                         Отмена
                     </Button>
@@ -327,6 +326,7 @@ export function AssignmentForm({
                         <div className="assignmentControls">
                             <OptionWidthSelect
                                 aria-label="Вид аттестации"
+                                disabled={Boolean(initialWork && !copying)}
                                 options={assessmentTypes}
                                 value={[assessmentType]}
                                 onUpdate={([value]) => setAssessmentType(value)}
@@ -386,8 +386,15 @@ export function AssignmentForm({
                 </React.Suspense>
                 {started ? (
                     <p>
-                        Доступ открыт {new Date(initialWork.opensAt).toLocaleString('ru-RU')}. Сдать
-                        до {new Date(initialWork.dueAt).toLocaleString('ru-RU')}.
+                        Доступ открыт{' '}
+                        {new Date(initialWork.opensAt).toLocaleString('ru-RU', {
+                            timeZone: 'Europe/Moscow',
+                        })}
+                        . Сдать до{' '}
+                        {new Date(initialWork.dueAt).toLocaleString('ru-RU', {
+                            timeZone: 'Europe/Moscow',
+                        })}
+                        .
                     </p>
                 ) : (
                     <div className="assignmentPair">

@@ -1,7 +1,10 @@
 import {SearchInput} from './SearchInput';
 import {CreateButton} from './CreateButton';
 import {OptionWidthSelect} from './OptionWidthSelect';
-import {newId} from './newId.js';
+import {api, session, login, clearSession} from './api';
+import {catalogue as loadCatalogue, workPath, workBody, subjectBody, materialBody} from './records';
+import {ApiKeys} from './ApiKeys';
+import {Results} from './Results';
 import React, {useState} from 'react';
 import {settings as dateSettings} from '@gravity-ui/date-utils';
 import {createRoot} from 'react-dom/client';
@@ -28,8 +31,6 @@ import {
 import '@gravity-ui/uikit/styles/fonts.css';
 import '@gravity-ui/uikit/styles/styles.css';
 import './style.css';
-import {subjects as demoSubjects, works as demoWorks, deadline, starter} from './data';
-
 import {SubjectCover, coverSettings} from './SubjectCover';
 import {
     academicYearOf,
@@ -43,55 +44,24 @@ import {SubjectFilter} from './SubjectFilter';
 import {SubjectGroups} from './SubjectGroups';
 import {AssignmentForm} from './AssignmentForm';
 import {ActivityWorks} from './ActivityWorks';
-import {
-    collectTasks,
-    withDemoQuizzes,
-    newActivity,
-    registerWorkMaterials,
-    worksUsingActivity,
-} from './activityData';
-import imported from './imported-data.json';
+import {worksUsingActivity} from './activityData';
 import {CatalogueTable} from './CatalogueTable';
 import {TaskBank} from './TaskBank';
-import {editInProgress, withWorkAccess, useWorkBusy} from './workAccess';
+import {editInProgress} from './workAccess';
 import {WorkStart} from './WorkStart';
 import {AssignmentDetails} from './AssignmentDetails';
 import {AppearanceProvider} from './Appearance';
-import {assessmentPage, numberRetakes, openAssessment} from './assessment';
+import {assessmentPage} from './assessment';
 import {WorkBreadcrumbs} from './WorkBreadcrumbs';
 import {WorkHeaderActions} from './WorkHeaderActions';
 import {StudentWorkspace} from './StudentWorkspace';
-import {demoGroup, demoStudent, demoTeacher, studentHasAccess} from './subjectOptions';
-import {
-    bankIdOf,
-    copySubjectLibrary,
-    copyWorkLibrary,
-    referenceWorkTasks,
-    resolveWorkTasks,
-} from './subjectCopy';
 import {SubjectSettings} from './SubjectSettings';
 
 import {LoginPage} from './LoginPage';
 import {WorkspaceNavigation} from './WorkspaceNavigation';
 
 import MarkdownContent from './MarkdownContent';
-import {WorkStatistics} from './WorkStatistics';
 import {StatusLabel} from './StatusLabel';
-import {reviewRows, reviewVersion, studentFeedback} from './submissionReview';
-import {SubmissionReview} from './SubmissionReview.jsx';
-
-const subjects = [...demoSubjects, ...imported.subjects];
-
-function withImportedData(local) {
-    const merged = {...local};
-    for (const key of ['tasks', 'questions', 'works']) {
-        const ids = new Set(local[key].map((row) => row.id));
-        merged[key] = [...imported[key].filter((row) => !ids.has(row.id)), ...local[key]];
-    }
-    merged.works = numberRetakes(merged.works);
-    return withDemoQuizzes(merged);
-}
-
 const overviewSubjectLimit = 8;
 const overviewWorkLimit = 4;
 
@@ -99,7 +69,11 @@ const deadlineOf = (work) => Date.parse(work.dueAt);
 const workDate = (work) =>
     work.awaitingOpening
         ? 'После открытия доступа'
-        : new Date(work.dueAt).toLocaleString('ru-RU', {dateStyle: 'short', timeStyle: 'short'});
+        : new Date(work.dueAt).toLocaleString('ru-RU', {
+              timeZone: 'Europe/Moscow',
+              dateStyle: 'short',
+              timeStyle: 'short',
+          });
 const ico = (data, size = 18) => <Icon data={data} size={size} />;
 const opts = (labels) => labels.map((value) => ({value, content: value}));
 function workIcon(work, showBook = true) {
@@ -109,58 +83,50 @@ function workIcon(work, showBook = true) {
     return work.question ? ListUl : Code;
 }
 
-function useLocal(key, initial) {
-    const [value, set] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem(key)) ?? initial;
-        } catch {
-            return initial;
-        }
-    });
-    React.useEffect(() => {
-        if (
-            ![
-                'practice.activityAttempts',
-                'practice.starts',
-                'practice.reviewDecisions',
-                'practice.library',
-                'practice.attempts',
-                'practice.drafts',
-            ].includes(key)
-        )
-            return;
-        function sync(event) {
-            if (event.key === key && event.newValue !== null) set(JSON.parse(event.newValue));
-        }
-        window.addEventListener('storage', sync);
-        return () => window.removeEventListener('storage', sync);
-    }, [key]);
-    return [
-        value,
-        (next) => {
-            localStorage.setItem(key, JSON.stringify(next));
-            set(next);
-        },
-    ];
-}
 function App() {
-    const sessionKey = 'practice.demoSession';
-    const [signedIn, setSignedIn] = useState(() => sessionStorage.getItem(sessionKey) === 'active');
-    if (!signedIn)
-        return (
-            <LoginPage
-                onLogin={() => {
-                    sessionStorage.setItem(sessionKey, 'active');
-                    setSignedIn(true);
-                }}
-            />
-        );
-    return (
-        <Workspace
-            onLogout={() => {
-                sessionStorage.removeItem(sessionKey);
-                setSignedIn(false);
-            }}
+    const [user, setUser] = useState(null),
+        [message, setMessage] = useState(''),
+        [loading, setLoading] = useState(Boolean(session()));
+    function enter(profile) {
+        if (profile.role === 'admin') {
+            api('/auth/logout', 'POST').catch(() => {});
+            clearSession();
+            throw Error('Для управления аккаунтами используйте API администратора.');
+        }
+        setMessage('');
+        setUser(profile);
+    }
+    React.useEffect(() => {
+        function expired() {
+            setUser(null);
+            setMessage('Сеанс истёк. Войдите снова.');
+        }
+        window.addEventListener('session-ended', expired);
+        if (session())
+            api('/auth/me')
+                .then(enter)
+                .catch((e) => setMessage(e.message))
+                .finally(() => setLoading(false));
+        return () => window.removeEventListener('session-ended', expired);
+    }, []);
+    async function logout() {
+        try {
+            history.replaceState(null, '', location.pathname);
+            await api('/auth/logout', 'POST');
+            clearSession();
+            setMessage('');
+        } catch (e) {
+            clearSession();
+            setMessage(e.message + ' Локальный сеанс закрыт.');
+        }
+    }
+    if (loading) return <p>Восстановление сеанса…</p>;
+    return user ? (
+        <Workspace user={user} onLogout={logout} />
+    ) : (
+        <LoginPage
+            message={message}
+            onLogin={async (name, password) => enter(await login(name, password))}
         />
     );
 }
@@ -174,152 +140,121 @@ function EmptyOverview({icon, children}) {
     );
 }
 
-function Workspace({onLogout}) {
+function Workspace({user, onLogout}) {
+    const teacher = user.role === 'teacher';
     const [compactNavigation, setCompactNavigation] = useState(false);
     const [page, pageSet] = useState('Главная'),
-        [selected, select] = useState(null),
+        [subjectId, select] = useState(null),
         [filter, filterSet] = useState('Все статусы');
-    const [role, roleSet] = useLocal('practice.role', 'Студент'),
-        [extra, saveExtra] = useLocal('practice.subjects', []);
-    const [activityAttempts, saveActivityAttempts] = useLocal('practice.activityAttempts', {});
-    function updateActivity(workId, itemId, transform) {
-        const stored = JSON.parse(localStorage.getItem('practice.activityAttempts')) ?? {};
-        const work = stored[workId] ?? {};
-        const previous = work[itemId] ?? {draft: null, history: []};
-        const result = transform(previous);
-        if (result !== previous)
-            saveActivityAttempts({...stored, [workId]: {...work, [itemId]: result}});
-    }
-    const [starts, saveStarts] = useLocal('practice.starts', {});
-    const [drafts, saveDrafts] = useLocal('practice.drafts', {}),
-        [attempts, saveAttempts] = useLocal('practice.attempts', {});
-    const [active, open] = useState(null),
+    const [workId, setWorkId] = useState(() => location.hash.slice(1));
+    const [bank, setBank] = useState({
+        subjects: [],
+        works: [],
+        tasks: [],
+        questions: [],
+        theory: [],
+        users: [],
+        groups: [],
+        offset: 0,
+    });
+    const [failure, setFailure] = useState(''),
+        [creatingWork, setCreatingWork] = useState(false),
         [settingsOpen, showSettings] = useState(false);
-    const [legacyWorks] = useLocal('practice.works', []);
-    const [library, saveLibrary] = useLocal('practice.library', null);
-    const initialLibrary = React.useMemo(
-        () => ({
-            works: legacyWorks.map((work) => ({
-                ...work,
-                activities: work.activities?.map((item) =>
-                    item.kind === 'program' ? {...item, taskId: item.taskId ?? item.id} : item,
-                ),
-            })),
-            tasks: collectTasks(legacyWorks),
-            questions: [],
-        }),
-        [legacyWorks],
-    );
-    const bank = React.useMemo(
-        () => withImportedData(library ?? initialLibrary),
-        [library, initialLibrary],
-    );
-    function updateLibrary(change) {
-        const stored = localStorage.getItem('practice.library');
-        saveLibrary(
-            registerWorkMaterials(change(stored ? withImportedData(JSON.parse(stored)) : bank)),
+    const [editFailure, setEditFailure] = useState(null);
+    const flush = React.useRef(null),
+        request = React.useRef(0),
+        lock = React.useRef(null);
+    const refresh = React.useCallback(async () => {
+        if (settingsOpen || creatingWork) return;
+        const n = ++request.current;
+        try {
+            const data = await loadCatalogue(teacher);
+            if (request.current === n) {
+                setBank(data);
+                setFailure('');
+            }
+        } catch (e) {
+            if (request.current === n) setFailure(e.message);
+        }
+    }, [teacher, settingsOpen, creatingWork]);
+    React.useEffect(() => {
+        refresh();
+        window.addEventListener('focus', refresh);
+        const timer = setInterval(refresh, workId ? 6000 : 30000);
+        return () => {
+            request.current++;
+            clearInterval(timer);
+            window.removeEventListener('focus', refresh);
+        };
+    }, [refresh, workId, page, subjectId]);
+    const {subjects: all, works, tasks: bankTasks} = bank;
+    const editable = all.filter((s) => s.rights?.includes('edit'));
+    const selected = all.find((s) => s.id === subjectId);
+    const active = works.find((w) => w.id === workId);
+    const busy = active?.locked;
+    const canEdit = editable.some((s) => s.id === active?.subject);
+    async function navigate(action) {
+        try {
+            await flush.current?.();
+            action();
+        } catch (e) {
+            setFailure(e.message);
+        }
+    }
+    function open(work) {
+        navigate(() => {
+            history.replaceState(null, '', location.pathname + (work ? '#' + work.id : ''));
+            setWorkId(work?.id);
+        });
+    }
+    function release() {
+        const lease = lock.current;
+        if (!lease) return;
+        clearInterval(lease.timer);
+        lock.current = null;
+        api(lease.path + '?token=' + lease.token, 'DELETE', undefined, {keepalive: true}).catch(
+            () => {},
         );
     }
-    const [datedDemoWorks] = useState(() =>
-        demoWorks.map((work) => {
-            const due = deadline(work.day);
-            due.setHours(23, 59, 0, 0);
-            return {...work, dueAt: due.toISOString()};
-        }),
-    );
-
-    const [editableDemos] = useState(() =>
-        datedDemoWorks.map((work) => {
-            const opens = new Date(work.dueAt);
-            opens.setDate(opens.getDate() - 14);
-            const activity = work.question
-                ? bank.questions.find(
-                      (q) => q.sourceWorkId === work.id && q.sourceActivityId === work.id,
-                  )
-                : (bank.tasks.find((item) => item.id === work.id) ?? {
-                      ...newActivity('program'),
-                      id: work.id,
-                      title: work.title,
-                      prompt: work.task,
-                  });
-            const item = work.question
-                ? {...activity, id: work.id, quizId: activity.id}
-                : {...activity, taskId: activity.id};
-            return {...work, opensAt: opens.toISOString(), activities: [item]};
-        }),
-    );
-    const teacher = role === 'Преподаватель';
-    const [reviewStudent, setReviewStudent] = useState(null);
-    const [decisions, saveDecisions] = useLocal('practice.reviewDecisions', {});
-    function decisionKey(workId, studentId) {
-        // Keep the storage key used for decisions on saved submissions.
-        return JSON.stringify([workId, studentId, false]);
-    }
-    function studentDecision(work) {
-        const decision = decisions[decisionKey(work.id, demoStudent.id)];
-        if (!decision) return null;
-        const activities = work.activities?.map((item) => ({
-            item,
-            history: activityAttempts[work.id]?.[item.id]?.history ?? [],
-        })) ?? [{item: work, history: attempts[work.id] ?? []}];
-        return studentFeedback(decision, reviewVersion(activities));
-    }
-    React.useEffect(() => setReviewStudent(null), [active?.id, role]);
-    const publishedWorks = React.useMemo(
-        () => [
-            ...(teacher ? editableDemos : datedDemoWorks).filter(
-                (w) => !bank.works.some((saved) => saved.id === w.id),
-            ),
-            ...bank.works.map((w) => resolveWorkTasks(w, bank.tasks, null, bank.questions)),
-        ],
-        [teacher, editableDemos, datedDemoWorks, bank],
-    );
-    const works = React.useMemo(
-        () =>
-            teacher
-                ? publishedWorks
-                : publishedWorks.map(
-                      (w) =>
-                          starts[w.id]?.work ??
-                          resolveWorkTasks(w, bank.tasks, starts[w.id], bank.questions),
-                  ),
-        [publishedWorks, teacher, starts, bank],
-    );
-
-    const bankTasks = bank.tasks;
-    const [creatingWork, setCreatingWork] = useState(false);
-    const releaseEditor = React.useRef(null);
-    const busy = useWorkBusy(active?.id);
-    const [editFailure, setEditFailure] = useState(null);
     function closeForm() {
-        releaseEditor.current?.();
-        releaseEditor.current = null;
+        release();
         setCreatingWork(false);
+        refresh();
     }
     React.useEffect(() => {
-        window.addEventListener('pagehide', closeForm);
+        window.addEventListener('pagehide', release);
         return () => {
-            window.removeEventListener('pagehide', closeForm);
-            releaseEditor.current?.();
+            release();
+            window.removeEventListener('pagehide', release);
         };
     }, []);
-    React.useEffect(() => {
-        if (!creatingWork && active) {
-            const latest = works.find((work) => work.id === active.id);
-            if (latest && latest !== active) open(latest);
-        }
-    }, [active, works, creatingWork]);
     async function editWork() {
+        const path = workPath(active) + '/' + active.id + '/lock';
         try {
             setEditFailure(null);
-            await withWorkAccess(active.id, () => {
-                return new Promise((resolve) => {
-                    releaseEditor.current = resolve;
-                    setCreatingWork(true);
-                });
-            });
-        } catch (error) {
-            setEditFailure({id: active.id, message: error.message});
+            const lease = await api(path, 'POST');
+            lease.path = path;
+            lease.timer = setInterval(async () => {
+                if (lease.renewing) return;
+                lease.renewing = true;
+                try {
+                    const renewed = await api(path + '?token=' + lease.token, 'POST');
+                    if (lock.current !== lease) {
+                        await api(path + '?token=' + renewed.token, 'DELETE');
+                        return;
+                    }
+                    lease.token = renewed.token;
+                    setFailure('');
+                } catch (e) {
+                    if (lock.current === lease) setFailure(e.message);
+                } finally {
+                    lease.renewing = false;
+                }
+            }, 60000);
+            lock.current = lease;
+            setCreatingWork('edit');
+        } catch (e) {
+            setEditFailure({id: active.id, message: e.message});
         }
     }
     const [workSubject, setWorkSubject] = useState('');
@@ -330,15 +265,8 @@ function Workspace({onLogout}) {
     const [assessmentTypeFilter, setAssessmentTypeFilter] = useState('');
     const assessments = page === assessmentPage;
     const catalogue = assessments || page === 'Практические работы';
-    const [now, setNow] = useState(Date.now);
-    // Old demo records were visible to both profiles before access settings existed.
-    const savedIds = new Set(extra.map((s) => s.id));
-    const baseSubjects = [...subjects, ...(bank.copiedSubjects ?? [])];
-    const all = [...baseSubjects.filter((s) => !savedIds.has(s.id)), ...extra].filter((s) =>
-        teacher
-            ? s.teacher === demoTeacher || !s.teachers || s.teachers.includes(demoTeacher)
-            : studentHasAccess(s, demoStudent),
-    );
+    const [clock, setNow] = useState(Date.now);
+    const now = clock + bank.offset;
     const subjectsById = new Map(all.map((s) => [s.id, s]));
     const availableForLinks = works.filter(
         (w) =>
@@ -346,6 +274,10 @@ function Workspace({onLogout}) {
             (teacher || (!w.awaitingOpening && (!w.opensAt || Date.parse(w.opensAt) <= now))),
     );
     function linkedWorks(item, ownerId) {
+        if (item.kind === 'theory')
+            return availableForLinks.filter((work) =>
+                work.activities.some((a) => item.taskIds.includes(a.taskId)),
+            );
         return worksUsingActivity(availableForLinks, item, ownerId, bank.questions);
     }
     function renderActivityWorks(item, ownerId) {
@@ -354,30 +286,26 @@ function Workspace({onLogout}) {
     const current = currentSemester();
     const listedSubjects =
         page === 'Главная' ? all.filter((s) => inCurrentSemester(s, current)) : all;
-    const subject = (id) => listedSubjects.find((s) => s.id === id);
+    const subject = (id) => subjectsById.get(id);
     function state(work) {
-        const decision = work.review && studentDecision(work);
-        if (decision) return decision.approved ? 'Зачтено' : 'На доработке';
-        const availability = deadlineOf(work) <= now ? 'Срок истёк' : 'Доступна';
-
-        if (
-            work.activities?.length &&
-            work.activities.every(
-                (item) =>
-                    activityAttempts[work.id]?.[item.id]?.history.at(-1)?.status === 'Зачтено',
-            )
-        ) {
-            return work.review ? 'Ожидает проверки' : 'Зачтено';
-        }
-        const result = attempts[work.id]?.at(-1)?.status;
-        if (result) return result;
-        if (availability === 'Срок истёк' && work.state !== 'Зачтено') return availability;
-        if (Object.hasOwn(starts, work.id) || Object.hasOwn(drafts, work.id)) return 'В работе';
-        return work.state === 'Доступна' ? availability : (work.state ?? availability);
+        const label = {
+            approved: 'Зачтено',
+            checking: 'Отправлено',
+            waiting: 'Ожидает проверки',
+            revise: 'На доработке',
+        }[work.progress?.state];
+        if (label) return label;
+        if (deadlineOf(work) <= now && !work.progress?.availability.some((a) => a.canBegin))
+            return 'Срок истёк';
+        return work.start ? 'В работе' : 'Доступна';
     }
     const overview = page === 'Главная';
     const visibleWorks = works.filter((w) => {
-        if (Boolean(w.assessmentType) !== assessments || !subject(w.subject)) return false;
+        if (
+            Boolean(w.assessmentType) !== assessments ||
+            !listedSubjects.some((s) => s.id === w.subject)
+        )
+            return false;
         const opened = !w.awaitingOpening && (!w.opensAt || Date.parse(w.opensAt) <= now);
         if (teacher && !overview) return true;
         return opened && ((!teacher && !overview) || deadlineOf(w) > now);
@@ -386,18 +314,18 @@ function Workspace({onLogout}) {
     const upcomingAssessments = overview
         ? works
               .filter(
-                  (work) => work.assessmentType && subject(work.subject) && deadlineOf(work) > now,
+                  (work) =>
+                      work.assessmentType &&
+                      listedSubjects.some((s) => s.id === work.subject) &&
+                      deadlineOf(work) > now,
               )
               .sort((a, b) => Date.parse(a.opensAt) - Date.parse(b.opensAt))
         : [];
-    const nextRefresh = upcomingAssessments.reduce(
-        (next, work) => Math.min(next, deadlineOf(work)),
-        now + 30_000,
-    );
     React.useEffect(() => {
-        const timer = setTimeout(() => setNow(Date.now()), Math.max(0, nextRefresh - Date.now()));
-        return () => clearTimeout(timer);
-    }, [nextRefresh]);
+        setNow(Date.now());
+        const timer = setInterval(() => setNow(Date.now()), 10000);
+        return () => clearInterval(timer);
+    }, [bank]);
     const displayWorks = visibleWorks.filter(
         (w) =>
             (!assessments || !assessmentTypeFilter || w.assessmentType === assessmentTypeFilter) &&
@@ -408,19 +336,22 @@ function Workspace({onLogout}) {
             (overview || filter === 'Все статусы' || filter === state(w)),
     );
     function go(next, s = null) {
-        open(null);
-        setReviewStudent(null);
-        if (next !== 'Предметы') {
-            setSubjectQuery('');
-            setSubjectYear(null);
-            setSubjectSemester('');
-        }
-        setWorkSubject('');
-        setAssessmentTypeFilter('');
-        setWorkQuery('');
-        pageSet(next);
-        select(s);
-        filterSet('Все статусы');
+        navigate(() => {
+            history.replaceState(null, '', location.pathname);
+            setWorkId(null);
+            if (next !== 'Предметы') {
+                setSubjectQuery('');
+                setSubjectYear(null);
+                setSubjectSemester('');
+            }
+            setWorkSubject('');
+            setAssessmentTypeFilter('');
+            setWorkQuery('');
+            pageSet(next);
+            select(s?.id);
+            filterSet('Все статусы');
+            refresh();
+        });
     }
     const returnAction = {
         label: selected
@@ -444,61 +375,43 @@ function Workspace({onLogout}) {
             }
         />
     );
-    function submit() {
-        const submittedAt = Date.now();
-        if (submittedAt >= deadlineOf(active)) {
-            setNow(submittedAt);
-            return;
-        }
-        const answer = drafts[active.id] ?? (active.question ? '' : starter);
-        const status = active.question
-            ? answer === active.correct
-                ? 'Зачтено'
-                : 'На доработке'
-            : 'Отправлено';
-        saveAttempts({
-            ...attempts,
-            [active.id]: [
-                ...(attempts[active.id] || []),
-                {answer, status, time: new Date(submittedAt).toISOString()},
-            ],
-        });
-    }
-    function saveSubject(settings) {
-        if (settingsOpen === 'copy') {
-            const copy = {
-                ...settings,
-                id: newId(),
-                teacher: demoTeacher,
-                bankId: bankIdOf(selected),
-            };
-            updateLibrary((current) =>
-                copySubjectLibrary(
-                    current,
-                    selected,
-                    copy,
-                    editableDemos.filter((w) => !current.works.some((saved) => saved.id === w.id)),
-                ),
-            );
-            showSettings(false);
-            go('Предметы', copy);
-            return;
-        }
-        const base = selected ?? {
-            id: newId(),
-            teacher: demoTeacher,
-        };
-        const stored = JSON.parse(localStorage.getItem('practice.subjects')) ?? extra;
-        if (!selected && settings.id) {
-            if ([...baseSubjects, ...stored].some((s) => s.id === settings.id))
-                throw Error('Предмет с таким идентификатором уже существует.');
-        }
-        const saved = {...base, ...settings};
-        delete saved.season;
-        delete saved.year;
-        saveExtra([...stored.filter((s) => s.id !== saved.id), saved]);
+    async function saveSubject(form) {
+        const edit = selected && settingsOpen !== 'copy';
+        const saved = await api(
+            '/workspace/subjects' + (edit ? '/' + selected.id : ''),
+            edit ? 'PUT' : 'POST',
+            subjectBody(form, selected, settingsOpen === 'copy'),
+        );
         showSettings(false);
-        go('Предметы', saved.teachers.includes(demoTeacher) ? saved : null);
+        go('Предметы', saved);
+    }
+    async function saveMaterial(item) {
+        const path = {quiz: '/quizzes', program: '/tasks', theory: '/questions'}[item.kind];
+        await api(
+            path + (item.existing ? '/' + item.id + '?revision=' + item.revision : ''),
+            item.existing ? 'PUT' : 'POST',
+            materialBody(item),
+        );
+        await refresh();
+    }
+    async function saveWork(work) {
+        const edit = creatingWork === 'edit';
+        const path =
+            workPath(work) +
+            (edit
+                ? '/' + active.id + '?revision=' + active.revision + '&token=' + lock.current.token
+                : creatingWork === 'copy'
+                  ? '/' + active.id + '/copy?revision=' + active.revision
+                  : '');
+        const body = workBody(work);
+        if (edit && active.plannedStart) body.opensAt = active.plannedStart;
+        const saved = await api(path, edit ? 'PUT' : 'POST', body);
+        if (edit) {
+            clearInterval(lock.current.timer);
+            lock.current = null;
+        }
+        closeForm();
+        open(saved);
     }
     function renderWorkspace(content) {
         return (
@@ -506,11 +419,8 @@ function Workspace({onLogout}) {
                 page={page}
                 go={go}
                 teacher={teacher}
-                onSwitchRole={() => {
-                    roleSet(teacher ? 'Студент' : 'Преподаватель');
-                    go('Главная');
-                }}
-                onLogout={onLogout}
+                user={user}
+                onLogout={() => navigate(onLogout)}
                 compact={compactNavigation}
                 onChangeCompact={setCompactNavigation}
             >
@@ -522,336 +432,131 @@ function Workspace({onLogout}) {
                             </Button>
                         </header>
                     )}
+                    {failure && (
+                        <Text role="alert" color="danger">
+                            {failure} <Button onClick={refresh}>Повторить</Button>
+                        </Text>
+                    )}
                     {content}
                 </main>
             </WorkspaceNavigation>
         );
     }
-    if (creatingWork && teacher) {
+    if (page === 'Ключи API' && teacher) return renderWorkspace(<ApiKeys />);
+    if (creatingWork && teacher)
         return (
             <AssignmentForm
+                lockError={failure}
                 assessments={active ? Boolean(active.assessmentType) : assessments}
                 renderActivityWorks={renderActivityWorks}
                 copying={creatingWork === 'copy'}
                 initialWork={active}
                 subject={active ? subject(active.subject) : selected}
-                subjects={all}
-                initialSubjectId={workSubject}
+                subjects={editable}
+                initialSubjectId={editable.some((s) => s.id === workSubject) ? workSubject : ''}
                 bankTasks={bankTasks}
                 bankQuizzes={bank.questions}
                 onImport={(data, fallback) =>
                     readWorkDraft(
                         data,
-                        selected ? [selected] : all,
+                        selected ? [selected] : editable,
                         fallback,
                         bank,
-                        demoWorks,
-                        active ? Boolean(active.assessmentType) : assessments,
+                        [],
+                        assessments,
                     )
                 }
                 onClose={closeForm}
-                onSave={(work) => {
-                    const workBankId = bankIdOf(all.find((s) => s.id === work.subject));
-                    if (creatingWork === 'copy') {
-                        let copy;
-                        updateLibrary((current) => {
-                            const original = current.works.find((row) => row.id === active.id);
-                            const latest = original
-                                ? resolveWorkTasks(original, current.tasks, null, current.questions)
-                                : active;
-                            if (JSON.stringify(latest) !== JSON.stringify(active))
-                                throw Error(
-                                    'Исходная работа изменилась. Откройте форму копирования заново.',
-                                );
-                            const next = copyWorkLibrary(current, latest, work);
-                            copy = resolveWorkTasks(
-                                next.works.at(-1),
-                                next.tasks,
-                                null,
-                                next.questions,
-                            );
-                            return next;
-                        });
-                        closeForm();
-                        open(copy);
-                        return;
-                    }
-                    const saved = {...active, ...work};
-                    if (
-                        !work.retake ||
-                        work.assessmentType !== active?.assessmentType ||
-                        work.subject !== active?.subject
-                    )
-                        delete saved.retakeNumber;
-                    let registeredWork;
-                    updateLibrary((current) => {
-                        const existing = current.works.find((w) => w.id === work.id);
-                        if (
-                            active &&
-                            JSON.stringify(
-                                existing
-                                    ? resolveWorkTasks(
-                                          existing,
-                                          current.tasks,
-                                          null,
-                                          current.questions,
-                                      )
-                                    : editableDemos.find((w) => w.id === work.id),
-                            ) !== JSON.stringify(active)
-                        ) {
-                            throw Error(
-                                'Работа изменилась в другой вкладке. Обновите страницу и снова откройте работу для редактирования.',
-                            );
-                        }
-                        if (!active && existing)
-                            throw Error(`Работа с ID «${work.id}» уже существует.`);
-                        if (
-                            active &&
-                            !starts[work.id]?.work &&
-                            (starts[work.id] ||
-                                Object.hasOwn(drafts, work.id) ||
-                                attempts[work.id]?.length ||
-                                active.state === 'Зачтено')
-                        ) {
-                            const previous = existing
-                                ? resolveWorkTasks(
-                                      existing,
-                                      current.tasks,
-                                      starts[work.id],
-                                      current.questions,
-                                  )
-                                : datedDemoWorks.find((w) => w.id === work.id);
-                            const storedStarts =
-                                JSON.parse(localStorage.getItem('practice.starts')) ?? {};
-                            saveStarts({
-                                ...storedStarts,
-                                [work.id]: {
-                                    startedAt: starts[work.id]?.startedAt ?? starts[work.id],
-                                    work: previous,
-                                },
-                            });
-                        }
-                        const additions = registerWorkMaterials({
-                            ...current,
-                            works: numberRetakes([saved], current.works),
-                        });
-                        [registeredWork] = additions.works;
-                        const record =
-                            workBankId !== work.subject || saved.usesBankReferences
-                                ? referenceWorkTasks(registeredWork)
-                                : registeredWork;
-                        return {
-                            ...additions,
-                            works: existing
-                                ? current.works.map((w) => (w.id === work.id ? record : w))
-                                : [...current.works, record],
-                        };
-                    });
-                    if (active) open(registeredWork);
-                    if (!active && catalogue) {
-                        if (workSubject) setWorkSubject(work.subject);
-                        if (assessments && assessmentTypeFilter)
-                            setAssessmentTypeFilter(work.assessmentType);
-                        setWorkQuery('');
-                    }
-                    setNow(Date.now());
-                    closeForm();
-                    filterSet('Все статусы');
-                }}
+                onSave={saveWork}
             />
         );
-    }
-    if (
-        active &&
-        !teacher &&
-        !Object.hasOwn(starts, active.id) &&
-        !Object.hasOwn(drafts, active.id) &&
-        !attempts[active.id]?.length &&
-        active.state !== 'Зачтено'
-    ) {
+    if (active && !teacher && !active.start)
         return (
             <WorkStart
+                loadError={failure}
                 work={active}
                 subject={subject(active.subject)}
                 now={now}
                 returnAction={returnAction}
                 busy={busy}
-                onStart={() =>
-                    withWorkAccess(active.id, () =>
-                        navigator.locks.request('practice.starts', () => {
-                            const time = Date.now();
-                            setNow(time);
-                            const storedLibrary = JSON.parse(
-                                localStorage.getItem('practice.library'),
-                            );
-                            const storedBank = storedLibrary && withImportedData(storedLibrary);
-                            const latest = storedBank?.works.find((w) => w.id === active.id);
-                            if (
-                                latest &&
-                                JSON.stringify(
-                                    resolveWorkTasks(
-                                        latest,
-                                        storedBank.tasks,
-                                        null,
-                                        storedBank.questions,
-                                    ),
-                                ) !== JSON.stringify(active)
-                            )
-                                throw new Error(
-                                    'Условия работы изменились. Ознакомьтесь с ними перед началом.',
-                                );
-                            if (
-                                active.awaitingOpening ||
-                                latest?.awaitingOpening ||
-                                time < Date.parse(active.opensAt)
-                            )
-                                throw new Error('Время открытия работы ещё не наступило.');
-                            if (time >= deadlineOf(active) || active.activities?.length === 0)
-                                return;
-                            const saved =
-                                JSON.parse(localStorage.getItem('practice.starts')) ?? starts;
-                            const startedAt = new Date(time).toISOString();
-                            const start = {startedAt, work: active};
-                            saveStarts({...saved, [active.id]: saved[active.id] ?? start});
-                        }),
-                    )
-                }
+                onStart={async () => {
+                    await api(
+                        '/attempts/start/' + active.id + '?revision=' + active.revision,
+                        'POST',
+                    );
+                    await refresh();
+                }}
             />
         );
-    }
-    if (active && !teacher) {
+    if (active && !teacher)
         return renderWorkspace(
             <StudentWorkspace
                 key={active.id}
                 work={active}
                 breadcrumbs={workBreadcrumbs}
-                feedback={studentDecision(active)}
-                attempts={activityAttempts[active.id] ?? {}}
-                update={(id, transform) => updateActivity(active.id, id, transform)}
-                legacy={
-                    active.activities
-                        ? null
-                        : {
-                              answer: drafts[active.id],
-                              attempts: attempts[active.id] ?? [],
-                              save: (answer) => saveDrafts({...drafts, [active.id]: answer}),
-                              submit,
-                          }
-                }
+                flush={flush}
+                refresh={refresh}
+                status={state(active)}
             />,
         );
-    }
-    if (active?.activities) {
-        const start = starts[active.id];
-        const demo =
-            editableDemos.includes(active) && datedDemoWorks.find((work) => work.id === active.id);
-        const studentWork =
-            start?.work ?? (demo || resolveWorkTasks(active, bankTasks, start, bank.questions));
-        const status = state(studentWork);
-        const showStatistics =
-            teacher &&
+    if (active) {
+        const props = {
+            work: active,
+            breadcrumbs: workBreadcrumbs,
+            onEdit: canEdit ? editWork : null,
+            onCopy: canEdit ? () => setCreatingWork('copy') : null,
+            editError: editFailure?.id === active.id && editFailure.message,
+        };
+        if (
+            subject(active.subject)?.rights.includes('review') &&
             !active.awaitingOpening &&
-            (!active.opensAt || Date.parse(active.opensAt) <= now);
-        const rows = showStatistics
-            ? reviewRows({
-                  subject: subjectsById.get(active.subject),
-                  currentWork: active,
-                  studentWork,
-                  status: status === 'Доступна' ? 'Не приступал' : status,
-                  activityAttempts: activityAttempts[active.id] ?? {},
-                  submissions: attempts[active.id] ?? [],
-                  legacyStarted: Boolean(start) || Object.hasOwn(drafts, active.id),
-              })
-            : [];
-        if (showStatistics) {
-            const roster = rows.map((row) => {
-                const decision = decisions[decisionKey(active.id, row.id)];
-                return {
-                    ...row,
-                    teacherNote: decision?.teacherNote,
-                    decision: decision?.version === reviewVersion(row.activities) ? decision : null,
-                };
-            });
-            const reviewing = roster.find((row) => row.id === reviewStudent);
-            return renderWorkspace(
-                <>
-                    <div hidden={Boolean(reviewing)}>
-                        <WorkStatistics
-                            key={active.id}
-                            breadcrumbs={workBreadcrumbs}
-                            work={active}
-                            rows={roster}
-                            onSelect={setReviewStudent}
-                            onEdit={editWork}
-                            onCopy={() => setCreatingWork('copy')}
-                            editBlocked={busy}
-                            editError={editFailure?.id === active.id && editFailure.message}
-                        />
-                    </div>
-                    {reviewing && (
-                        <SubmissionReview
-                            key={reviewing.id}
-                            work={active}
-                            row={reviewing}
-                            onBack={() => setReviewStudent(null)}
-                            onDecision={(value) => {
-                                const latest =
-                                    JSON.parse(localStorage.getItem('practice.reviewDecisions')) ??
-                                    {};
-                                saveDecisions({
-                                    ...latest,
-                                    [decisionKey(active.id, reviewing.id)]: {
-                                        ...value,
-                                        version: reviewVersion(reviewing.activities),
-                                    },
-                                });
-                            }}
-                        />
-                    )}
-                </>,
-            );
-        }
+            Date.parse(active.opensAt) <= now
+        )
+            return renderWorkspace(<Results key={active.id} {...props} editBlocked={busy} />);
         return (
             <AssignmentDetails
-                breadcrumbs={workBreadcrumbs}
+                {...props}
                 renderActivityWorks={renderActivityWorks}
-                work={active}
                 subject={subject(active.subject)}
-                onEdit={editWork}
-                onCopy={() => setCreatingWork('copy')}
-                onOpenAccess={async () => {
-                    try {
-                        setEditFailure(null);
-                        await withWorkAccess(active.id, () => {
-                            const opened = new Date();
-                            updateLibrary((current) => ({
-                                ...current,
-                                works: current.works.map((w) =>
-                                    w.id === active.id ? openAssessment(w, opened) : w,
-                                ),
-                            }));
-                            setNow(opened.getTime());
-                        });
-                    } catch (error) {
-                        setEditFailure({id: active.id, message: error.message});
-                    }
-                }}
-                editBlocked={teacher && busy ? editInProgress : ''}
-                editError={editFailure?.id === active.id ? editFailure.message : ''}
+                onOpenAccess={
+                    canEdit
+                        ? async () => {
+                              try {
+                                  await api('/assessments/' + active.id + '/open', 'POST');
+                                  await refresh();
+                              } catch (e) {
+                                  setEditFailure({id: active.id, message: e.message});
+                              }
+                          }
+                        : null
+                }
+                editBlocked={busy ? editInProgress : ''}
                 returnAction={returnAction}
             />
         );
     }
-    if (settingsOpen && teacher) {
+    if (settingsOpen && teacher)
         return (
             <SubjectSettings
-                existingSubjects={[...baseSubjects, ...extra]}
+                existingSubjects={all}
+                user={user}
+                users={bank.users}
+                groups={bank.groups}
                 subject={selected}
                 copying={settingsOpen === 'copy'}
                 onSave={saveSubject}
                 onClose={() => showSettings(false)}
             />
         );
+    const deadlines = new Map();
+    for (const w of works) {
+        if (
+            !w.awaitingOpening &&
+            deadlineOf(w) > now &&
+            Date.parse(w.opensAt) <= now &&
+            (!deadlines.has(w.subject) || deadlineOf(deadlines.get(w.subject)) > deadlineOf(w))
+        )
+            deadlines.set(w.subject, w);
     }
     const renderCards = (items) => (
         <div className="cards">
@@ -864,9 +569,13 @@ function Workspace({onLogout}) {
                     </div>
                     <div className="cardFoot">
                         {teacher ? (
-                            <SubjectGroups groups={s.groups ?? [demoGroup]} />
+                            <SubjectGroups groups={s.groupNames} />
                         ) : (
-                            <span>{s.teacher}</span>
+                            <span>
+                                {deadlines.has(s.id)
+                                    ? 'Ближайший срок · ' + workDate(deadlines.get(s.id))
+                                    : s.teacher}
+                            </span>
                         )}
                         {ico(ChevronRight, 16)}
                     </div>
@@ -898,6 +607,7 @@ function Workspace({onLogout}) {
                               name: 'Начало',
                               template: (w) =>
                                   new Date(w.opensAt).toLocaleString('ru-RU', {
+                                      timeZone: 'Europe/Moscow',
                                       dateStyle: 'short',
                                       timeStyle: 'short',
                                   }),
@@ -942,7 +652,7 @@ function Workspace({onLogout}) {
                 renderActivityWorks={renderActivityWorks}
                 tasks={bankTasks}
                 bank={bank}
-                save={updateLibrary}
+                save={saveMaterial}
                 renderWorkspace={renderWorkspace}
             />
         );
@@ -966,12 +676,8 @@ function Workspace({onLogout}) {
                         />
                     )}
                     {!teacher && filters}
-                    {teacher && (
-                        <CreateButton
-                            view="action"
-                            disabled={!all.length}
-                            onClick={() => setCreatingWork(true)}
-                        >
+                    {teacher && editable.length > 0 && (
+                        <CreateButton view="action" onClick={() => setCreatingWork(true)}>
                             {assessments
                                 ? 'Создать зачёт или экзамен'
                                 : 'Создать практическую работу'}
@@ -1072,7 +778,11 @@ function Workspace({onLogout}) {
                     {teacher && (
                         <WorkHeaderActions
                             menuLabel="Действия с предметом"
-                            onEdit={() => showSettings(true)}
+                            onEdit={
+                                selected.rights.some((r) => ['edit', 'manage_access'].includes(r))
+                                    ? () => showSettings(true)
+                                    : null
+                            }
                             onCopy={() => showSettings('copy')}
                         />
                     )}
@@ -1135,6 +845,7 @@ function Workspace({onLogout}) {
                                                 name: 'Начало',
                                                 template: (work) =>
                                                     new Date(work.opensAt).toLocaleString('ru-RU', {
+                                                        timeZone: 'Europe/Moscow',
                                                         dateStyle: 'short',
                                                         timeStyle: 'short',
                                                     }),
@@ -1162,7 +873,7 @@ function Workspace({onLogout}) {
                                         </Button.Icon>
                                     </Button>
                                 )}
-                                {teacher && selected && (
+                                {teacher && selected?.rights.includes('edit') && (
                                     <CreateButton
                                         view="action"
                                         onClick={() => setCreatingWork(true)}

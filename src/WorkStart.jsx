@@ -45,7 +45,7 @@ function ActivityConditions({item}) {
     );
 }
 
-export function WorkStart({work, subject, now, busy, returnAction, onStart}) {
+export function WorkStart({loadError, work, subject, now, busy, returnAction, onStart}) {
     const [confirming, setConfirming] = useState(false);
     const [error, setError] = useState('');
     const expired = now >= Date.parse(work.dueAt);
@@ -53,7 +53,7 @@ export function WorkStart({work, subject, now, busy, returnAction, onStart}) {
     React.useEffect(() => {
         setConfirming(false);
         setError('');
-    }, [work, busy]);
+    }, [work.id, work.revision, busy]);
     async function confirm() {
         setConfirming(false);
         try {
@@ -130,7 +130,7 @@ export function WorkStart({work, subject, now, busy, returnAction, onStart}) {
                 {empty && <p>В работе пока нет заданий.</p>}
                 {busy && <p role="status">{editInProgress}</p>}
                 {expired && <p role="status">Срок сдачи истёк.</p>}
-                {error && <p role="alert">{error}</p>}
+                {(error || loadError) && <p role="alert">{error || loadError}</p>}
             </div>
             <Dialog
                 open={confirming}

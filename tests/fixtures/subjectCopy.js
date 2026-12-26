@@ -1,7 +1,7 @@
-import {assessmentTitle, numberRetakes} from './assessment.js';
-import {newId} from './newId.js';
-import {academicYearOf, currentSemester} from './semester.js';
-import {newActivity} from './activityData.js';
+import {assessmentTitle, numberRetakes} from '../../src/assessment.js';
+import {newId} from '../../src/newId.js';
+import {academicYearOf, currentSemester} from '../../src/semester.js';
+import {newActivity} from '../../src/activityData.js';
 
 export const bankIdOf = (subject) => subject?.bankId ?? subject?.id;
 

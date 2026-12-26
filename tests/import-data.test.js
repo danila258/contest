@@ -1,3 +1,4 @@
+import {newActivity} from '../src/activityData.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseImportYaml} from '../src/importYaml.js';
@@ -10,9 +11,9 @@ import {
     readActivityDrafts,
 } from '../src/importData.js';
 import {currentSemester} from '../src/semester.js';
-import {demoTeacher, demoStudent, studentHasAccess} from '../src/subjectOptions.js';
-import {subjects, works as demos} from '../src/data.js';
-import {collectTasks, newActivity, registerWorkMaterials} from '../src/activityData.js';
+import {demoStudent, studentHasAccess} from './fixtures/subjectOptions.js';
+import {subjects, works as demos} from './fixtures/data.js';
+import {collectTasks, registerWorkMaterials} from './fixtures/activityData.js';
 
 function fixture(name) {
     return parseImportYaml(
@@ -28,7 +29,7 @@ function readWork(work, bank = library()) {
     return readWorks({works: [work]}, subjects, null, bank, demos);
 }
 
-test('subjects retain cover, access and Markdown fields, and always include the owner', () => {
+test('subjects retain cover, access and Markdown fields, and leave owner selection to the server', () => {
     const data = fixture('subjects');
     const row = data.subjects[0];
     // Test fixtures specify an illustrative year; the creation window moves annually.
@@ -36,8 +37,7 @@ test('subjects retain cover, access and Markdown fields, and always include the 
     assert.deepEqual(readSubjects(data, subjects), [
         {
             ...row,
-            teacher: demoTeacher,
-            teachers: [demoTeacher],
+            teachers: [],
             groups: [],
             studentIds: [],
         },
@@ -125,8 +125,8 @@ test('work fixture imports ordered quiz, bank snapshot and inline task with loca
         works: [work],
         tasks: [inlineTask],
     } = readWork(row);
-    assert.equal(work.opensAt, new Date(row.opensAt).toISOString());
-    assert.equal(work.dueAt, new Date(row.dueAt).toISOString());
+    assert.equal(work.opensAt, new Date(row.opensAt + '+03:00').toISOString());
+    assert.equal(work.dueAt, new Date(row.dueAt + '+03:00').toISOString());
     assert.equal(work.sequential, row.sequential);
     assert.equal(work.review, row.review);
     const [quiz, linked, inline] = work.activities;
