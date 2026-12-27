@@ -1,7 +1,7 @@
 import {SearchInput} from './SearchInput';
 import {CreateButton} from './CreateButton';
 import {OptionWidthSelect} from './OptionWidthSelect';
-import {api, session, login, clearSession} from './api';
+import {api, restoreSession, login, clearSession} from './api';
 import {catalogue as loadCatalogue, workPath, workBody, subjectBody, materialBody} from './records';
 import {ApiKeys} from './ApiKeys';
 import {Results} from './Results';
@@ -86,13 +86,8 @@ function workIcon(work, showBook = true) {
 function App() {
     const [user, setUser] = useState(null),
         [message, setMessage] = useState(''),
-        [loading, setLoading] = useState(Boolean(session()));
+        [loading, setLoading] = useState(true);
     function enter(profile) {
-        if (profile.role === 'admin') {
-            api('/auth/logout', 'POST').catch(() => {});
-            clearSession();
-            throw Error('Для управления аккаунтами используйте API администратора.');
-        }
         setMessage('');
         setUser(profile);
     }
@@ -102,23 +97,19 @@ function App() {
             setMessage('Сеанс истёк. Войдите снова.');
         }
         window.addEventListener('session-ended', expired);
-        if (session())
-            api('/auth/me')
-                .then(enter)
-                .catch((e) => setMessage(e.message))
-                .finally(() => setLoading(false));
+        restoreSession()
+            .then(enter)
+            .catch((e) => {
+                if (e.status !== 401) setMessage(e.message);
+            })
+            .finally(() => setLoading(false));
         return () => window.removeEventListener('session-ended', expired);
     }, []);
     async function logout() {
-        try {
-            history.replaceState(null, '', location.pathname);
-            await api('/auth/logout', 'POST');
-            clearSession();
-            setMessage('');
-        } catch (e) {
-            clearSession();
-            setMessage(e.message + ' Локальный сеанс закрыт.');
-        }
+        await api('/auth/logout', 'POST');
+        history.replaceState(null, '', location.pathname);
+        clearSession();
+        setMessage('');
     }
     if (loading) return <p>Восстановление сеанса…</p>;
     return user ? (
@@ -197,7 +188,7 @@ function Workspace({user, onLogout}) {
     async function navigate(action) {
         try {
             await flush.current?.();
-            action();
+            await action();
         } catch (e) {
             setFailure(e.message);
         }

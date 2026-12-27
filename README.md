@@ -4,7 +4,7 @@ Contest is a teaching platform for programming assignments. Teachers assemble as
 
 React, Gravity UI and Monaco use the same FastAPI and PostgreSQL records as external teacher agents. Start with [Docker Compose](#docker-compose) and provision teacher and student accounts using the administrator API. Open [Contest](http://localhost:8080). The profile menu offers appearance settings, sign-out and «Ключи API» for teachers.
 
-The browser keeps the user session token in `sessionStorage` and the theme in `localStorage`. Old local academic records are left untouched. Student code runs only on a [dedicated judge](#dedicated-linux-judge-host). Without it, jobs stay queued.
+The browser keeps the session in a persistent HttpOnly cookie for up to 30 days after login and the theme in `localStorage`. Old local academic records are left untouched. Student code runs only on a [dedicated judge](#dedicated-linux-judge-host). Without it, jobs stay queued.
 
 ## Frontend development
 
@@ -53,7 +53,7 @@ The bootstrap command prompts for a password of 8–256 characters and works onl
 
 For a batch import, export a teacher session token as `CONTEST_TOKEN`. Run `npm run import:yaml -- subjects.yaml tasks.yaml works.yaml`. The CLI sends a single transaction to `$CONTEST_API/imports` (default base URL `http://127.0.0.1:8000/api/v1`). Use UUIDs for existing records and unique aliases for links within a batch. Keep credentials out of files and shell history.
 
-Open [Swagger UI](http://localhost:8000/docs) for request schemas. The API prefix is `/api/v1`. Log in with `POST /auth/login` and enter the returned token in Authorize. Sessions expire after 24 hours. Use `POST /auth/logout` to revoke the current session. Use TLS outside local development.
+Open [Swagger UI](http://localhost:8000/docs) for request schemas. The API prefix is `/api/v1`. Log in with `POST /auth/login` and enter the returned token in Authorize. Sessions expire after 30 days. Use `POST /auth/logout` to revoke the current session. Use TLS outside local development.
 
 ### Account and teaching workflow
 

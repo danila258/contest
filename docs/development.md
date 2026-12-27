@@ -1,6 +1,6 @@
 # Frontend development guide
 
-Run [the stack](../README.md#docker-compose) before Vite. Ordinary teacher and student sessions use [api.js](../src/api.js). [records.js](../src/records.js) converts server records into form values and removes temporary React keys from writes. Academic data lives in PostgreSQL. Read only the theme from local storage and the session token from session storage. Never read or migrate legacy browser records.
+Run [the stack](../README.md#docker-compose) before Vite. Ordinary teacher and student sessions use [api.js](../src/api.js). [records.js](../src/records.js) converts server records into form values and removes temporary React keys from writes. Academic data lives in PostgreSQL. Read only the theme from local storage. Browser sessions use a persistent HttpOnly cookie. Restore the profile through `GET /auth/me` and send its non-secret session ID in `X-Contest-Session` so stale tabs cannot write under another account. Never read or migrate legacy browser records.
 
 Refresh catalogues after mutations, navigation and window focus. Keep open forms bound to their starting revision. A stale write must show the conflict and preserve input. Student edits use [draftQueue.js](../src/draftQueue.js) to serialize complete revisions. Flush before changing activities, navigating, running or submitting. The assignment UUID in the URL fragment allows reload to resume an active attempt. Use Moscow time for schedules and server deadlines for timers.
 

@@ -390,3 +390,37 @@ def test_reference_and_no_logs(api, course):
     )
     assert c("student", "GET", "submissions/" + sub["id"] + "/log")["stages"] == []
     assert c("teacher", "GET", "reviews/" + sid)["compiled"] == 0
+
+
+def test_persistent_browser_session(api):
+    client = api.http
+    auth = "/api/v1/auth/"
+    restore = {"X-Contest-Session": "restore"}
+
+    def sign_in(name):
+        response = client.post(
+            auth + "login",
+            headers={"X-Contest-Session": "login", "Origin": "http://localhost"},
+            json={"login": name, "password": "test-password"},
+        )
+        assert response.json() == {"ok": True}
+        cookie = response.headers["set-cookie"].lower()
+        assert "httponly" in cookie and "samesite=strict" in cookie
+        assert "max-age=2592000" in cookie and "path=/api/v1/" in cookie
+        profile = client.get(auth + "me", headers=restore).json()
+        assert profile["login"] == name
+        return {"X-Contest-Session": profile["session"]}
+
+    teacher = sign_in("teacher")
+    assert client.get(auth + "me").status_code == 401
+    assert client.post(auth + "logout", headers=restore).status_code == 401
+    assert client.get(auth + "me", headers=restore).json()["role"] == "teacher"
+    api.call("teacher", "DELETE", "auth/sessions/" + teacher["X-Contest-Session"])
+    assert client.get(auth + "me", headers=restore).status_code == 401
+
+    student = sign_in("student")
+    assert client.post(auth + "logout", headers=teacher).status_code == 401
+    assert api.call("teacher", "GET", "auth/me")["role"] == "teacher"
+    assert client.post(auth + "logout", headers=student).status_code == 200
+    assert "contest_session" not in client.cookies
+    assert client.get(auth + "me", headers=restore).status_code == 401

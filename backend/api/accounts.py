@@ -5,13 +5,17 @@ from uuid import UUID
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from backend.db import DB, require, transaction
 
 router = APIRouter()
+SESSION_SECONDS = 30 * 24 * 60 * 60
+SESSION_COOKIE = "contest_session"
+SESSION_PATH = "/api/v1/"
+SESSION_HEADER = "X-Contest-Session"
 hasher = PasswordHasher()
 Name = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=250)
@@ -57,18 +61,30 @@ def digest(token):
 
 
 def authenticate(
+    request: Request,
     db: Tx,
     credentials: Annotated[
         HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
     ],
 ):
-    require(credentials, "Войдите в систему", 401)
+    # Cookie requests require a non-simple header (no cross-origin forms).
+    # Never fall back to a cookie for a broken Authorization header.
+    browser = "authorization" not in request.headers
+    tab = request.headers.get(SESSION_HEADER)
+    if browser:
+        token = tab and request.cookies.get(SESSION_COOKIE)
+    else:
+        token = credentials and credentials.credentials
+    require(token, "Войдите в систему", 401)
     row = db.first(
         """select u.id,u.login,u.name,u.role,s.id as session from users u join sessions s
     on s.uid=u.id where active and digest=:d and expires>now()""",
-        d=digest(credentials.credentials),
+        d=digest(token),
     )
     require(row, "Войдите в систему", 401)
+    # A tab opened before an account switch must not act as the new user.
+    if browser and not (request.scope["endpoint"] is me and tab == "restore"):
+        require(tab == str(row["session"]), "Сеанс изменился", 401)
     db.user = row
     return db
 
@@ -89,19 +105,39 @@ Admin = Annotated[DB, Depends(admin, scope="function")]
 
 
 @router.post("/auth/login")
-def login(body: Login, db: Tx):
+def login(body: Login, db: Tx, request: Request, response: Response):
     row = db.first(
         "select * from users where active and login=:l for share", l=body.login
     )
     try:
         if row and hasher.verify(row["password"], body.password):
+            browser = request.headers.get(SESSION_HEADER) == "login"
+            if browser:
+                require(
+                    row["role"] != "admin",
+                    "Для управления аккаунтами используйте API администратора.",
+                )
             token = secrets.token_urlsafe(32)
             db.query(
-                "insert into sessions(uid,digest,expires) values(:u,:d,now()+interval '24 hours')",
+                "insert into sessions(uid,digest,expires) values(:u,:d,now()+:ttl * interval '1 second')",
                 u=row["id"],
+                ttl=SESSION_SECONDS,
                 d=digest(token),
             )
-            return {"token": token}
+            if not browser:
+                return {"token": token}
+            # Origin preserves the browser scheme behind the HTTP reverse proxy.
+            response.set_cookie(
+                SESSION_COOKIE,
+                token,
+                max_age=SESSION_SECONDS,
+                path=SESSION_PATH,
+                httponly=True,
+                samesite="strict",
+                secure=request.url.scheme == "https"
+                or request.headers.get("origin", "").startswith("https://"),
+            )
+            return {"ok": True}
     except VerifyMismatchError:
         pass
     require(False, "Неверный логин или пароль", 401)
@@ -126,7 +162,11 @@ def revoke(sid: UUID, db: Auth):
 
 
 @router.post("/auth/logout")
-def logout(db: Auth):
+def logout(db: Auth, request: Request, response: Response):
+    if "authorization" not in request.headers:
+        response.delete_cookie(
+            SESSION_COOKIE, path=SESSION_PATH, httponly=True, samesite="strict"
+        )
     revoke(db.user["session"], db)
 
 
