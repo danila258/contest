@@ -13,12 +13,17 @@ router = APIRouter()
 MOSCOW = ZoneInfo("Europe/Moscow")
 Right = Literal["view", "edit", "review", "manage_access"]
 FULL = {"view", "edit", "review", "manage_access"}
+MAX_SEMESTER = 9
 
 
 class Subject(Input):
     title: Name
     academicYear: str = Field(pattern=r"^20\d\d/20\d\d$")
-    semesterNumber: int = Field(ge=1, le=12, strict=True)
+    # Keep already saved semesters readable, including in agent responses.
+    semesterNumber: int = Field(
+        ge=1, le=12, strict=True,
+        description="Use 1–9. A stored semester from 10 to 12 may be kept unchanged.",
+    )
     description: str = ""
     faq: str = ""
     review: str = ""
@@ -153,6 +158,14 @@ def roster(sid: UUID, db: Auth):
     )
 
 
+def semester_check(body, previous=None):
+    require(
+        body.semesterNumber <= MAX_SEMESTER or body.semesterNumber == previous,
+        "Введите номер семестра от 1 до 9.",
+        422,
+    )
+
+
 def year_check(body):
     today = now().astimezone(MOSCOW)
     start = today.year - int(today.month < 9)
@@ -164,6 +177,7 @@ def year_check(body):
 @router.post("/subjects")
 def create_subject(body: Subject, db: Auth):
     role(db, "teacher")
+    semester_check(body)
     year_check(body)
     return db.one(
         "insert into subjects(owner,data) values(:u,:d) returning *",
@@ -176,6 +190,7 @@ def create_subject(body: Subject, db: Auth):
 def update_subject(sid: UUID, revision: int, body: Subject, db: Auth):
     row = subject(db, sid, "edit", True)
     require(row["revision"] == revision, "Предмет изменён", 409)
+    semester_check(body, row["data"]["semesterNumber"])
     if body.academicYear != row["data"]["academicYear"]:
         year_check(body)
         require(

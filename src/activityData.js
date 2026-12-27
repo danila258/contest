@@ -5,6 +5,7 @@ export const answer = () => ({id: id(), text: '', correct: false});
 export const question = () => ({id: id(), prompt: '', minutes: '5', answers: [answer(), answer()]});
 export const testCase = () => ({id: id(), input: '', output: '', code: ''});
 export const defaultChecks = {format: 'block', static: 'warn', dynamic: 'warn'};
+export const checkModes = {off: 'Отключено', warn: 'Только замечание', block: 'Обязательно'};
 export const programModes = {stdout: 'Сравнение STDOUT', unit: 'Unit-тесты', none: 'Без тестов'};
 
 export function savedActivity(item) {
@@ -38,6 +39,13 @@ export function newActivity(kind) {
         logs: false,
         checks: {...defaultChecks},
     };
+}
+
+export function filterBankMaterials(materials, type, linkedWorks) {
+    if (!type) return materials;
+    return materials.filter((material) =>
+        linkedWorks(material).some((work) => (work.assessmentType || 'practice') === type),
+    );
 }
 
 // Older snapshots can identify a quiz by its original work and activity IDs.

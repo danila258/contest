@@ -1,6 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {worksUsingActivity} from '../src/activityData.js';
+import {filterBankMaterials, worksUsingActivity} from '../src/activityData.js';
+
+test('the control type filter matches any linked work and keeps unused materials in the full list', () => {
+    const task = {kind: 'program', id: 'one'};
+    const quiz = {kind: 'quiz', id: 'two'};
+    const unused = {kind: 'program', id: 'three'};
+    const bank = [task, quiz, unused];
+    const program = {kind: 'program', taskId: task.id};
+    const testItem = {kind: 'quiz', quizId: quiz.id};
+    const works = [
+        {assessmentType: 'exam', activities: [program, testItem]},
+        {assessmentType: 'credit', retake: true, activities: [testItem]},
+        {assessmentType: null, activities: [program]},
+        {activities: [program]},
+    ];
+    const linked = (item) => worksUsingActivity(works, item, undefined, [quiz]);
+    assert.deepEqual(filterBankMaterials(bank, '', linked), bank);
+    assert.deepEqual(filterBankMaterials(bank, 'exam', linked), [task, quiz]);
+    assert.deepEqual(filterBankMaterials(bank, 'credit', linked), [quiz]);
+    assert.deepEqual(filterBankMaterials(bank, 'practice', linked), [task]);
+});
 
 test('bank references distinguish tasks and quizzes with the same ID and include the source of a promoted quiz', () => {
     const quiz = {kind: 'quiz', id: 'shared', sourceWorkId: 'original', sourceActivityId: 'inline'};

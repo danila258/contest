@@ -11,6 +11,7 @@ import {
     academicYearOptions,
     academicYearOf,
     currentSemester,
+    maxSemester,
     semesterNumberOf,
     validAcademicYear,
 } from './semester';
@@ -22,7 +23,23 @@ import {WorkspacePage} from './WorkspacePage';
 const MarkdownField = React.lazy(() => import('./MarkdownField'));
 
 const rights = {edit: 'Редактирование', review: 'Проверка', manage_access: 'Управление доступом'};
-const semesterLimits = {required: true, min: 1, max: 12};
+
+function AccessField({label, ...props}) {
+    const id = React.useId();
+    return (
+        <FormRow direction="column" label={label} fieldId={id}>
+            <SearchableSelect
+                id={id}
+                aria-label={label}
+                size="l"
+                width="max"
+                multiple
+                hasCounter
+                {...props}
+            />
+        </FormRow>
+    );
+}
 
 export function SubjectSettings({
     existingSubjects,
@@ -36,6 +53,7 @@ export function SubjectSettings({
 }) {
     const current = currentSemester();
     const creating = copying || !subject;
+    const originalSemester = semesterNumberOf(subject);
     const owner = creating ? user.id : subject.owner;
     const students = users.filter((u) => u.role === 'student'),
         teachers = users.filter((u) => u.role === 'teacher');
@@ -55,7 +73,10 @@ export function SubjectSettings({
     const [error, setError] = useState('');
     const [form, setForm] = useState(() => ({
         ...coverSettings(subject),
-        semesterNumber: semesterNumberOf(subject) ?? (current.season === 'spring' ? 2 : 1),
+        semesterNumber:
+            copying && originalSemester > maxSemester
+                ? ''
+                : (originalSemester ?? (current.season === 'spring' ? 2 : 1)),
         academicYear: copying ? copyYear : sourceYear,
         title: subject?.title ?? '',
         owner,
@@ -71,6 +92,15 @@ export function SubjectSettings({
         setError('');
         setForm((previous) => ({...previous, [key]: value}));
     }
+    const keepLegacySemester =
+        !creating &&
+        originalSemester > maxSemester &&
+        Number(form.semesterNumber) === originalSemester;
+    const semesterLimits = {
+        required: true,
+        min: 1,
+        max: keepLegacySemester ? originalSemester : maxSemester,
+    };
     const yearValid = validAcademicYear(form.academicYear);
     const problem = !form.title.trim()
         ? 'Введите название предмета.'
@@ -154,7 +184,7 @@ export function SubjectSettings({
                                 className="subjectTitleInput"
                                 size="l"
                                 placeholder="Например, алгоритмы и структуры данных"
-                                autoFocus
+                                autoFocus={Boolean(subject)}
                                 value={form.title}
                                 onUpdate={(v) => update('title', v)}
                             />
@@ -165,15 +195,25 @@ export function SubjectSettings({
                                 direction="column"
                                 label="Номер семестра"
                                 fieldId="semester-number"
+                                required
                             >
                                 <ValidatedTextInput
                                     id="semester-number"
                                     size="l"
                                     type="number"
-                                    controlProps={semesterLimits}
+                                    placeholder="От 1 до 9"
+                                    controlProps={{
+                                        ...semesterLimits,
+                                        'aria-describedby': 'semester-hint',
+                                    }}
                                     value={String(form.semesterNumber)}
                                     onUpdate={(value) => update('semesterNumber', value)}
                                 />
+                                <FormRow.FieldDescription id="semester-hint">
+                                    {keepLegacySemester
+                                        ? 'Можно оставить прежний номер или выбрать новый от 1 до 9.'
+                                        : 'Введите целое число от 1 до 9.'}
+                                </FormRow.FieldDescription>
                             </FormRow>
                             <FormRow direction="column" label="Учебный год" fieldId="semester-year">
                                 <Select
@@ -196,15 +236,11 @@ export function SubjectSettings({
                     </>
                 )}
                 {manage && (
-                    <div className="subjectAccess">
-                        <fieldset>
-                            <legend>Доступ для групп</legend>
-                            <SearchableSelect
-                                aria-label="Доступ для групп"
-                                size="l"
-                                width="max"
-                                multiple
-                                hasCounter
+                    <fieldset className="subjectAccess">
+                        <legend>Доступ к предмету</legend>
+                        <div className="accessFields">
+                            <AccessField
+                                label="Группы"
                                 placeholder="Выберите группы"
                                 filterPlaceholder="Введите название группы"
                                 renderEmptyOptions={() => <span>Группы не найдены</span>}
@@ -212,15 +248,8 @@ export function SubjectSettings({
                                 options={groups.map((g) => ({value: g.id, content: g.name}))}
                                 onUpdate={(values) => update('groups', values)}
                             />
-                        </fieldset>
-                        <fieldset>
-                            <legend>Студенты с доступом</legend>
-                            <SearchableSelect
-                                aria-label="Студенты с доступом"
-                                size="l"
-                                width="max"
-                                multiple
-                                hasCounter
+                            <AccessField
+                                label="Студенты"
                                 placeholder="Выберите студентов"
                                 filterPlaceholder="Введите ФИО"
                                 renderEmptyOptions={() => <span>Студенты не найдены</span>}
@@ -246,16 +275,10 @@ export function SubjectSettings({
                                 value={form.studentIds}
                                 onUpdate={(values) => update('studentIds', values)}
                             />
-                        </fieldset>
-                        <fieldset className="teacherAccess">
-                            <legend>Преподаватели с доступом</legend>
-                            <SearchableSelect
-                                aria-label="Преподаватели с доступом"
-                                size="l"
-                                width="max"
-                                multiple
-                                hasCounter
-                                filterPlaceholder="Введите имя или фамилию"
+                            <AccessField
+                                label="Преподаватели"
+                                placeholder="Выберите преподавателей"
+                                filterPlaceholder="Введите ФИО"
                                 renderEmptyOptions={() => <span>Преподаватели не найдены</span>}
                                 value={form.teachers}
                                 options={teachers.map(({name, id, login}) => ({
@@ -270,39 +293,38 @@ export function SubjectSettings({
                                     ])
                                 }
                             />
-                            {form.teachers
-                                .filter((id) => id !== owner)
-                                .map((id) => (
-                                    <FormRow
-                                        key={id}
-                                        direction="column"
-                                        label={
-                                            (teachers.find((t) => t.id === id)?.name ?? id) +
-                                            ' · Просмотр'
+                        </div>
+                        {form.teachers
+                            .filter((id) => id !== owner)
+                            .map((id) => (
+                                <FormRow
+                                    key={id}
+                                    direction="column"
+                                    label={
+                                        (teachers.find((t) => t.id === id)?.name ?? id) +
+                                        ' · Просмотр'
+                                    }
+                                >
+                                    <Select
+                                        width="max"
+                                        multiple
+                                        size="l"
+                                        disabled={!!locked(id)}
+                                        placeholder="Только просмотр"
+                                        value={(form.grants[id] ?? []).filter((r) => r !== 'view')}
+                                        options={Object.entries(rights)
+                                            .filter(([r]) => allowed.includes(r) || locked(id))
+                                            .map(([value, content]) => ({value, content}))}
+                                        onUpdate={(values) =>
+                                            update('grants', {
+                                                ...form.grants,
+                                                [id]: ['view', ...values],
+                                            })
                                         }
-                                    >
-                                        <Select
-                                            width="max"
-                                            multiple
-                                            disabled={!!locked(id)}
-                                            placeholder="Только просмотр"
-                                            value={(form.grants[id] ?? []).filter(
-                                                (r) => r !== 'view',
-                                            )}
-                                            options={Object.entries(rights)
-                                                .filter(([r]) => allowed.includes(r) || locked(id))
-                                                .map(([value, content]) => ({value, content}))}
-                                            onUpdate={(values) =>
-                                                update('grants', {
-                                                    ...form.grants,
-                                                    [id]: ['view', ...values],
-                                                })
-                                            }
-                                        />
-                                    </FormRow>
-                                ))}
-                        </fieldset>
-                    </div>
+                                    />
+                                </FormRow>
+                            ))}
+                    </fieldset>
                 )}
                 {edit &&
                     [

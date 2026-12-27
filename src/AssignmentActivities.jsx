@@ -4,7 +4,7 @@ import {OptionWidthSelect} from './OptionWidthSelect';
 import React, {lazy, Suspense, useId, useState} from 'react';
 import {Button, Checkbox, Select, Text, TextArea} from '@gravity-ui/uikit';
 import {FormRow} from '@gravity-ui/components';
-import {files, programModes, answer, testCase, question} from './activityData';
+import {checkModes, files, programModes, answer, testCase, question} from './activityData';
 
 const MarkdownField = lazy(() => import('./MarkdownField'));
 const CodeEditor = lazy(() => import('./CodeEditor'));
@@ -366,17 +366,17 @@ function Program({item, update, submitted}) {
                 </fieldset>
                 <fieldset className="assignmentBlock programChecks">
                     <legend>Проверки кода</legend>
+                    <Text color="secondary">
+                        Чтобы задача была зачтена, нужно пройти все обязательные проверки. Замечания
+                        на зачёт не влияют.
+                    </Text>
                     {Object.entries(checks).map(([key, label]) => (
                         <Choice
                             key={key}
                             direction="row"
                             label={label}
                             value={item.checks[key]}
-                            options={[
-                                ['off', 'Отключено'],
-                                ['warn', 'Замечание'],
-                                ['block', 'Блокирует зачёт'],
-                            ]}
+                            options={Object.entries(checkModes)}
                             onUpdate={(value) => update({checks: {...item.checks, [key]: value}})}
                         />
                     ))}

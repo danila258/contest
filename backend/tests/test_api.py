@@ -203,6 +203,32 @@ def test_pending_expiry(api, course, monkeypatch):
     assert c("student", "GET", "reviews/" + sid)["state"] == "started"
 
 
+def test_subject_semester_limits(api, course):
+    c = api.call
+    path = f"subjects/{course}"
+    original = c("teacher", "GET", path)
+    data = original["data"] | {"semesterNumber": 9}
+    c("teacher", "POST", "workspace/subjects", {"data": data})
+    invalid = data | {"semesterNumber": 10}
+    c("teacher", "POST", "workspace/subjects", {"data": invalid}, 422)
+    c("teacher", "POST", path + "/copy", invalid, 422)
+    c("teacher", "PUT", path + f"?revision={original['revision']}", invalid, 422)
+
+    # A legacy semester may survive an unrelated edit, but cannot be reassigned.
+    api.sql(
+        """update subjects set data=jsonb_set(data, '{semesterNumber}', '12')
+        where id=:sid""",
+        sid=course,
+    )
+    old = c("teacher", "GET", path)
+    changed = old["data"] | {"title": "Updated"}
+    saved = c("teacher", "PUT", path + f"?revision={old['revision']}", changed)
+    assert saved["data"]["semesterNumber"] == 12
+    update = path + f"?revision={saved['revision']}"
+    c("teacher", "PUT", update, invalid, 422)
+    assert c("teacher", "PUT", update, data)["data"]["semesterNumber"] == 9
+
+
 def test_import(api, course):
     c = api.call
     mid = c("teacher", "POST", "tasks", program)["id"]

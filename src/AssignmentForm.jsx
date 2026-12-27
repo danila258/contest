@@ -13,7 +13,7 @@ import {
     scheduledMinutes,
 } from './assessment';
 import React, {useState} from 'react';
-import {Button, Checkbox, Disclosure} from '@gravity-ui/uikit';
+import {Button, Checkbox, Disclosure, Link, Select} from '@gravity-ui/uikit';
 import {DateField, DatePicker} from '@gravity-ui/date-components';
 import {
     academicYearOf,
@@ -23,7 +23,7 @@ import {
 } from './semester';
 import {dateTime} from '@gravity-ui/date-utils';
 import {FormRow} from '@gravity-ui/components';
-import {savedActivity} from './activityData';
+import {filterBankMaterials, savedActivity} from './activityData';
 import {YamlImport} from './YamlImport';
 import {WorkspacePage} from './WorkspacePage';
 import TeacherActivityPreview from './TeacherActivityPreview';
@@ -42,13 +42,23 @@ function openingDate(range) {
     return today >= range.start && today <= range.end ? today : range.start;
 }
 
-function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, pairs = false}) {
+function ScheduleField({
+    timeId,
+    label,
+    value,
+    onUpdate,
+    range,
+    placeholderDate,
+    pairs = false,
+    children,
+}) {
     const id = timeId + '-date';
     return (
         <fieldset className={pairs ? 'scheduleField scheduleWithPairs' : 'scheduleField'}>
             <legend>{label}</legend>
             <FormRow direction="column" label="Дата" fieldId={id} required>
                 <DatePicker
+                    className="scheduleInput"
                     id={id}
                     aria-label="Дата"
                     format="DD.MM.YYYY"
@@ -69,7 +79,8 @@ function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, 
                 required
             >
                 {pairs ? (
-                    <OptionWidthSelect
+                    <Select
+                        width="max"
                         id={timeId + '-pair'}
                         aria-label="Время"
                         size="l"
@@ -83,6 +94,7 @@ function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, 
                     />
                 ) : (
                     <DateField
+                        className="scheduleInput"
                         id={timeId}
                         aria-label="Время"
                         size="l"
@@ -97,6 +109,80 @@ function ScheduleField({timeId, label, value, onUpdate, range, placeholderDate, 
                     />
                 )}
             </FormRow>
+            {children}
+        </fieldset>
+    );
+}
+
+const controlTypes = [
+    {value: '', content: 'Все типы контроля'},
+    ...assessmentTypes,
+    {value: 'practice', content: 'Практическая работа'},
+];
+
+function BankPicker({bankTasks, bankQuizzes, linkedWorks, items, onAdd}) {
+    const [type, setType] = useState('');
+    const sources = React.useMemo(
+        () => [
+            {
+                kind: 'program',
+                key: 'taskId',
+                noun: 'задачу',
+                options: filterBankMaterials(bankTasks, type, linkedWorks),
+            },
+            {
+                kind: 'quiz',
+                key: 'quizId',
+                noun: 'тест',
+                options: filterBankMaterials(bankQuizzes, type, linkedWorks),
+            },
+        ],
+        [bankTasks, bankQuizzes, type, linkedWorks],
+    );
+    return (
+        <fieldset className="assignmentBlock">
+            <legend>Добавление заданий</legend>
+            <FormRow direction="column" label="Тип контроля" fieldId="bank-control-type">
+                <OptionWidthSelect
+                    id="bank-control-type"
+                    aria-label="Тип контроля"
+                    size="l"
+                    options={controlTypes}
+                    value={[type]}
+                    onUpdate={([value]) => setType(value)}
+                />
+                <FormRow.FieldDescription>
+                    Выберите, в каких работах искать задачи и тесты.
+                </FormRow.FieldDescription>
+            </FormRow>
+            <div className="assignmentPair">
+                {sources.map(({kind, key, noun, options}) => {
+                    const label = `Прикрепить ${noun} из банка`;
+                    return (
+                        <div className="bankPickerColumn" key={kind}>
+                            <SearchableSelect
+                                width="max"
+                                size="l"
+                                aria-label={label}
+                                placeholder={label}
+                                value={[]}
+                                options={options.map((entry) => ({
+                                    value: entry.id,
+                                    content: entry.title,
+                                    disabled: items.some((item) => item[key] === entry.id),
+                                }))}
+                                onUpdate={([id]) => {
+                                    const entry = options.find((row) => row.id === id);
+                                    if (entry) onAdd({...entry, [key]: id, id: newId()});
+                                }}
+                            />
+                            <CreateButton size="l" onClick={() => onAdd(newActivity(kind))}>
+                                Добавить {noun}
+                            </CreateButton>
+                        </div>
+                    );
+                })}
+            </div>
         </fieldset>
     );
 }
@@ -109,7 +195,7 @@ function localSchedule(instant) {
 export function AssignmentForm({
     lockError,
     assessments,
-    renderActivityWorks,
+    linkedWorks,
     copying,
     initialWork,
     subject,
@@ -367,7 +453,7 @@ export function AssignmentForm({
                         <ValidatedTextInput
                             id="assignment-title"
                             size="l"
-                            autoFocus
+                            autoFocus={Boolean(initialWork)}
                             controlProps={{required: true}}
                             value={title}
                             onUpdate={setTitle}
@@ -397,34 +483,40 @@ export function AssignmentForm({
                         .
                     </p>
                 ) : (
-                    <div className="assignmentPair">
+                    <div className={assessments ? undefined : 'assignmentPair'}>
                         <ScheduleField
                             timeId="opens-time"
                             pairs={assessments}
                             key={range.start + '-open' + importRevision}
                             range={range}
                             placeholderDate={openingDate(range)}
-                            label={assessments ? 'Плановое начало' : 'Открытие доступа'}
+                            label={
+                                assessments
+                                    ? 'Плановое начало и длительность (мск)'
+                                    : 'Открытие доступа'
+                            }
                             value={opens}
                             onUpdate={setOpens}
-                        />
-                        {assessments ? (
-                            <FormRow
-                                direction="column"
-                                label="Длительность, мин"
-                                fieldId="assessment-duration"
-                                required
-                            >
-                                <ValidatedTextInput
-                                    id="assessment-duration"
-                                    size="l"
-                                    type="number"
-                                    controlProps={{min: 1, step: 1, required: true}}
-                                    value={duration}
-                                    onUpdate={setDuration}
-                                />
-                            </FormRow>
-                        ) : (
+                        >
+                            {assessments && (
+                                <FormRow
+                                    direction="column"
+                                    label="Длительность, мин"
+                                    fieldId="assessment-duration"
+                                    required
+                                >
+                                    <ValidatedTextInput
+                                        id="assessment-duration"
+                                        size="l"
+                                        type="number"
+                                        controlProps={{min: 1, step: 1, required: true}}
+                                        value={duration}
+                                        onUpdate={setDuration}
+                                    />
+                                </FormRow>
+                            )}
+                        </ScheduleField>
+                        {!assessments && (
                             <ScheduleField
                                 timeId="due-time"
                                 key={range.start + '-due' + importRevision}
@@ -446,7 +538,9 @@ export function AssignmentForm({
                         Открывать следующее задание после успешной проверки предыдущего
                     </Checkbox>
                     <Checkbox checked={review} onUpdate={setReview}>
-                        Для зачёта требуется подтверждение преподавателя
+                        {assessments
+                            ? 'Преподаватель подтверждает результат после выполнения всех заданий'
+                            : 'Засчитывать работу только после подтверждения преподавателя'}
                     </Checkbox>
                 </fieldset>
                 <h2>Задания</h2>
@@ -489,7 +583,19 @@ export function AssignmentForm({
                                 </div>
                                 {item.taskId || item.quizId ? (
                                     <>
-                                        <strong>{item.title}</strong>
+                                        <Link
+                                            className="attachedMaterial"
+                                            href={
+                                                '?material=' +
+                                                encodeURIComponent(item.taskId ?? item.quizId)
+                                            }
+                                            target="_blank"
+                                            rel="opener"
+                                            title="Открыть в банке в новой вкладке"
+                                            underline
+                                        >
+                                            {item.title}
+                                        </Link>
                                         {submitted && contentError([item]) && (
                                             <p role="alert">
                                                 {contentError([item], {standalone: true})}
@@ -503,7 +609,6 @@ export function AssignmentForm({
                                             }
                                             keepMounted={false}
                                         >
-                                            {renderActivityWorks(item)}
                                             <TeacherActivityPreview item={item} />
                                         </Disclosure>
                                     </>
@@ -522,56 +627,13 @@ export function AssignmentForm({
                                 )}
                             </fieldset>
                         ))}
-                        <div className="assignmentPair">
-                            <SearchableSelect
-                                width="max"
-                                aria-label="Прикрепить задачу из банка"
-                                placeholder="Прикрепить задачу из банка"
-                                value={[]}
-                                options={bankTasks.map((task) => ({
-                                    value: task.id,
-                                    content: task.title,
-                                    disabled: items.some((item) => item.taskId === task.id),
-                                }))}
-                                onUpdate={([id]) => {
-                                    const task = bankTasks.find((entry) => entry.id === id);
-                                    if (task)
-                                        setItems([...items, {...task, taskId: id, id: newId()}]);
-                                }}
-                            />
-                            <SearchableSelect
-                                width="max"
-                                aria-label="Прикрепить тест из банка"
-                                placeholder="Прикрепить тест из банка"
-                                value={[]}
-                                options={bankQuizzes
-                                    .filter((quiz) => quiz.kind === 'quiz')
-                                    .map((quiz) => ({
-                                        value: quiz.id,
-                                        content: quiz.title,
-                                        disabled: items.some((item) => item.quizId === quiz.id),
-                                    }))}
-                                onUpdate={([id]) => {
-                                    const quiz = bankQuizzes.find((row) => row.id === id);
-                                    if (quiz)
-                                        setItems([...items, {...quiz, quizId: id, id: newId()}]);
-                                }}
-                            />
-                        </div>
-                        <div className="assignmentControls">
-                            {[
-                                ['quiz', 'Добавить тест'],
-                                ['program', 'Добавить задачу'],
-                            ].map(([kind, label]) => (
-                                <CreateButton
-                                    key={kind}
-                                    size="l"
-                                    onClick={() => setItems([...items, newActivity(kind)])}
-                                >
-                                    {label}
-                                </CreateButton>
-                            ))}
-                        </div>
+                        <BankPicker
+                            bankTasks={bankTasks}
+                            bankQuizzes={bankQuizzes}
+                            linkedWorks={linkedWorks}
+                            items={items}
+                            onAdd={(item) => setItems([...items, item])}
+                        />
                     </>
                 )}
             </form>

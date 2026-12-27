@@ -143,7 +143,8 @@ function EmptyOverview({icon, children}) {
 function Workspace({user, onLogout}) {
     const teacher = user.role === 'teacher';
     const [compactNavigation, setCompactNavigation] = useState(false);
-    const [page, pageSet] = useState('Главная'),
+    const materialId = teacher && new URLSearchParams(location.search).get('material');
+    const [page, pageSet] = useState(materialId ? 'Банк задач и тестов' : 'Главная'),
         [subjectId, select] = useState(null),
         [filter, filterSet] = useState('Все статусы');
     const [workId, setWorkId] = useState(() => location.hash.slice(1));
@@ -273,15 +274,15 @@ function Workspace({user, onLogout}) {
             subjectsById.has(w.subject) &&
             (teacher || (!w.awaitingOpening && (!w.opensAt || Date.parse(w.opensAt) <= now))),
     );
-    function linkedWorks(item, ownerId) {
+    function linkedWorks(item) {
         if (item.kind === 'theory')
             return availableForLinks.filter((work) =>
                 work.activities.some((a) => item.taskIds.includes(a.taskId)),
             );
-        return worksUsingActivity(availableForLinks, item, ownerId, bank.questions);
+        return worksUsingActivity(availableForLinks, item, undefined, bank.questions);
     }
-    function renderActivityWorks(item, ownerId) {
-        return <ActivityWorks works={linkedWorks(item, ownerId)} subjects={subjectsById} />;
+    function renderActivityWorks(item) {
+        return <ActivityWorks works={linkedWorks(item)} subjects={subjectsById} />;
     }
     const current = currentSemester();
     const listedSubjects =
@@ -448,7 +449,7 @@ function Workspace({user, onLogout}) {
             <AssignmentForm
                 lockError={failure}
                 assessments={active ? Boolean(active.assessmentType) : assessments}
-                renderActivityWorks={renderActivityWorks}
+                linkedWorks={linkedWorks}
                 copying={creatingWork === 'copy'}
                 initialWork={active}
                 subject={active ? subject(active.subject) : selected}
@@ -516,7 +517,6 @@ function Workspace({user, onLogout}) {
         return (
             <AssignmentDetails
                 {...props}
-                renderActivityWorks={renderActivityWorks}
                 subject={subject(active.subject)}
                 onOpenAccess={
                     canEdit
@@ -647,6 +647,7 @@ function Workspace({user, onLogout}) {
     if (teacher && page === 'Банк задач и тестов') {
         return (
             <TaskBank
+                initialPreviewId={materialId}
                 subjects={all}
                 linkedWorks={linkedWorks}
                 renderActivityWorks={renderActivityWorks}

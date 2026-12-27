@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Text} from '@gravity-ui/uikit';
 import {api} from './api';
 import {workRecord} from './records';
-import {SubmissionReview} from './SubmissionReview';
+import {SubmissionReview} from './SubmissionReview.jsx';
 import {WorkStatistics} from './WorkStatistics';
 
 function studentRow(student, work) {

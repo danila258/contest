@@ -311,6 +311,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 .subjectForm {
     width: 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 17px;
 }
 
@@ -521,14 +522,25 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
     border-top: 1px solid var(--g-color-line-generic);
 }
 
-.subjectAccess {
+.subjectForm .subjectAccess,
+.accessFields,
+.bankPickerColumn {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--g-spacing-4);
 }
 
-.subjectAccess > .teacherAccess {
-    grid-column: 1 / -1;
+.accessFields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.subjectAccess .gc-form-row {
+    min-width: 0;
+    margin: 0;
+}
+
+.bankPickerColumn {
+    gap: var(--g-spacing-2);
 }
 
 .subjectForm {
@@ -548,7 +560,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 @media (max-width: 620px) {
-    .subjectAccess {
+    .accessFields {
         grid-template-columns: minmax(0, 1fr);
     }
     .workspacePageActions > button {
@@ -712,11 +724,21 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 .subjectForm .scheduleWithPairs {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .scheduleField .gc-form-row {
+    min-width: 0;
     margin: 0;
+}
+
+.scheduleField .scheduleInput {
+    width: 100%;
+}
+
+.attachedMaterial {
+    justify-self: start;
+    overflow-wrap: anywhere;
 }
 
 .optionWidthSelect {
@@ -787,6 +809,7 @@ tr:has(.catalogueTitle:focus-visible) .catalogueTitle {
 }
 
 @media (max-width: 600px) {
+    .subjectForm .scheduleWithPairs,
     .assignmentPair,
     .subjectForm .assignmentPair {
         grid-template-columns: minmax(0, 1fr);

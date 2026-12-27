@@ -27,7 +27,8 @@ const scenarios = {
         valid: [fixture('subjects')],
         invalid: [
             {subjects: []},
-            {subjects: [{...fixture('subjects').subjects[0], semesterNumber: '13'}]},
+            {subjects: [{...fixture('subjects').subjects[0], semesterNumber: 10}]},
+            {subjects: [{...fixture('subjects').subjects[0], semesterNumber: '10'}]},
         ],
     },
     tasks: {

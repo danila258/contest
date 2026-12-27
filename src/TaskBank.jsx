@@ -183,6 +183,7 @@ function BankEditor({linkedWorks, initial, tasks, onClose, onSave}) {
 }
 
 export function TaskBank({
+    initialPreviewId,
     linkedWorks,
     renderActivityWorks,
     subjects,
@@ -194,11 +195,14 @@ export function TaskBank({
     const [subject, setSubject] = useState('');
     const [query, setQuery] = useState('');
     const [section, setSection] = useState('all');
-    const [previewId, setPreviewId] = useState(null);
+    const [previewId, setPreviewId] = useState(initialPreviewId);
     const preview = [...tasks, ...bank.questions, ...bank.theory].find(
         (row) => row.id === previewId,
     );
-    const setPreview = (row) => setPreviewId(row?.id);
+    function setPreview(row) {
+        if (initialPreviewId) history.replaceState(null, '', location.pathname);
+        setPreviewId(row?.id);
+    }
     const [editor, setEditor] = useState(null);
     const materials =
         section === 'all'

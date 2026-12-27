@@ -6,6 +6,7 @@ import {
     academicYearOf,
     academicYearOptions,
     currentSemester,
+    maxSemester,
     validAcademicYear,
 } from './semester.js';
 import {defaultChecks, programModes, savedActivity} from './activityData.js';
@@ -75,12 +76,12 @@ const subjectSchema = object({
     title: title.describe(
         'Subject name shown to teachers and students. Separate offerings may share a name.',
     ),
-    semesterNumber: positive.pipe(z.number().max(12)).meta({
+    semesterNumber: positive.pipe(z.number().max(maxSemester)).meta({
         description:
-            'Semester number in the degree programme. Odd numbers are autumn semesters and even numbers are spring semesters.',
+            'Semester number (1–9) in the degree programme. Odd numbers are autumn semesters and even numbers are spring semesters.',
         anyOf: [
-            {type: 'integer', minimum: 1, maximum: 12},
-            {type: 'string', pattern: '^(?:[1-9]|1[0-2])$'},
+            {type: 'integer', minimum: 1, maximum: maxSemester},
+            {type: 'string', pattern: '^[1-9]$'},
         ],
     }),
     academicYear: title.refine(validAcademicYear).meta({

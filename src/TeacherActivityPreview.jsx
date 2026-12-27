@@ -1,6 +1,6 @@
 import React from 'react';
 import {Card, Disclosure, Label, Text} from '@gravity-ui/uikit';
-import {programModes} from './activityData';
+import {checkModes, programModes} from './activityData';
 import MarkdownContent from './MarkdownContent';
 
 import {Facts} from './WorkSummary';
@@ -21,7 +21,6 @@ const checkNames = {
     static: 'Статический анализ',
     dynamic: 'Динамический анализ',
 };
-const checkModes = {off: 'Отключено', warn: 'Замечание', block: 'Блокирует зачёт'};
 
 export default function TeacherActivityPreview({item}) {
     if (item.kind === 'quiz')

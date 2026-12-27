@@ -43,8 +43,14 @@ test('subjects retain cover, access and Markdown fields, and leave owner selecti
         },
     ]);
     assert.throws(() => readSubjects(data, [row]), /subjects\.0\.id/);
-    row.semesterNumber = 13;
-    assert.throws(() => readSubjects(data, []), /subjects\.0\.semesterNumber/);
+    for (const value of [1, '9', 9]) {
+        row.semesterNumber = value;
+        assert.equal(readSubjects(data, [])[0].semesterNumber, Number(value));
+    }
+    for (const value of [0, 1.5, 10, '10', 12, 13]) {
+        row.semesterNumber = value;
+        assert.throws(() => readSubjects(data, []), /subjects\.0\.semesterNumber/);
+    }
 });
 
 test('bank fixture preserves both check modes, sources, reference and theory links', () => {

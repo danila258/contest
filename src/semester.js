@@ -1,6 +1,9 @@
 import {dateTime} from '@gravity-ui/date-utils';
 
+export const maxSemester = 9;
+
 export function semesterNumberOf(subject) {
+    // Older subjects can still have semesters 10–12.
     const number = subject?.semesterNumber;
     if (Number.isInteger(number) && number >= 1 && number <= 12) return number;
     // Records created before semester numbering only identify the season.

@@ -7,7 +7,6 @@ import TeacherActivityPreview from './TeacherActivityPreview';
 import {formatWorkDate, WorkDescription, WorkSubject, WorkSummary} from './WorkSummary';
 
 export function AssignmentDetails({
-    renderActivityWorks,
     work,
     subject,
     onOpenAccess,
@@ -80,7 +79,6 @@ export function AssignmentDetails({
                                 </Text>
                                 <h2>{item.title}</h2>
                             </header>
-                            {renderActivityWorks(item, work.id)}
                             <TeacherActivityPreview item={item} />
                         </section>
                     ))}
